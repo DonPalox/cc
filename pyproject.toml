@@ -1,0 +1,26 @@
+[project]
+name = "qmigrate"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Palox", email = "pauloatregnaghi@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "libcst>=1.9.0",
+    "nbformat>=5.11.1",
+    "qiskit>=2.5.2",
+    "qiskit-aer>=0.17.2",
+]
+
+[project.scripts]
+qmigrate = "qmigrate:main"
+
+[build-system]
+requires = ["uv_build>=0.11.24,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
