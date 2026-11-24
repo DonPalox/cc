@@ -1,0 +1,97 @@
+flashcards:
+  - id: fc-qcvv-01
+    track_id: spec-qcvv
+    lesson_id: qcvv-pulses-drag
+    tags: [qcvv, rabi, rwa]
+    front:
+      es: '¿Cuál es la probabilidad de transición de Rabi $P(|1\rangle, t)$ con frecuencia de Rabi $\Omega$ y desintonía $\Delta$?'
+      en: 'What is the Rabi transition probability $P(|1\rangle, t)$ with drive rate $\Omega$ and detuning $\Delta$?'
+    front_tex: 'P(|1\rangle, t) = \;?'
+    back:
+      es: 'En la Aproximación de Onda Rotante (RWA), $\Omega_{\text{eff}} = \sqrt{\Omega^2 + \Delta^2}$ modula la oscilación; en resonancia ($\Delta=0$), un pulso $\pi$ cumple $\Omega t_\pi = \pi$.'
+      en: 'Under the Rotating Wave Approximation (RWA), $\Omega_{\text{eff}} = \sqrt{\Omega^2 + \Delta^2}$ sets the oscillation rate; on resonance ($\Delta=0$), a $\pi$-pulse satisfies $\Omega t_\pi = \pi$.'
+    back_tex: 'P(|1\rangle, t) = \frac{\Omega^2}{\Omega^2 + \Delta^2}\sin^2\!\left(\frac{\sqrt{\Omega^2+\Delta^2}}{2}\,t\right)'
+
+  - id: fc-qcvv-02
+    track_id: spec-qcvv
+    lesson_id: qcvv-pulses-drag
+    tags: [qcvv, drag, transmon]
+    front:
+      es: '¿Qué problema resuelve la técnica de pulsos DRAG en qubits transmon y cuál es su canal en cuadratura?'
+      en: 'What error does DRAG pulse shaping suppress in transmons, and how is its quadrature envelope defined?'
+    back:
+      es: 'Suprime simultáneamente la fuga (*leakage*) al estado $|2\rangle$ debido a la anarmonicidad finita $\alpha$ y el error de fase AC-Stark, añadiendo una derivada en el canal $Q$: $\Omega_Q(t) = -(\lambda / \alpha)\,\dot{\Omega}_I(t)$.'
+      en: 'It suppresses leakage into the $|2\rangle$ state from finite anharmonicity $\alpha$ and AC-Stark phase errors by adding a derivative quadrature envelope: $\Omega_Q(t) = -(\lambda / \alpha)\,\dot{\Omega}_I(t)$.'
+    back_tex: '\Omega_Q(t) = -\frac{\lambda}{\alpha}\,\frac{d\Omega_I(t)}{dt}'
+
+  - id: fc-qcvv-03
+    track_id: spec-qcvv
+    lesson_id: qcvv-pulses-drag
+    tags: [qcvv, ramsey, echo, dd]
+    front:
+      es: '¿En qué se diferencian un experimento Ramsey ($T_2^*$) y un Hahn Echo / CPMG ($T_2$)?'
+      en: 'How do a Ramsey sequence ($T_2^*$) and a Hahn Echo / CPMG sequence ($T_2$) differ?'
+    back:
+      es: 'Ramsey ($\frac{\pi}{2} - \tau - \frac{\pi}{2}$) es sensible a derivas lentas cuasiestáticas de frecuencia ($T_2^* \le T_2$). El pulso $\pi$ central de Hahn Echo (o trenes CPMG/XY4) revierte la fase acumulada por ruido de baja frecuencia, midiendo el desfasaje irreversible $T_2$.'
+      en: 'Ramsey ($\frac{\pi}{2} - \tau - \frac{\pi}{2}$) dephases under slow quasi-static frequency drifts ($T_2^* \le T_2$). Adding refocusing $\pi$ pulses (Hahn Echo / CPMG / XY4) cancels low-frequency noise, isolating irreversible decoherence $T_2$.'
+
+  - id: fc-qcvv-04
+    track_id: spec-qcvv
+    lesson_id: qcvv-optimal-control-2q
+    tags: [qcvv, grape, optimal-control]
+    front:
+      es: '¿Cómo optimiza el algoritmo GRAPE un pulso piecewise-constant para sintetizar una compuerta objetivo $U_{\text{target}}$?'
+      en: 'How does the GRAPE algorithm optimize piecewise-constant control pulses toward a target unitary $U_{\text{target}}$?'
+    back:
+      es: 'Discretiza el pulso en $M$ intervalos de duración $\Delta t$, propaga los propagadores hacia adelante $X_k$ y los co-estados hacia atrás $P_k$, y calcula analíticamente el gradiente exacto de la fidelidad unitaria $F = |\operatorname{Tr}(U_{\text{target}}^\dagger U)|^2 / d^2$ respecto a cada amplitud $u_m$.'
+      en: 'It discretizes the pulse into $M$ slices of step $\Delta t$, propagates forward states $X_k$ and backward adjoints $P_k$, and computes exact analytical gradients of unitary fidelity $F = |\operatorname{Tr}(U_{\text{target}}^\dagger U)|^2 / d^2$ with respect to each control amplitude $u_m$.'
+    back_tex: 'F_{\text{gate}} = \frac{1}{d^2}\left|\operatorname{Tr}\!\left(U_{\text{target}}^\dagger U(T)\right)\right|^2'
+
+  - id: fc-qcvv-05
+    track_id: spec-qcvv
+    lesson_id: qcvv-optimal-control-2q
+    tags: [qcvv, cross-resonance, native-2q]
+    front:
+      es: '¿Cuál es el término dominante de interacción en una compuerta Cross-Resonance (CR) y por qué se utiliza una secuencia Echoed CR?'
+      en: 'What is the desired interaction term in a Cross-Resonance (CR) gate and why is an Echoed CR sequence used?'
+    back:
+      es: 'Al excitar el qubit de control a la frecuencia del objetivo surge una interacción efectiva $Z_c X_t$ (equivalente a CNOT salvo rotaciones locales). El esquema Echoed CR invierte el pulso del control junto a $\pi_X$ en el control para cancelar términos parásitos $I_c X_t$ y $Z_c I_t$ de crosstalk $ZZ$.'
+      en: 'Driving the control qubit at the target frequency induces an effective $Z_c X_t$ coupling (locally equivalent to CNOT). Echoed CR flips drive phase alongside control $\pi_X$ pulses to cancel unwanted $I_c X_t$, $Z_c I_t$, and static $ZZ$ crosstalk.'
+
+  - id: fc-qcvv-06
+    track_id: spec-qcvv
+    lesson_id: qcvv-rb-xeb-benchmarks
+    tags: [qcvv, rb, epc]
+    front:
+      es: 'En Randomized Benchmarking (RB) en dimensión $d = 2^n$, ¿cómo se relaciona el parámetro de decaimiento $p$ con el Error Por Clifford (EPC)?'
+      en: 'In Randomized Benchmarking (RB) on dimension $d = 2^n$, how does the exponential decay parameter $p$ relate to Error Per Clifford (EPC)?'
+    front_tex: 'F(m) = A\,p^m + B \implies r_{\text{EPC}} = \;?'
+    back:
+      es: 'El *twirling* sobre el grupo de Clifford (un 2-diseño unitario) convierte cualquier canal ruidoso en un canal depolarizante efectivo cuya infidelidad media por Clifford es $r = \frac{d-1}{d}(1 - p)$, independiente de los errores SPAM absorbidos en $A$ y $B$.'
+      en: 'Clifford twirling (a unitary 2-design) maps arbitrary noise into an effective depolarizing channel with average infidelity $r = \frac{d-1}{d}(1 - p)$, decoupled from SPAM errors absorbed into $A$ and $B$.'
+    back_tex: 'r_{\text{EPC}} = \frac{d - 1}{d}(1 - p) \quad \text{(para 1 qubit, } d=2 \implies r = \frac{1-p}{2}\text{)}'
+
+  - id: fc-qcvv-07
+    track_id: spec-qcvv
+    lesson_id: qcvv-rb-xeb-benchmarks
+    tags: [qcvv, xeb, benchmarking]
+    front:
+      es: '¿Cómo mide el Linear Cross-Entropy Benchmarking ($\mathcal{F}_{\text{XEB}}$) la fidelidad de circuitos aleatorios sin requerir una compuerta inversa?'
+      en: 'How does Linear Cross-Entropy Benchmarking ($\mathcal{F}_{\text{XEB}}$) estimate random circuit fidelity without an inverse Clifford?'
+    front_tex: '\mathcal{F}_{\text{XEB}} = \;?'
+    back:
+      es: 'Correlaciona las cadenas medidas $x_i$ en el hardware con las probabilidades ideales $P_{\text{ideal}}(x_i)$ calculadas clásicamente. Para una distribución de Porter-Thomas ideal da $\approx 1$, y para ruido uniforme $1/2^n$ da $0$.'
+      en: 'It correlates hardware bitstrings $x_i$ against classically computed ideal probabilities $P_{\text{ideal}}(x_i)$. Ideal Porter–Thomas sampling gives $\approx 1$, while uniform white noise $1/2^n$ yields $0$.'
+    back_tex: '\mathcal{F}_{\text{XEB}} = 2^n \langle P_{\text{ideal}}(x_i) \rangle_i - 1'
+
+  - id: fc-qcvv-08
+    track_id: spec-qcvv
+    lesson_id: qcvv-tomography-gst-pec
+    tags: [qcvv, tomography, ptm, gst]
+    front:
+      es: '¿Qué representa la Pauli Transfer Matrix (PTM) $R_{ij}$ de un canal cuántico $\mathcal{E}$ y por qué supera a la tomografía lineal ingenua frente a SPAM?'
+      en: 'What is the Pauli Transfer Matrix (PTM) $R_{ij}$ of a quantum channel $\mathcal{E}$, and how does GST overcome SPAM circularity?'
+    back:
+      es: 'La PTM tiene entradas reales $R_{ij} = \frac{1}{d}\operatorname{Tr}(P_i\,\mathcal{E}(P_j))$ y convierte la composición secuencial de canales en producto matricial ordinario. Gate Set Tomography (GST) calibra simultáneamente estados, mediciones y compuertas usando secuencias repetidas (*germs* y *fiducials*), eliminando errores de autocalibración.'
+      en: 'The PTM has real entries $R_{ij} = \frac{1}{d}\operatorname{Tr}(P_i\,\mathcal{E}(P_j))$, turning sequential channel composition into ordinary matrix multiplication. Gate Set Tomography (GST) self-consistently reconstructs states, POVMs, and gates via germs and fiducials without assuming ideal SPAM.'
+    back_tex: 'R_{ij} = \frac{1}{d}\operatorname{Tr}\!\left(P_i\,\mathcal{E}(P_j)\right)'

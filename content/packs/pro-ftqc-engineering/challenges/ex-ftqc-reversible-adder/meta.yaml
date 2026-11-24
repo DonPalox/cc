@@ -1,0 +1,38 @@
+id: ex-ftqc-reversible-adder
+kind: exercise
+track_id: spec-ftqc-eng
+lesson_id: ftqc-arithmetic-qrom
+difficulty: advanced
+estimated_minutes: 30
+title:
+  es: 'FTQC 2: Sumador Reversible Cuccaro de 2 Bits Sin Basura de Ancillas'
+  en: 'FTQC 2: Garbage-Free 2-Bit Cuccaro Reversible Adder in Qiskit 2.x'
+prompt:
+  es: |-
+    Implementa `build_2bit_adder_circuit()` devolviendo un `QuantumCircuit(6)` en **Qiskit 2.x** con orden de registro:
+    - `q0 = a0` (LSB de $a$), `q1 = a1` (MSB de $a$)
+    - `q2 = b0` (LSB de $b$), `q3 = b1` (MSB de $b$)
+    - `q4 = cout` (bit de acarreo saliente, inicialmente $|0\rangle$)
+    - `q5 = anc` (qubit ancilla de acarreo entrante, inicialmente $|0\rangle$)
+
+    El circuito debe realizar la suma reversible $|a_0, a_1, b_0, b_1, 0, 0\rangle \mapsto |a_0, a_1, s_0, s_1, c_{\text{out}}, 0\rangle$ donde $s_0 + 2s_1 + 4c_{\text{out}} = (a_0 + 2a_1) + (b_0 + 2b_1)$ para las **16 combinaciones** posibles de $(a, b) \in \{0..3\}^2$, dejando `q0, q1` intactos y descomputando `q5` exactamente a $|0\rangle$.
+  en: |-
+    Implement `build_2bit_adder_circuit()` returning a `QuantumCircuit(6)` in **Qiskit 2.x** with qubit layout:
+    - `q0 = a0` (LSB of $a$), `q1 = a1` (MSB of $a$)
+    - `q2 = b0` (LSB of $b$), `q3 = b1` (MSB of $b$)
+    - `q4 = cout` (carry-out bit, initialized to $|0\rangle$)
+    - `q5 = anc` (incoming carry ancilla, initialized to $|0\rangle$)
+
+    The circuit must compute $|a_0, a_1, b_0, b_1, 0, 0\rangle \mapsto |a_0, a_1, s_0, s_1, c_{\text{out}}, 0\rangle$ where $s_0 + 2s_1 + 4c_{\text{out}} = (a_0 + 2a_1) + (b_0 + 2b_1)$ across all **16 input pairs** $(a, b) \in \{0..3\}^2$, leaving `q0, q1` intact and uncomputing `q5` cleanly back to $|0\rangle$.
+milestones:
+  - es: 'Suma exacta de 2 bits para las 16 parejas de entrada (a, b) en {0..3}².'
+    en: 'Exact 2-bit addition across all 16 input pairs (a, b) in {0..3}².'
+  - es: 'Registro a=(q0, q1) preservado sin alterar para reversibilidad.'
+    en: 'Input register a=(q0, q1) preserved untouched for reversibility.'
+  - es: 'Ancilla q5 descomputada exactamente a |0⟩ sin basura cuántica.'
+    en: 'Ancilla q5 cleanly uncomputed back to |0⟩ with zero garbage entanglement.'
+hints:
+  - es: 'Usa los bloques MAJ(c, b, a) y UMA(c, b, a) de Cuccaro sobre (q5, q2, q0) y (q0, q3, q1), copiando q1 -> q4 con cx(1, 4) en medio.'
+    en: 'Apply Cuccaro MAJ(c, b, a) and UMA(c, b, a) across (q5, q2, q0) and (q0, q3, q1), copying q1 -> q4 via cx(1, 4) at the midpoint.'
+  - es: 'MAJ(c,b,a): cx(a,b); cx(a,c); ccx(c,b,a). UMA(c,b,a): ccx(c,b,a); cx(a,c); cx(c,b).'
+    en: 'MAJ(c,b,a): cx(a,b); cx(a,c); ccx(c,b,a). UMA(c,b,a): ccx(c,b,a); cx(a,c); cx(c,b).'

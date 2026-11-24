@@ -1,0 +1,34 @@
+id: ex-ftqc-qre-budget
+kind: exercise
+track_id: spec-ftqc-eng
+lesson_id: ftqc-qre-resource-estimation
+difficulty: frontier
+estimated_minutes: 25
+title:
+  es: 'FTQC 1: Presupuesto de Distancia Surface Code y Destilación 15-a-1'
+  en: 'FTQC 1: Surface Code Distance Budgeting & 15-to-1 Distillation'
+prompt:
+  es: |-
+    Implementa cuatro funciones básicas de Quantum Resource Estimation (QRE) en Python (`math`):
+    1. `surface_code_logical_err(d, p, p_th=0.01)`: devuelve $\varepsilon_L(d) = 0.1\left(\frac{p}{p_{\text{th}}}\right)^{(d+1)/2}$.
+    2. `min_distance_for_budget(p, total_logical_ops, target_failure=0.01, p_th=0.01)`: devuelve la menor distancia **impar** $d \ge 3$ tal que $\varepsilon_L(d) \le \frac{\text{target\_failure}}{\text{total\_logical\_ops}}$.
+    3. `surface_code_patch_qubits(d)`: devuelve $2d^2$ qubits físicos por parche lógico.
+    4. `distillation_15_to_1_err(p_in)`: devuelve $p_{\text{out}} = 35\,p_{\text{in}}^3$.
+  en: |-
+    Implement four core Quantum Resource Estimation (QRE) helper functions (`math`):
+    1. `surface_code_logical_err(d, p, p_th=0.01)`: return $\varepsilon_L(d) = 0.1\left(\frac{p}{p_{\text{th}}}\right)^{(d+1)/2}$.
+    2. `min_distance_for_budget(p, total_logical_ops, target_failure=0.01, p_th=0.01)`: return the smallest **odd** integer $d \ge 3$ satisfying $\varepsilon_L(d) \le \frac{\text{target\_failure}}{\text{total\_logical\_ops}}$.
+    3. `surface_code_patch_qubits(d)`: return $2d^2$ physical qubits per logical patch.
+    4. `distillation_15_to_1_err(p_in)`: return $p_{\text{out}} = 35\,p_{\text{in}}^3$.
+milestones:
+  - es: 'Supresión exponencial de error lógico con d bajo umbral.'
+    en: 'Exponential below-threshold logical error scaling in d.'
+  - es: 'Búsqueda de distancia impar mínima d para volúmenes espacio-temporales grandes.'
+    en: 'Minimal odd code distance d search for large spacetime volumes.'
+  - es: 'Huella física 2d² y supresión cúbica 35 p_in³ en fábricas 15-a-1.'
+    en: 'Physical 2d² patch footprint and cubic 35 p_in³ 15-to-1 distillation suppression.'
+hints:
+  - es: 'Empieza en d = 3 y suma 2 en un bucle while mientras surface_code_logical_err(d, p, p_th) > target_failure / total_logical_ops.'
+    en: 'Start at d = 3 and increment d += 2 in a while loop while surface_code_logical_err(d, p, p_th) > target_failure / total_logical_ops.'
+  - es: 'Asegúrate de comprobar que p < p_th para que el bucle converja siempre.'
+    en: 'Assume p < p_th so logical error strictly shrinks as odd d increases.'

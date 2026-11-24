@@ -1,0 +1,32 @@
+id: ex-qit-entropy-holevo
+kind: exercise
+track_id: spec-qit-tn
+lesson_id: qit-entropies-capacities
+difficulty: advanced
+estimated_minutes: 25
+title:
+  es: 'QIT 1: Entropía de von Neumann, Información Mutua y Cota de Holevo'
+  en: 'QIT 1: Von Neumann Entropy, Mutual Information & Holevo Bound'
+prompt:
+  es: |-
+    Implementa tres funciones esenciales de Teoría de Información Cuántica en bits ($\log_2$) usando `numpy`:
+    1. `von_neumann_entropy(rho)`: devuelve $S(\rho) = -\operatorname{Tr}(\rho\log_2\rho)$ filtrando autovalores $\le 10^{-12}$.
+    2. `mutual_information_2q(rho_ab)`: dada una matriz densidad $4\times 4$ sobre dos qubits $(A, B)$, calcula las reducidas $\rho_A = \operatorname{Tr}_B(\rho_{AB})$ y $\rho_B = \operatorname{Tr}_A(\rho_{AB})$ y devuelve $I(A:B) = S(A) + S(B) - S(AB)$.
+    3. `holevo_chi(probs, rhos)`: dado un ensamble $\{p_x, \rho_x\}$, devuelve $\chi = S\!\left(\sum_x p_x\rho_x\right) - \sum_x p_x S(\rho_x)$.
+  en: |-
+    Implement three core Quantum Information Theory functions in bits ($\log_2$) using `numpy`:
+    1. `von_neumann_entropy(rho)`: return $S(\rho) = -\operatorname{Tr}(\rho\log_2\rho)$, ignoring eigenvalues $\le 10^{-12}$.
+    2. `mutual_information_2q(rho_ab)`: given a $4\times 4$ two-qubit density matrix $(A, B)$, trace out each subsystem to form $\rho_A, \rho_B$ and return $I(A:B) = S(A) + S(B) - S(AB)$.
+    3. `holevo_chi(probs, rhos)`: given ensemble $\{p_x, \rho_x\}$, return $\chi = S\!\left(\sum_x p_x\rho_x\right) - \sum_x p_x S(\rho_x)$.
+milestones:
+  - es: 'Entropía de von Neumann exacta para estados puros, mezclados y Bell.'
+    en: 'Exact von Neumann entropy for pure, mixed, and Bell marginals.'
+  - es: 'Información mutua cuántica distinguiendo par de Bell (2 bits) de mezcla clásica (1 bit).'
+    en: 'Quantum mutual information distinguishing Bell pairs (2 bits) from classical mixtures (1 bit).'
+  - es: 'Cota de Holevo exacta para estados ortogonales y no ortogonales.'
+    en: 'Exact Holevo χ for orthogonal and non-orthogonal ensembles.'
+hints:
+  - es: 'Usa evals = np.linalg.eigvalsh(0.5 * (rho + rho.conj().T)) y conserva solo evals[evals > 1e-12].'
+    en: 'Use evals = np.linalg.eigvalsh(0.5 * (rho + rho.conj().T)) and keep evals[evals > 1e-12].'
+  - es: 'Al reshapear rho_ab a (2, 2, 2, 2) con índices (a, b, a_p, b_p), rho_a = np.einsum("abcb->ac", r4) y rho_b = np.einsum("abac->bc", r4).'
+    en: 'Reshaping rho_ab to (2, 2, 2, 2) with axes (a, b, a_p, b_p), rho_a = np.einsum("abcb->ac", r4) and rho_b = np.einsum("abac->bc", r4).'

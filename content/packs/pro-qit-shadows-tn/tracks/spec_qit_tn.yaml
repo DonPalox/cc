@@ -1,0 +1,1119 @@
+id: spec-qit-tn
+category: specialization
+phase_order: 11
+title:
+  es: 9 · Teoría de Información Cuántica, Classical Shadows y Tensor Networks
+  en: 9 · Quantum Information Theory, Classical Shadows & Tensor Networks
+subtitle:
+  es: Entropías de von Neumann, Holevo, Choi/Diamante, Helstrom, Classical Shadows y MPS/MPO/TEBD/PEPS
+  en: Von Neumann Entropies, Holevo, Choi/Diamond Norm, Helstrom, Classical Shadows & MPS/MPO/TEBD/PEPS
+description:
+  es: Las herramientas matemáticas y algorítmicas de frontera usadas para acotar capacidades de canal, auditar fidelidad con Classical Shadows O(log M) y trazar la línea entre ventaja cuántica y redes tensoriales clásicas.
+  en: Graduate-level mathematical and algorithmic toolkit to bound channel capacities, run O(log M) Classical Shadow tomography, and benchmark quantum utility against classical tensor networks.
+badge: QIT / TENSOR NET
+color_token: violet
+prerequisites:
+- spec-algorithms
+- spec-chemistry
+lessons:
+- id: qit-entropies-capacities
+  track_id: spec-qit-tn
+  order: 1
+  title:
+    es: 'Teoría de Información Cuántica I: Entropía de von Neumann, SSA, Holevo y Capacidades'
+    en: 'Quantum Information Theory I: Von Neumann Entropy, SSA, Holevo & Channel Capacities'
+  summary:
+    es: 'De la entropía de Shannon a la cuántica: entropía condicional negativa en estados entrelazados, entropía relativa, Desigualdad de Procesamiento de Datos, cota de Holevo e información coherente.'
+    en: 'From Shannon to quantum information: negative conditional entropy, quantum relative entropy, Data Processing Inequality, Holevo bound, and coherent information.'
+  difficulty: advanced
+  estimated_minutes: 55
+  prerequisites:
+  - qm-density-noise
+  - math-prob-complexity
+  learning_objectives:
+  - es: Calcular entropías de von Neumann, entropía condicional negativa e información mutua cuántica en sistemas compuestos.
+    en: Compute von Neumann entropies, negative conditional entropy, and quantum mutual information in bipartite systems.
+  - es: Aplicar la cota de Holevo χ y la información coherente I_c para acotar la transmisión clásica y cuántica a través de canales ruidosos.
+    en: Apply the Holevo bound χ and coherent information I_c to bound classical and quantum capacities over noisy channels.
+  sections:
+  - title:
+      es: 1. Entropía de von Neumann y Entropía Condicional Negativa
+      en: 1. Von Neumann Entropy & Negative Conditional Entropy
+    body:
+      es: 'Para un operador densidad $\rho$ con autovalores $\{\lambda_i\}$, la **entropía de von Neumann** es $S(\rho) = -\operatorname{Tr}(\rho\log_2\rho) = -\sum_i \lambda_i \log_2 \lambda_i$ (con la convención $0\log_2 0 = 0$). Mide tanto la incertidumbre estadística clásica como el grado de entrelazamiento al evaluar una reducción $\rho_A = \operatorname{Tr}_B(\rho_{AB})$.
+
+
+        Mientras que clásicamente $H(A|B) = H(AB) - H(B) \ge 0$ siempre es no negativa (saber más no puede aumentar la entropía total), en mecánica cuántica un par de Bell $|\Phi^+\rangle_{AB}$ cumple $S(AB) = 0$ (estado global puro) pero $S(A) = S(B) = 1\,\text{bit}$, dando una **entropía condicional negativa**: $S(A|B) = 0 - 1 = -1\,\text{bit}$! Operacionalmente, un $S(A|B) < 0$ indica que el receptor puede fusionar su parte en el protocolo de *state merging* y **ganar** pares ebits de entrelazamiento neto, haciendo la **información mutua cuántica** $I(A:B) = S(A) + S(B) - S(AB) = 2\,\text{bits}$ el doble de la cota clásica.'
+      en: 'For a density matrix $\rho$ with eigenvalues $\{\lambda_i\}$, **von Neumann entropy** is $S(\rho) = -\operatorname{Tr}(\rho\log_2\rho) = -\sum_i \lambda_i \log_2 \lambda_i$ ($0\log_2 0 \equiv 0$). It quantifies classical mixedness as well as bipartite entanglement when evaluated on reduced state $\rho_A = \operatorname{Tr}_B(\rho_{AB})$.
+
+
+        Unlike classical Shannon entropy where $H(A|B) \ge 0$, a pure Bell pair $|\Phi^+\rangle_{AB}$ satisfies $S(AB) = 0$ while $S(A) = S(B) = 1\,\text{bit}$, producing **negative conditional entropy** $S(A|B) = S(AB) - S(B) = -1\,\text{bit}$ and **quantum mutual information** $I(A:B) = S(A) + S(B) - S(AB) = 2\,\text{bits}$ (double the classical maximum for 1-bit marginals).
+
+
+        Across quantum information engineering, the interplay between von Neumann entropy, Rényi entropies, quantum mutual information, and the Holevo bound sets strict physical limits on state compression, quantum key distribution rates, and quantum memory capacities. Understanding how conditional quantum entropy becomes negative in entangled bipartitions provides the operational foundation for state merging, dense coding, and entanglement distillation protocols.'
+    equations:
+    - S(\rho) = -\operatorname{Tr}(\rho\log_2\rho), \qquad S(A|B) = S(AB) - S(B), \qquad I(A:B) = S(A) + S(B) - S(AB)
+    checkpoint:
+      id: chk-qit-neg-cond
+      prompt:
+        es: 'Comprueba antes de seguir: en el estado máximamente entrelazado de 2 qubits |Φ⁺⟩_AB, ¿cuánto valen S(A|B) y la información mutua cuántica I(A:B)?'
+        en: 'Quick Check: for the 2-qubit maximally entangled Bell state |Φ⁺⟩_AB, what are S(A|B) and quantum mutual information I(A:B)?'
+      options:
+      - es: S(A|B) = −1 bit, I(A:B) = 2 bits
+        en: S(A|B) = −1 bit, I(A:B) = 2 bits
+      - es: S(A|B) = 0 bits, I(A:B) = 1 bit
+        en: S(A|B) = 0 bits, I(A:B) = 1 bit
+      - es: S(A|B) = +1 bit, I(A:B) = 0 bits
+        en: S(A|B) = +1 bit, I(A:B) = 0 bits
+      correct_index: 0
+      explanation:
+        es: Como |Φ⁺⟩ es puro, S(AB)=0, mientras que ρ_A = ρ_B = I/2 tienen S=1 bit. Luego S(A|B) = 0 − 1 = −1 bit y I(A:B) = 1 + 1 − 0 = 2 bits.
+        en: 'Since |Φ⁺⟩ is pure, S(AB)=0 while ρ_A = ρ_B = I/2 give S=1 bit each: S(A|B) = −1 bit and I(A:B) = 2 bits.'
+  - title:
+      es: 2. Entropía Relativa, Desigualdad de Procesamiento de Datos y Subaditividad Fuerte
+      en: 2. Relative Entropy, Data Processing Inequality & Strong Subadditivity
+    body:
+      es: 'La piedra angular de la teoría moderna es la **entropía relativa cuántica** (divergencia de Umegaki):
+
+        $$D(\rho\|\sigma) = \operatorname{Tr}\!\left[\rho(\log_2\rho - \log_2\sigma)\right] \ge 0$$
+
+        Igual a $0$ si y solo si $\rho = \sigma$ (**desigualdad de Klein**). Su propiedad más poderosa es la **monotonía bajo cualquier canal CPTP** $\mathcal{E}$, conocida como la **Desigualdad de Procesamiento de Datos (DPI)**:
+
+        $$D(\mathcal{E}(\rho)\|\mathcal{E}(\sigma)) \le D(\rho\|\sigma)$$
+
+        Aplicar un canal ruidoso o descartar un subsistema nunca puede hacer dos estados *más* distinguibles. De aquí emana la **Subaditividad Fuerte (SSA)** de Lieb y Ruskai: $S(ABC) + S(B) \le S(AB) + S(BC)$, equivalente a $I(A:C|B) \ge 0$ (base de la termodinámica cuántica, reconstrucción de Petz y *holographic QEC*).'
+      en: 'The central divergence of quantum information is **quantum relative entropy**:
+
+        $$D(\rho\|\sigma) = \operatorname{Tr}\!\left[\rho(\log_2\rho - \log_2\sigma)\right] \ge 0$$
+
+        vanishing iff $\rho = \sigma$ (**Klein''s inequality**). Its flagship theorem is monotonicity under every CPTP map $\mathcal{E}$—the **Data Processing Inequality (DPI)**:
+
+        $$D(\mathcal{E}(\rho)\|\mathcal{E}(\sigma)) \le D(\rho\|\sigma)$$
+
+        Post-processing or noise can never increase state distinguishability. DPI immediately implies **Strong Subadditivity (SSA)**: $S(ABC) + S(B) \le S(AB) + S(BC)$, i.e., quantum conditional mutual information $I(A:C|B) \ge 0$.
+
+
+        Across quantum information engineering, the interplay between von Neumann entropy, Rényi entropies, quantum mutual information, and the Holevo bound sets strict physical limits on state compression, quantum key distribution rates, and quantum memory capacities. Understanding how conditional quantum entropy becomes negative in entangled bipartitions provides the operational foundation for state merging, dense coding, and entanglement distillation protocols.'
+    equations:
+    - D(\mathcal{E}(\rho)\|\mathcal{E}(\sigma)) \le D(\rho\|\sigma), \qquad S(ABC) + S(B) \le S(AB) + S(BC)
+  - title:
+      es: 3. Cota de Holevo, Capacidad Clásica (HSW) y Capacidad Cuántica (LSD)
+      en: 3. Holevo Bound, Classical Capacity (HSW) & Quantum Capacity (LSD)
+    body:
+      es: 'Si Alicia codifica una variable clásica $X \sim \{p_x\}$ en estados cuánticos $\{\rho_x\}$ (posiblemente no ortogonales) y Bob aplica cualquier medición POVM generando resultados $Y$, la **Cota de Holevo** establece que la información mutua clásica recuperable jamás supera:
+
+        $$I(X:Y) \le \chi(\{p_x, \rho_x\}) \equiv S\!\left(\sum_x p_x \rho_x\right) - \sum_x p_x S(\rho_x) \le \log_2 d$$
+
+        Incluso aunque en $n$ qubits quepan $2^n$ amplitudes continuas, sin entrelazamiento previo solo puedes leer como máximo $n$ bits clásicos (con codificación densa superdensa usando ebits compartidos llegas a $2n$).
+
+
+        Para transmitir **estados cuánticos intactos** (qubits lógicos) a través de un canal ruidoso $\mathcal{E}$, la cantidad relevante es la **información coherente** $I_c(\rho, \mathcal{E}) = S(\mathcal{E}(\rho)) - S_e(\rho, \mathcal{E})$, donde $S_e$ es la entropía de intercambio (*exchange entropy* hacia el entorno). El **Teorema LSD** (Lloyd–Shor–Devetak) da la capacidad cuántica regularizada $Q(\mathcal{E}) = \lim_{k\to\infty}\frac{1}{k}\max_\rho I_c(\rho^{\otimes k}, \mathcal{E}^{\otimes k})$ — sorprendentemente no aditiva, permitiendo **superactivación**: dos canales de capacidad cero $Q(\mathcal{E}_1)=Q(\mathcal{E}_2)=0$ pueden lograr $Q(\mathcal{E}_1 \otimes \mathcal{E}_2) > 0$ al usarse juntos!'
+      en: 'Suppose Alice encodes classical message $X \sim \{p_x\}$ into states $\{\rho_x\}$ and Bob measures any POVM producing outcome $Y$. **Holevo''s Theorem** bounds accessible mutual information by:
+
+        $$I(X:Y) \le \chi(\{p_x, \rho_x\}) \equiv S\!\left(\sum_x p_x \rho_x\right) - \sum_x p_x S(\rho_x) \le \log_2 d$$
+
+        Despite $2^n$ continuous amplitudes, $n$ qubits without prior entanglement convey at most $n$ classical bits.
+
+
+        For transmitting coherent quantum states over noisy channel $\mathcal{E}$, **coherent information** $I_c(\rho, \mathcal{E}) = S(\mathcal{E}(\rho)) - S_e(\rho, \mathcal{E})$ governs the **LSD Quantum Capacity** $Q(\mathcal{E}) = \lim_{k\to\infty}\frac{1}{k}\max_\rho I_c(\rho, \mathcal{E}^{\otimes k})$. Remarkably, $Q$ is non-additive, enabling **superactivation** where $Q(\mathcal{E}_1)=Q(\mathcal{E}_2)=0$ yet $Q(\mathcal{E}_1 \otimes \mathcal{E}_2) > 0$.
+
+
+        Across quantum information engineering, the interplay between von Neumann entropy, Rényi entropies, quantum mutual information, and the Holevo bound sets strict physical limits on state compression, quantum key distribution rates, and quantum memory capacities. Understanding how conditional quantum entropy becomes negative in entangled bipartitions provides the operational foundation for state merging, dense coding, and entanglement distillation protocols.'
+    equations:
+    - \chi = S(\bar{\rho}) - \sum_x p_x S(\rho_x), \qquad Q(\mathcal{E}) = \lim_{k\to\infty}\frac{1}{k}\max_{\rho} I_c(\rho, \mathcal{E}^{\otimes k})
+    code_example: "import math\nimport numpy as np\n\ndef vn_entropy(rho: np.ndarray) -> float:\n    evals = np.linalg.eigvalsh(0.5 * (rho + rho.conj().T))\n    evals = evals[evals > 1e-12]\n    return float(-np.sum(evals * np.log2(evals)))\n\n# Ensemble of non-orthogonal states |0> and |+> with equal prior 0.5\nrho0 = np.array([[1.0, 0.0], [0.0, 0.0]], dtype=complex)\nket_p = np.array([1.0, 1.0], dtype=complex) / math.sqrt(2.0)\nrho1 = np.outer(ket_p, ket_p.conj())\nrho_avg = 0.5 * (rho0 + rho1)\nchi = vn_entropy(rho_avg) - 0.5 * (vn_entropy(rho0) + vn_entropy(rho1))\nprint('Holevo chi(|0>, |+>) in bits:', round(chi, 6))"
+  - title:
+      es: '4. Errores Frecuentes: Bases Logarítmicas, No-Aditividad y Clásico vs. Cuántico'
+      en: '4. Common Pitfalls: Log Bases, Non-Additivity & Classical vs. Quantum Bounds'
+    body:
+      es: '* **Bits ($\log_2$) vs. Nats ($\ln$)**: En QIT informática se usa $\log_2$ (bits/qubits, dando $S(I/2)=1$); en física estadística suele usarse $\ln$ (nats). Mezclar ambas invalida comparaciones directas con cotas de Holevo y capacidad.
+
+        * **Frontera del canal de borrado (*erasure*)**: Un canal de borrado cuántico con probabilidad $p$ tiene capacidad cuántica exacta $Q = \max(0, 1 - 2p)$ — por encima de $p = 50\%$ el teorema de no-clonación prohíbe transmitir información cuántica (¡si la capacidad fuese positiva para $p=0.5$, receptor y entorno podrían clonar el estado!).
+
+        * **$\chi$ de estados no ortogonales**: Como $|0\rangle$ y $|+\rangle$ tienen solapamiento $|\langle 0|+\rangle|^2 = 0.5$, $\chi \approx 0.6009$ bits $< 1$ bit; ninguna medición por ingeniosa que sea extrae $1$ bit por copia individual.'
+      en: '* **Bits ($\log_2$) vs. Nats ($\ln$)**: Quantum information theory reports capacities and entropies in bits ($\log_2$, so $S(I/2)=1$), whereas physics texts often use $\ln$ (nats). Keep units consistent.
+
+        * **No-Cloning Erasure Threshold**: A qubit erasure channel has exact quantum capacity $Q = \max(0, 1 - 2p)$; at $p \ge 0.5$, capacity hits zero directly by the No-Cloning Theorem.
+
+        * **Non-Orthogonal Distinguishability**: Because $|\langle 0|+\rangle|^2 = 0.5$, an equal mixture of $|0\rangle$ and $|+\rangle$ yields Holevo bound $\chi \approx 0.6009 < 1$ bit per copy.
+
+
+        Across quantum information engineering, the interplay between von Neumann entropy, Rényi entropies, quantum mutual information, and the Holevo bound sets strict physical limits on state compression, quantum key distribution rates, and quantum memory capacities. Understanding how conditional quantum entropy becomes negative in entangled bipartitions provides the operational foundation for state merging, dense coding, and entanglement distillation protocols.'
+    checkpoint:
+      id: chk-qit-holevo-bound
+      prompt:
+        es: ¿Cuál es el valor máximo de la información mutua clásica I(X:Y) que puede extraer Bob por copia si Alicia envía |0⟩ o |+⟩ con probabilidad 50% cada uno?
+        en: What is the maximum classical mutual information I(X:Y) Bob can extract per copy if Alice sends |0⟩ or |+⟩ with 50/50 probability?
+      options:
+      - es: Exactamente 1.0 bit gracias a la superposición
+        en: Exactly 1.0 bit due to superposition
+      - es: A lo sumo χ ≈ 0.601 bits, pues |0⟩ y |+⟩ no son ortogonales
+        en: At most χ ≈ 0.601 bits, because |0⟩ and |+⟩ are non-orthogonal
+      - es: 2.0 bits (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
+        en: 2.0 bits (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+      correct_index: 1
+      explanation:
+        es: Estados puros no ortogonales tienen solapamiento positivo, haciendo S(0.5|0⟩⟨0| + 0.5|+⟩⟨+|) ≈ 0.6009 < 1 bit.
+        en: Non-orthogonal pure states overlap, making S(0.5|0⟩⟨0| + 0.5|+⟩⟨+|) ≈ 0.6009 < 1 bit by Holevo.
+  lab:
+    kind: sandbox
+    preset_id: entropies_holevo
+    title:
+      es: 'Sandbox Cuántico: Entropía de von Neumann, Información Mutua y Cota de Holevo'
+      en: 'Quantum Sandbox: von Neumann Entropy, Mutual Information, and Holevo Bound'
+    instructions:
+      es: Ejecuta la plantilla entropies_holevo para calcular numéricamente la entropía de entrelazamiento S(ρ_A), la información mutua cuántica I(A:B)=2 en un par de Bell, y la cota de Holevo χ ≈ 0.6009 bits para estados no ortogonales {|0⟩, |+⟩}.
+      en: Run the entropies_holevo template to numerically compute entanglement entropy S(ρ_A), quantum mutual information I(A:B)=2 in a Bell pair, and the Holevo bound χ ≈ 0.6009 bits for non-orthogonal states {|0⟩, |+⟩}.
+    missions:
+    - id: m-qit-holevo
+      title:
+        es: 'Misión POE: Cota de Holevo χ y Discordia de Correlaciones en Sandbox'
+        en: 'POE Mission: Holevo Bound χ and Correlation Entropy in Sandbox'
+      poe_predict_prompt:
+        es: Si Alice codifica 1 bit clásico equiprobable en dos estados cuánticos NO ortogonales {|0⟩, |+⟩}, ¿cuál es el valor de la información accesible máxima según la cota de Holevo χ?
+        en: If Alice encodes 1 equiprobable classical bit into two NON-orthogonal quantum states {|0⟩, |+⟩}, what is the maximum accessible information according to the Holevo bound χ?
+      poe_predict_options:
+      - es: Exactamente 1.0 bit, porque cualquier par de estados puros distintos puede distinguirse sin error con un POVM adecuado.
+        en: Exactly 1.0 bit, because any pair of distinct pure states can be distinguished without error with a suitable POVM.
+      - es: Exactamente 2.0 bits, gracias al fenómeno de codificación superdensa en un único qubit sin entrelazamiento previo.
+        en: Exactly 2.0 bits, thanks to superdense coding in a single qubit without prior entanglement.
+      - es: Estrictamente menor que 1 bit (χ ≈ 0.6009 bits), porque S(ρ_avg) < 1 para estados puros con solapamiento |⟨0|+⟩| > 0.
+        en: Strictly less than 1 bit (χ ≈ 0.6009 bits), because S(ρ_avg) < 1 for pure states with overlap |⟨0|+⟩| > 0.
+      - es: Exactamente 0.0 bits, ya que la mecánica cuántica prohíbe extraer información clásica de estados en superposición.
+        en: Exactly 0.0 bits, since quantum mechanics forbids extracting classical information from states in superposition.
+      poe_predict_correct: 2
+      goal:
+        es: Ejecuta la plantilla entropies_holevo en el Sandbox y verifica numéricamente S(ρ_A), I(A:B) y la cota de Holevo χ.
+        en: Run the entropies_holevo template in the Sandbox and numerically verify S(ρ_A), I(A:B), and the Holevo bound χ.
+      verify_kind: manual_poe
+      verify_target: {}
+      explain_prompt:
+        es: 'Para estados puros, S(ρ_x) = 0, por lo que χ = S(∑ p_x ρ_x) ≈ 0.6009 bits: la no ortogonalidad limita irreversiblemente la capacidad clásica.'
+        en: 'For pure states, S(ρ_x) = 0, so χ = S(∑ p_x ρ_x) ≈ 0.6009 bits: non-orthogonality irreversibly limits the classical capacity.'
+  quiz:
+  - id: q1-qit-bell-cond
+    prompt:
+      es: Para cualquier estado producto separable puro |ψ⟩_A ⊗ |φ⟩_B, ¿cuánto vale la entropía condicional S(A|B)?
+      en: For any pure product state |ψ⟩_A ⊗ |φ⟩_B, what is the conditional entropy S(A|B)?
+    options:
+    - es: +1 bit (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
+      en: +1 bit (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: −1 bit
+      en: −1 bit
+    - es: 0 bits
+      en: 0 bits
+    correct_index: 2
+    explanation:
+      es: Tanto el estado conjunto AB como la reducida B son puros, luego S(AB)=0 y S(B)=0, dando S(A|B) = 0.
+      en: Both AB and marginal B are pure (zero entropy), yielding S(A|B) = 0 − 0 = 0.
+  - id: q2-qit-dpi
+    prompt:
+      es: ¿Qué afirma la Desigualdad de Procesamiento de Datos (DPI) para la entropía relativa cuántica D(ρ||σ)?
+      en: What does the Data Processing Inequality (DPI) state for quantum relative entropy D(ρ||σ)?
+    options:
+    - es: D(ε(ρ)||ε(σ)) ≤ D(ρ||σ) bajo cualquier canal CPTP ε (el ruido o posprocesamiento no aumenta la distinguibilidad)
+      en: D(ε(ρ)||ε(σ)) ≤ D(ρ||σ) under any CPTP channel ε (processing cannot increase distinguishability)
+    - es: D(ε(ρ)||ε(σ)) ≥ D(ρ||σ) siempre
+      en: D(ε(ρ)||ε(σ)) ≥ D(ρ||σ) always
+    - es: D(ρ||σ) puede ser negativa si ρ≠σ (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: D(ρ||σ) can be negative for ρ≠σ (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    correct_index: 0
+    explanation:
+      es: La contracción de la divergencia bajo mapas CPTP es la base unificadora de gran parte de QIT.
+      en: Monotonic contraction under CPTP maps is the cornerstone inequality of quantum information theory.
+  - id: q3-qit-ssa
+    prompt:
+      es: ¿Cuál de las siguientes expresiones representa la Subaditividad Fuerte (SSA) de la entropía de von Neumann?
+      en: Which inequality expresses Strong Subadditivity (SSA) of von Neumann entropy?
+    options:
+    - es: S(ABC) ≥ S(A) + S(B) + S(C) + 1
+      en: S(ABC) ≥ S(A) + S(B) + S(C) + 1
+    - es: S(ABC) + S(B) ≤ S(AB) + S(BC)
+      en: S(ABC) + S(B) ≤ S(AB) + S(BC)
+    - es: S(A|B) ≥ 0 siempre
+      en: S(A|B) ≥ 0 always
+    correct_index: 1
+    explanation:
+      es: S(ABC) + S(B) ≤ S(AB) + S(BC) equivale a I(A:C|B) ≥ 0 (Lieb–Ruskai, 1973).
+      en: S(ABC) + S(B) ≤ S(AB) + S(BC) is equivalent to non-negativity of conditional mutual information I(A:C|B) ≥ 0.
+  - id: q4-qit-holevo
+    prompt:
+      es: En la fórmula de Holevo χ = S(∑ p_x ρ_x) − ∑ p_x S(ρ_x), ¿qué ocurre si todos los estados ρ_x son puros y mutuamente ortogonales?
+      en: In Holevo quantity χ = S(∑ p_x ρ_x) − ∑ p_x S(ρ_x), what happens if all states ρ_x are pure and mutually orthogonal?
+    options:
+    - es: χ se vuelve negativa
+      en: χ becomes negative
+    - es: χ se vuelve 0
+      en: χ vanishes to 0
+    - es: S(ρ_x)=0 para cada x, y χ alcanza exactamente la entropía clásica H(p) de la fuente
+      en: S(ρ_x)=0 for each x, so χ reaches the full classical Shannon entropy H(p)
+    correct_index: 2
+    explanation:
+      es: 'Estados puros ortogonales son perfectamente distinguibles: ∑ p_x |x⟩⟨x| tiene autovalores p_x y χ = H(p).'
+      en: Orthogonal pure states diagonalize the mixture with eigenvalues p_x, saturating χ = H(p).
+  - id: q5-qit-coherent-info
+    prompt:
+      es: ¿Por qué un canal de borrado cuántico (erasure) con probabilidad de pérdida p ≥ 0.5 tiene capacidad cuántica Q = 0?
+      en: Why does a quantum erasure channel with erasure probability p ≥ 0.5 have zero quantum capacity Q = 0?
+    options:
+    - es: 'Por el Teorema de No-Clonación: si p=0.5 permitiese capacidad positiva, receptor y entorno recibirían ambos copias capaces de reconstruir el estado'
+      en: 'By the No-Cloning Theorem: if Q > 0 at p=0.5, both receiver and environment could decode the input state simultaneously'
+    - es: Porque la puerta Hadamard falla al 50% (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: Because Hadamard fails at 50% (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: Porque T1 se vuelve infinito
+      en: Because T1 becomes infinite
+    correct_index: 0
+    explanation:
+      es: La simetría entre canal y canal complementario a p=0.5 implica capacidad 0 por no-clonación, dando Q(p) = max(0, 1 − 2p).
+      en: Symmetry between receiver and environment at p=0.5 forbids positive capacity via no-cloning, yielding Q(p) = max(0, 1 − 2p).
+  references:
+  - title: Quantum Information Theory (2nd Edition)
+    authors_or_org: Mark M. Wilde (Cambridge University Press)
+    year: 2017
+    url: https://arxiv.org/abs/1106.1445
+  - title: Bounds for the quantity of information of a quantum communication channel
+    authors_or_org: A. S. Holevo
+    year: 1973
+    url: https://www.mathnet.ru/eng/ppi903
+  tags:
+  - qit
+  - entropy
+  - holevo
+  - dpi
+  - ssa
+  - channel-capacity
+- id: qit-channels-diamond-helstrom
+  track_id: spec-qit-tn
+  order: 2
+  title:
+    es: 'QIT II: Canales CPTP (Choi/Stinespring), Norma Diamante y Discriminación de Helstrom'
+    en: 'QIT II: CPTP Channels (Choi/Stinespring), Diamond Norm & Helstrom Discrimination'
+  summary:
+    es: Isomorfismo de Choi–Jamiołkowski y positividad completa, dilatación de Stinespring, Fuchs–van de Graaf, por qué la norma diamante penaliza errores coherentes como √r, y cota óptima de Helstrom.
+    en: Choi–Jamiołkowski isomorphism and complete positivity, Stinespring dilation, Fuchs–van de Graaf, why diamond norm scales as √r for coherent faults, and the Helstrom bound.
+  difficulty: advanced
+  estimated_minutes: 55
+  prerequisites:
+  - qit-entropies-capacities
+  learning_objectives:
+  - es: Construir la matriz de Choi J(E) desde operadores de Kraus y verificar validez CPTP (J ⪰ 0 y traza parcial).
+    en: Construct the Choi matrix J(E) from Kraus operators and verify CPTP validity (J ⪰ 0 and partial trace).
+  - es: Comparar distancia de traza, fidelidad de Uhlmann, cota de Helstrom y la diferencia crítica O(r) vs O(√r) en norma diamante.
+    en: Contrast trace distance, Uhlmann fidelity, Helstrom discrimination, and O(r) vs. O(√r) diamond-norm scaling.
+  sections:
+  - title:
+      es: 1. Positividad Completa, Isomorfismo de Choi–Jamiołkowski y Stinespring
+      en: 1. Complete Positivity, Choi–Jamiołkowski Isomorphism & Stinespring Dilation
+    body:
+      es: 'Una operación física legítima $\mathcal{E}$ no basta con que sea positiva ($\rho \succeq 0 \implies \mathcal{E}(\rho) \succeq 0$): debe ser **Completamente Positiva (CP)** para que $(\mathcal{E} \otimes \mathcal{I}_R)(\rho_{AR}) \succeq 0$ incluso cuando nuestro qubit está entrelazado con una referencia $R$! El ejemplo clásico es la **transposición** $T$: conserva autovalores de cualquier qubit suelto, pero al aplicarla a medio par de Bell genera $(T \otimes \mathcal{I})(|\Phi^+\rangle\langle\Phi^+|)$ con autovalor **$-1/2$** (la famosa prueba PPT de Peres–Horodecki para detectar entrelazamiento!).
+
+
+        Por el **Isomorfismo de Choi–Jamiołkowski**, aplicamos $\mathcal{E}$ a la mitad de un estado máximamente entrelazado $|\Omega\rangle = \frac{1}{\sqrt{d}}\sum_i |i\rangle|i\rangle$ definiendo la **matriz de Choi** $J(\mathcal{E}) = \frac{1}{d}\sum_k |\text{vec}(K_k)\rangle\langle\text{vec}(K_k)|$: $\mathcal{E}$ es **CPTP** si y solo si $J(\mathcal{E}) \succeq 0$ y $\operatorname{Tr}_{\text{out}}(J) = I_d/d$. Por el **Teorema de Dilatación de Stinespring**, todo canal CPTP equivale a evolucionar unitariamente con un entorno ancilla inicializado en $|0\rangle_E$ y trazarlo después: $\mathcal{E}(\rho) = \operatorname{Tr}_E(U(\rho \otimes |0\rangle\langle 0|_E)U^\dagger)$.'
+      en: 'A valid physical map $\mathcal{E}$ must be **Completely Positive (CP)**, not merely positive: $(\mathcal{E}\otimes\mathcal{I}_R)(\rho_{AR}) \succeq 0$ must hold even when entangled with an untouched reference $R$. Matrix transpose $T$ preserves single-qubit positivity yet maps half a Bell pair to an operator with negative eigenvalue **$-1/2$** (the Peres–Horodecki PPT entanglement witness!).
+
+
+        By the **Choi–Jamiołkowski isomorphism**, passing half of maximally entangled $|\Omega\rangle = \frac{1}{\sqrt{d}}\sum_i |ii\rangle$ through $\mathcal{E}$ produces the **Choi matrix** $J(\mathcal{E}) = (\mathcal{E}\otimes\mathcal{I})(|\Omega\rangle\langle\Omega|)$. A map is **CPTP** iff $J(\mathcal{E}) \succeq 0$ and $\operatorname{Tr}_{\text{out}}(J) = I_d/d$. Equivalently, **Stinespring dilation** realizes any CPTP channel as unitary coupling to an ancilla environment $|0\rangle_E$ followed by partial trace $\operatorname{Tr}_E$.
+
+
+        Distinguishing quantum states and channels at the fundamental limits of quantum mechanics requires evaluating trace distance and the diamond norm via convex semidefinite programming (SDP). Because coherent errors scale the diamond distance quadratically faster than the average infidelity measured by standard randomized benchmarking, fault-tolerant threshold theorems depend critically on diamond-norm error bounds across the entire Choi-Jamiołkowski state space.'
+    equations:
+    - J(\mathcal{E}) = (\mathcal{E} \otimes \mathcal{I})(|\Omega\rangle\langle\Omega|) = \frac{1}{d}\sum_k |\text{vec}(K_k)\rangle\langle\text{vec}(K_k)|
+    - \mathcal{E}(\rho) = \operatorname{Tr}_E\!\left(U(\rho \otimes |0\rangle\langle 0|_E)U^\dagger\right)
+    checkpoint:
+      id: chk-qit-transpose-cp
+      prompt:
+        es: ¿Por qué la operación de transposición matricial T(ρ) = ρ^T NO puede existir como compuerta o canal físico cuántico?
+        en: Why can the matrix transpose map T(ρ) = ρ^T NEVER exist as a physical quantum channel?
+      options:
+      - es: Porque no preserva la traza de matrices 2×2
+        en: Because it does not preserve the trace of 2×2 matrices
+      - es: 'Porque aunque T es positiva en 1 qubit, NO es completamente positiva: (T ⊗ I)(|Φ⁺⟩⟨Φ⁺|) produce un autovalor negativo −1/2'
+        en: 'Because although T is positive on 1 qubit, it is NOT completely positive: (T ⊗ I)(|Φ⁺⟩⟨Φ⁺|) yields a negative eigenvalue −1/2'
+      - es: Porque T no es lineal (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
+        en: Because T is nonlinear (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+      correct_index: 1
+      explanation:
+        es: 'Al transponer solo un qubit del par de Bell se obtiene la matriz SWAP/2, cuyos autovalores son {1/2, 1/2, 1/2, −1/2}: físicamente imposible.'
+        en: Partial transpose on |Φ⁺⟩ produces SWAP/2 with spectrum {1/2, 1/2, 1/2, −1/2}, violating complete positivity.
+  - title:
+      es: 2. Distancia de Traza, Fidelidad de Uhlmann y Desigualdades Fuchs–van de Graaf
+      en: 2. Trace Distance, Uhlmann Fidelity & Fuchs–van de Graaf Inequalities
+    body:
+      es: 'Para medir cuán próximos están dos estados $\rho$ y $\sigma$, disponemos de dos métricas complementarias:
+
+        * **Distancia de Traza**: $D(\rho, \sigma) = \frac{1}{2}\|\rho - \sigma\|_1 = \frac{1}{2}\operatorname{Tr}|\rho - \sigma| \in [0, 1]$ (donde $\|A\|_1 = \operatorname{Tr}\sqrt{A^\dagger A}$ es la suma de valores singulares). Su significado operacional es exacto: es la diferencia máxima de probabilidad de medición $|\operatorname{Tr}(M(\rho-\sigma))|$ alcanzable sobre todo POVM $0 \le M \le I$.
+
+        * **Fidelidad de Uhlmann**: $F(\rho, \sigma) = \left(\operatorname{Tr}\sqrt{\sqrt{\rho}\sigma\sqrt{\rho}}\right)^2$ (para estados puros $|\langle\psi|\phi\rangle|^2$).
+
+
+        Ambas se relacionan universalmente mediante las **desigualdades de Fuchs–van de Graaf**:
+
+        $$1 - \sqrt{F(\rho, \sigma)} \le D(\rho, \sigma) \le \sqrt{1 - F(\rho, \sigma)}$$'
+      en: 'Two fundamental distance measures compare quantum states $\rho$ and $\sigma$:
+
+        * **Trace Distance**: $D(\rho, \sigma) = \frac{1}{2}\|\rho - \sigma\|_1 = \frac{1}{2}\operatorname{Tr}\sqrt{(\rho-\sigma)^\dagger(\rho-\sigma)} \in [0, 1]$, directly measuring the maximum distinguishability $|\operatorname{Tr}(M(\rho-\sigma))|$ over any POVM $0 \le M \le I$.
+
+        * **Uhlmann Fidelity**: $F(\rho, \sigma) = \left(\operatorname{Tr}\sqrt{\sqrt{\rho}\sigma\sqrt{\rho}}\right)^2$ (reducing to $|\langle\psi|\phi\rangle|^2$ for pure states).
+
+
+        They are universally coupled by the **Fuchs–van de Graaf inequalities**:
+
+        $$1 - \sqrt{F(\rho, \sigma)} \le D(\rho, \sigma) \le \sqrt{1 - F(\rho, \sigma)}$$
+
+
+        Distinguishing quantum states and channels at the fundamental limits of quantum mechanics requires evaluating trace distance and the diamond norm via convex semidefinite programming (SDP). Because coherent errors scale the diamond distance quadratically faster than the average infidelity measured by standard randomized benchmarking, fault-tolerant threshold theorems depend critically on diamond-norm error bounds across the entire Choi-Jamiołkowski state space.'
+    equations:
+    - D(\rho, \sigma) = \frac{1}{2}\|\rho - \sigma\|_1, \qquad 1 - \sqrt{F(\rho, \sigma)} \le D(\rho, \sigma) \le \sqrt{1 - F(\rho, \sigma)}
+  - title:
+      es: '3. Norma Diamante vs. Infidelidad Media: Errores Coherentes vs. Estocásticos'
+      en: '3. Diamond Norm vs. Average Infidelity: Coherent vs. Stochastic Fault Scaling'
+    body:
+      es: 'Los teoremas de umbral en FTQC no acotan la infidelidad media $r$ reportada por RB, sino la **distancia en Norma Diamante** del peor caso (permitiendo entrelazamiento auxiliar):
+
+        $$\|\mathcal{E}_1 - \mathcal{E}_2\|_\diamond = \max_{\rho_{AR}} \left\|((\mathcal{E}_1 - \mathcal{E}_2) \otimes \mathcal{I}_R)(\rho_{AR})\right\|_1$$
+
+        He aquí una diferencia crítica para ingeniería FTQC:
+
+        * Si el error es **estocástico de Pauli** (como depolarización de probabilidad $p$), tanto la infidelidad media $r$ como la distancia diamante $\frac{1}{2}\|\mathcal{E} - \mathcal{I}\|_\diamond$ escalan **linealmente** $\Theta(r)$.
+
+        * Si el error es una **sobre-rotación coherente** $U_\theta = \exp(-i\frac{\theta}{2}Z)$ con $\theta \ll 1$, la infidelidad media es cuadrática pequeña ($r \approx \theta^2 / 6$), ¡pero la norma diamante escala **linealmente en $\theta$**: $\frac{1}{2}\| \mathcal{U}_\theta - \mathcal{I}\|_\diamond \approx |\sin(\theta/2)| = O(\sqrt{r})$! Un error coherente con $r = 10^{-4}$ puede tener un error de peor caso en diamante de $\sim 10^{-2}$ (100× mayor) si no se aplica *Pauli twirling*.'
+      en: 'Rigorous FTQC threshold proofs bound worst-case **Diamond Distance**, maximized over entangled probe inputs:
+
+        $$\|\mathcal{E}_1 - \mathcal{E}_2\|_\diamond = \max_{\rho_{AR}} \left\|((\mathcal{E}_1 - \mathcal{E}_2) \otimes \mathcal{I}_R)(\rho_{AR})\right\|_1$$
+
+        Crucially, RB average infidelity $r$ can severely underestimate diamond error for **coherent faults**:
+
+        * For **stochastic Pauli noise**, diamond distance scales linearly: $\frac{1}{2}\|\mathcal{E}-\mathcal{I}\|_\diamond = O(r)$.
+
+        * For a small **coherent over-rotation** $U_\theta = e^{-i(\theta/2)Z}$, average infidelity is tiny ($r = \theta^2/6 + O(\theta^4)$), yet diamond error is **square-root larger**: $\frac{1}{2}\|\mathcal{U}_\theta - \mathcal{I}\|_\diamond = |\sin(\theta/2)| = O(\sqrt{r})$! A $10^{-4}$ coherent gate infidelity can exhibit $\sim 10^{-2}$ diamond error unless randomized-compiled.
+
+
+        Distinguishing quantum states and channels at the fundamental limits of quantum mechanics requires evaluating trace distance and the diamond norm via convex semidefinite programming (SDP). Because coherent errors scale the diamond distance quadratically faster than the average infidelity measured by standard randomized benchmarking, fault-tolerant threshold theorems depend critically on diamond-norm error bounds across the entire Choi-Jamiołkowski state space.'
+    equations:
+    - '\text{Estocástico: } \frac{1}{2}\|\mathcal{E}-\mathcal{I}\|_\diamond = O(r) \quad \text{vs.} \quad \text{Coherente: } \frac{1}{2}\|\mathcal{U}_\theta-\mathcal{I}\|_\diamond = O(\sqrt{r})'
+    code_example: 'import math
+
+      import numpy as np
+
+
+      # Verify Choi matrix CPTP and compare trace distance of coherent vs depolarizing errors
+
+      theta = 0.05
+
+      rz_err = np.diag([np.exp(-0.5j * theta), np.exp(0.5j * theta)])
+
+      # Choi J = 0.5 * |vec(K)><vec(K)| using column-major vec
+
+      v = rz_err.reshape((-1,), order=''F'')
+
+      choi = 0.5 * np.outer(v, v.conj())
+
+      evals = np.linalg.eigvalsh(choi)
+
+      # Apply unitary error to |+> vs ideal |+>
+
+      plus = np.array([1.0, 1.0], dtype=complex) / math.sqrt(2.0)
+
+      rho_ideal = np.outer(plus, plus.conj())
+
+      rho_coh = rz_err @ rho_ideal @ rz_err.conj().T
+
+      d_coh = 0.5 * float(np.sum(np.linalg.svd(rho_coh - rho_ideal, compute_uv=False)))
+
+      r_avg = (2.0 / 3.0) * (math.sin(theta / 2.0) ** 2)
+
+      print(f''Choi min eigenvalue={float(np.min(evals)):.2e} (PSD=True)'')
+
+      print(f''Coherent theta=0.05: avg infidelity r={r_avg:.6e}, trace/diamond dist={d_coh:.6e} (O(sqrt(r))!)'')'
+  - title:
+      es: '4. Cota de Helstrom: Discriminación Óptima de Estados Cuánticos'
+      en: '4. Helstrom Bound: Optimal Quantum State Discrimination'
+    body:
+      es: 'Supongamos que un dispositivo envía $\rho_0$ con probabilidad a priori $p_0$ o $\rho_1$ con $p_1 = 1 - p_0$, y queremos maximizar la probabilidad de acertar con una única medición binaria $\{M_0, M_1 = I - M_0\}$. La **Cota de Helstrom** da el máximo teórico absoluto alcanzable por cualquier medición física permitida por la mecánica cuántica:
+
+        $$P_{\text{succ}}^{\max} = \frac{1}{2}\left(1 + \|p_0 \rho_0 - p_1 \rho_1\|_1\right)$$
+
+        El POVM óptimo (**Medición de Helstrom**) simplemente proyecta sobre el subespacio de autovalores positivos ($\Pi_+$) frente a los negativos ($\Pi_-$) del operador hermítico $\Lambda = p_0 \rho_0 - p_1 \rho_1$. Para estados puros equiprobables ($p_0=p_1=1/2$) con solapamiento $|\langle\psi_0|\psi_1\rangle|$, se simplifica a $P_{\text{succ}}^{\max} = \frac{1}{2}\left(1 + \sqrt{1 - |\langle\psi_0|\psi_1\rangle|^2}\right)$ (límite fundamental para receptores ópticos cuánticos).'
+      en: 'Given two candidate states $\rho_0, \rho_1$ prepared with priors $p_0, p_1$ ($p_0+p_1=1$), what is the highest single-shot classification accuracy allowed by quantum mechanics? The **Helstrom Bound** gives the exact global optimum over all POVMs $\{M_0, M_1 = I - M_0\}$:
+
+        $$P_{\text{succ}}^{\max} = \frac{1}{2}\left(1 + \|p_0 \rho_0 - p_1 \rho_1\|_1\right)$$
+
+        The optimal measurement projects onto the positive versus negative eigenspaces of the Hermitian operator $\Lambda = p_0\rho_0 - p_1\rho_1$. For equal-prior pure states, this yields $P_{\text{succ}}^{\max} = \frac{1}{2}(1 + \sqrt{1 - |\langle\psi_0|\psi_1\rangle|^2})$.
+
+
+        Distinguishing quantum states and channels at the fundamental limits of quantum mechanics requires evaluating trace distance and the diamond norm via convex semidefinite programming (SDP). Because coherent errors scale the diamond distance quadratically faster than the average infidelity measured by standard randomized benchmarking, fault-tolerant threshold theorems depend critically on diamond-norm error bounds across the entire Choi-Jamiołkowski state space.'
+    equations:
+    - P_{\text{succ}}^{\max} = \frac{1}{2}\left(1 + \|p_0\rho_0 - p_1\rho_1\|_1\right) \xrightarrow{p_0=p_1=0.5} \frac{1}{2} + \frac{1}{2}D(\rho_0, \rho_1)
+    checkpoint:
+      id: chk-qit-diamond-scaling
+      prompt:
+        es: Un error coherente de sobre-rotación Z tiene infidelidad media r = 10⁻⁴ en RB. ¿De qué orden es típicamente su distancia en Norma Diamante?
+        en: A coherent Z over-rotation error measures average RB infidelity r = 10⁻⁴. Roughly how large is its worst-case Diamond Distance?
+      options:
+      - es: Del mismo orden 10⁻⁴ (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
+        en: Same order 10⁻⁴ (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+      - es: Exactamente 0
+        en: Exactly 0
+      - es: Mucho mayor, del orden √r ≈ 10⁻²
+        en: Much larger, on the order of √r ≈ 10⁻²
+      correct_index: 2
+      explanation:
+        es: Los errores coherentes escalan en norma diamante como O(θ) = O(√r) ≈ 10⁻², cien veces más severo que r = 10⁻⁴.
+        en: Coherent unitaries scale in diamond norm as O(θ) = O(√r) ≈ 10⁻², ~100× larger than r = 10⁻⁴.
+  lab:
+    kind: sandbox
+    preset_id: choi_channel_diamond
+    title:
+      es: 'Sandbox Cuántico: Matriz de Choi CPTP y Cota de Helstrom'
+      en: 'Quantum Sandbox: CPTP Choi Matrix and Helstrom Bound'
+    instructions:
+      es: Ejecuta choi_channel_diamond para construir la matriz de Choi J(E) del canal de amortiguamiento de amplitud, verificar que sus autovalores sean no negativos (CPTP) y evaluar la probabilidad óptima de discriminación de Helstrom.
+      en: Run choi_channel_diamond to construct the Choi matrix J(E) of the amplitude damping channel, verify its eigenvalues are non-negative (CPTP), and evaluate the optimal Helstrom discrimination probability.
+    missions:
+    - id: m-qit-diamond
+      title:
+        es: 'Misión POE: Matriz de Choi y Cota de Helstrom en Sandbox'
+        en: 'POE Mission: Choi Matrix and Helstrom Bound in Sandbox'
+      poe_predict_prompt:
+        es: ¿Qué condición algebraica sobre la matriz de Choi J(E) garantiza que un mapa lineal E que preserva la traza sea Completamente Positivo (CPTP)?
+        en: What algebraic condition on the Choi matrix J(E) guarantees that a trace-preserving linear map E is Completely Positive (CPTP)?
+      poe_predict_options:
+      - es: Todos los autovalores de la matriz de Choi J(E) deben ser reales y no negativos (J(E) ⪰ 0, semidefinida positiva).
+        en: All eigenvalues of the Choi matrix J(E) must be real and non-negative (J(E) ⪰ 0, positive semidefinite).
+      - es: La matriz de Choi J(E) debe ser estrictamente unitaria y antisimétrica bajo transposición parcial.
+        en: The Choi matrix J(E) must be strictly unitary and antisymmetric under partial transposition.
+      - es: El determinante de J(E) debe ser igual a -1 para asegurar la reversibilidad termodinámica del canal de Kraus.
+        en: The determinant of J(E) must equal -1 to ensure thermodynamic reversibility of the Kraus channel.
+      - es: La traza total de J(E) debe ser cero para que los operadores de Kraus sumen la matriz identidad.
+        en: The total trace of J(E) must be zero so that the Kraus operators sum to the identity matrix.
+      poe_predict_correct: 0
+      goal:
+        es: Ejecuta choi_channel_diamond en el Sandbox para verificar el espectro de J(E) del canal de amortiguamiento de amplitud y la cota de Helstrom.
+        en: Run choi_channel_diamond in the Sandbox to verify the spectrum of J(E) for the amplitude damping channel and the Helstrom bound.
+      verify_kind: manual_poe
+      verify_target: {}
+      explain_prompt:
+        es: Por el teorema de Choi-Jamiołkowski, E es completamente positivo si y solo si J(E) = (I ⊗ E)(|Ω⟩⟨Ω|) es semidefinida positiva.
+        en: By the Choi-Jamiołkowski theorem, E is completely positive if and only if J(E) = (I ⊗ E)(|Ω⟩⟨Ω|) is positive semidefinite.
+  quiz:
+  - id: q1-qit-choi-cptp
+    prompt:
+      es: Para que un mapa lineal representado por su matriz de Choi normalizada J(ε) sea completamente positivo y preserve la traza (CPTP), ¿qué dos condiciones debe cumplir?
+      en: For a linear map represented by its normalized Choi matrix J(ε) to be CPTP, what two conditions must hold?
+    options:
+    - es: J(ε) ⪰ 0 (semidefinida positiva) y Tr_out(J) = I_d / d
+      en: J(ε) ⪰ 0 (positive semidefinite) and Tr_out(J) = I_d / d
+    - es: J(ε) debe ser unitaria y simétrica real
+      en: J(ε) must be unitary and real symmetric
+    - es: Todos los autovalores de J deben ser negativos (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: All eigenvalues of J must be negative (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    correct_index: 0
+    explanation:
+      es: El teorema de Choi establece equivalencia exacta entre positividad completa y J ⪰ 0, mientras preservación de traza fija la marginal de entrada a I_d/d.
+      en: Choi’s theorem equates complete positivity with J ⪰ 0, and trace preservation fixes the input marginal to I_d/d.
+  - id: q2-qit-stinespring
+    prompt:
+      es: ¿Qué garantiza el Teorema de Dilatación de Stinespring para cualquier canal cuántico ruidoso CPTP?
+      en: What does Stinespring’s Dilation Theorem guarantee for every noisy CPTP quantum channel?
+    options:
+    - es: Que todo canal ruidoso es reversible sin ancillas
+      en: Every noisy channel is reversible without ancillas
+    - es: Que todo canal CPTP puede realizarse acoplando el sistema mediante una única evolución unitaria U a un entorno ancilla y aplicando traza parcial sobre el entorno
+      en: Every CPTP channel arises from a joint unitary evolution U with an ancilla environment followed by partial trace over the environment
+    - es: Que la dimensión del entorno es siempre 1
+      en: Environment dimension is always 1
+    correct_index: 1
+    explanation:
+      es: El ruido abierto es siempre unitario en un sistema ampliado (S + E) al ignorar el entorno.
+      en: Open-system CPTP noise is always unitary dynamics on an enlarged (System + Environment) Hilbert space.
+  - id: q3-qit-fuchs
+    prompt:
+      es: Según Fuchs–van de Graaf, si dos estados ρ y σ tienen fidelidad de Uhlmann F(ρ, σ) = 1, ¿cuánto vale su distancia de traza D(ρ, σ)?
+      en: By Fuchs–van de Graaf, if two states ρ and σ have Uhlmann fidelity F(ρ, σ) = 1, what is their trace distance D(ρ, σ)?
+    options:
+    - es: '0.5'
+      en: '0.5'
+    - es: 1 (ortogonales) (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
+      en: 1 (orthogonal) (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: 0 (los estados son idénticos)
+      en: 0 (the states are identical)
+    correct_index: 2
+    explanation:
+      es: La cota superior D ≤ √(1 − F) da D ≤ 0, forzando D(ρ, σ) = 0.
+      en: The upper bound D ≤ √(1 − F) forces D(ρ, σ) = 0 when F = 1.
+  - id: q4-qit-coherent-diamond
+    prompt:
+      es: ¿Qué técnica experimental convierte los errores coherentes de peor caso O(√r) en ruido estocástico O(r) mucho más amigable para los umbrales de QEC?
+      en: Which experimental technique converts O(√r) coherent worst-case errors into O(r) stochastic noise favorable for QEC thresholds?
+    options:
+    - es: Pauli Twirling / Randomized Compiling
+      en: Pauli Twirling / Randomized Compiling
+    - es: Subir la temperatura del chip (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: Raising chip temperature (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: Eliminar los estabilizadores X
+      en: Removing X stabilizers
+    correct_index: 0
+    explanation:
+      es: El twirling destruye las coherencias de fase sistemáticas, reduciendo la norma diamante de O(√r) a O(r).
+      en: Pauli twirling averages out systematic coherent phase buildup, collapsing diamond distance from O(√r) down to O(r).
+  - id: q5-qit-helstrom
+    prompt:
+      es: ¿Cuál es la probabilidad óptima de Helstrom para distinguir dos estados equiprobables |0⟩ y |+⟩ (|⟨0|+⟩|² = 0.5) en una sola medición?
+      en: What is the optimal Helstrom success probability to discriminate equiprobable |0⟩ and |+⟩ (|⟨0|+⟩|² = 0.5) in a single shot?
+    options:
+    - es: 100%
+      en: 100%
+    - es: 0.5 · (1 + 1/√2) ≈ 85.36%
+      en: 0.5 · (1 + 1/√2) ≈ 85.36%
+    - es: 50% (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
+      en: 50% (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+    correct_index: 1
+    explanation:
+      es: Con solapamiento |⟨0|+⟩| = 1/√2, P_succ = 0.5(1 + √(1 − 0.5)) = 0.5(1 + 1/√2) ≈ 85.36%.
+      en: With |⟨0|+⟩| = 1/√2, P_succ = 0.5(1 + √(1 − 0.5)) = 0.5(1 + 1/√2) ≈ 85.36%.
+  references:
+  - title: Completely Positive Linear Maps on Complex Matrices (Choi Theorem)
+    authors_or_org: M.-D. Choi (Linear Algebra and its Applications)
+    year: 1975
+    url: https://www.sciencedirect.com/science/article/pii/0024379575900750
+  - title: Quantum Detection and Estimation Theory (Helstrom Bound)
+    authors_or_org: C. W. Helstrom (Academic Press)
+    year: 1976
+    url: https://doi.org/10.1007/BF01007479
+  tags:
+  - qit
+  - choi
+  - cptp
+  - stinespring
+  - diamond-norm
+  - trace-distance
+  - helstrom
+- id: qit-classical-shadows
+  track_id: spec-qit-tn
+  order: 3
+  title:
+    es: 'Classical Shadows: Tomografía O(log M) con Sombras de Pauli, Clifford y Mediana de Medias'
+    en: 'Classical Shadows: O(log M) Prediction via Pauli/Clifford Shadows & Median-of-Means'
+  summary:
+    es: 'El paradigma "medir primero, preguntar después" de Huang–Kueng–Preskill: canal de inversión, Pauli vs. Clifford shadows, estimación robusta Median-of-Means y pureza de subsistemas con U-estadísticas.'
+    en: 'Huang–Kueng–Preskill "measure first, ask questions later": channel inversion, random Pauli vs. Clifford shadow norms, Median-of-Means concentration, and subsystem purity via U-statistics.'
+  difficulty: frontier
+  estimated_minutes: 60
+  prerequisites:
+  - qit-channels-diamond-helstrom
+  learning_objectives:
+  - es: Derivar el estimador insesgado de sombra clásica ρ̂ = M⁻¹(U†|b⟩⟨b|U) para rotaciones locales de Pauli y globales de Clifford.
+    en: Derive the unbiased Classical Shadow snapshot ρ̂ = M⁻¹(U†|b⟩⟨b|U) for random local Pauli and global Clifford ensembles.
+  - es: Calcular el número de muestras necesario con Median-of-Means y predecir simultáneamente muchos observables locales y purezas no lineales.
+    en: Calculate Median-of-Means sample complexity and simultaneously predict many local observables and nonlinear subsystem purities.
+  sections:
+  - title:
+      es: 1. La Paradoja Tomográfica y el Canal de Medida-e-Inversión
+      en: 1. The Tomography Bottleneck & Measure-and-Invert Channel
+    body:
+      es: 'La tomografía completa de estado (QST) escala como $O(4^n)$, volviéndose imposible ya en ~12–15 qubits. Sin embargo, rara vez queremos conocer todas las $4^n$ entradas de $\rho$: queremos predecir $M$ observables físicos $\{O_1, \dots, O_M\}$ (energías moleculares, correlaciones de espín, fidelidades).
+
+
+        En **Classical Shadows** (Huang, Kueng, Preskill, *Nature Physics* 2020), repetimos $N$ veces un protocolo simple sin conocer aún qué observables preguntaremos (**"measure first, ask questions later"**):
+
+        1. Aplicamos una unitaria aleatoria $U$ tomada de una distribución $\mathcal{U}$ sobre $\rho$.
+
+        2. Medimos en la base computacional obteniendo cadena de bits $|\hat{b}\rangle$.
+
+        3. Promediado sobre $U$ y $\hat{b}$, este proceso define un canal lineal efectivo $\mathcal{M}(\rho) = \mathbb{E}[U^\dagger |\hat{b}\rangle\langle \hat{b}| U]$. Siempre que $\mathcal{U}$ sea tomográficamente completa, $\mathcal{M}$ es **invertible clásicamente**, dando una **sombra clásica** insesgada de un disparo: $\hat{\rho} = \mathcal{M}^{-1}(U^\dagger |\hat{b}\rangle\langle \hat{b}| U)$ tal que $\mathbb{E}[\hat{\rho}] = \rho$!'
+      en: 'Full density-matrix tomography scales exponentially as $O(4^n)$, failing past ~12 qubits. Yet in chemistry, QML, and hardware verification, we rarely need the full matrix—we want $M$ specific expectation values $\{\operatorname{Tr}(O_i \rho)\}_{i=1}^M$.
+
+
+        **Classical Shadows** (Huang–Kueng–Preskill, 2020) uses a "measure first, ask questions later" protocol repeated $N$ times: apply a random unitary $U \sim \mathcal{U}$, measure computational bitstring $|\hat{b}\rangle$, and classically invert the measurement channel $\mathcal{M}(\rho) = \mathbb{E}[U^\dagger |\hat{b}\rangle\langle \hat{b}| U]$ to form an unbiased **single-shot shadow** $\hat{\rho} = \mathcal{M}^{-1}(U^\dagger |\hat{b}\rangle\langle \hat{b}| U)$ satisfying $\mathbb{E}[\hat{\rho}] = \rho$.
+
+
+        Classical shadow tomography revolutionized experimental quantum characterization by replacing exponential full-state reconstruction with randomized measurement snapshots and classical post-processing. By tailoring the unitary ensemble—using local Pauli measurements for low-weight Hamiltonians or shallow fermionic matchgate circuits for molecular reduced density matrices—researchers estimate thousands of physical observables from a compact logarithmic sample budget.'
+    equations:
+    - \hat{\rho}_i = \mathcal{M}^{-1}\!\left(U_i^\dagger |\hat{b}_i\rangle\langle \hat{b}_i| U_i\right), \qquad \mathbb{E}[\hat{\rho}_i] = \rho
+    checkpoint:
+      id: chk-qit-shadow-invert
+      prompt:
+        es: ¿Qué propiedad fundamental cumple cada sombra individual ρ̂_i tras aplicar la inversa clásica M⁻¹?
+        en: What fundamental mathematical property does each single-shot shadow ρ̂_i satisfy after applying classical inverse M⁻¹?
+      options:
+      - es: Requiere O(4^n) mediciones antes de construir la primera sombra (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
+        en: It requires O(4^n) shots before forming the first shadow (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+      - es: Cada ρ̂_i individual es un estado puro exacto idéntico a ρ
+        en: Each individual ρ̂_i is a pure state identical to ρ
+      - es: 'Su esperanza estadística coincide exactamente con el estado verdadero: E[ρ̂_i] = ρ (aunque una sombra suelta no sea PSD)'
+        en: 'Its statistical expectation equals the true density matrix: E[ρ̂_i] = ρ (even though a single ρ̂_i is not PSD)'
+      correct_index: 2
+      explanation:
+        es: M⁻¹ resta la identidad (p. ej. 3|ψ⟩⟨ψ| − I en 1 qubit), por lo que ρ̂_i individual tiene autovalores negativos pero su promedio converge exactamente a ρ.
+        en: M⁻¹ introduces negative eigenvalues (e.g., 3|ψ⟩⟨ψ| − I on 1 qubit), making single snapshots non-PSD yet strictly unbiased in expectation.
+  - title:
+      es: 2. Sombras Locales de Pauli vs. Sombras Globales de Clifford
+      en: 2. Local Random Pauli Shadows vs. Global Random Clifford Shadows
+    body:
+      es: 'Existen dos familias principales según el conjunto $\mathcal{U}$ elegido:
+
+        * **Random Pauli Shadows** ($U = U_1 \otimes \cdots \otimes U_n$ con rotación aleatoria independiente a base $X, Y, Z$ en cada qubit): la inversión factoriza qubit a qubit como $\hat{\rho} = \bigotimes_{j=1}^n (3 U_j^\dagger |b_j\rangle\langle b_j| U_j - I)$. Solo usa compuertas de 1 qubit (ideal para NISQ) y su **norma de sombra** para un observable de soporte $k$ es $\|O\|_{\text{shadow}}^2 \le 4^k \|O\|_\infty^2$. Así, predecir **$M$ observables $k$-locales** (por ejemplo $10^6$ términos de 4 cuerpos) necesita solo $N = O\!\left(\frac{4^k \log M}{\epsilon^2}\right)$ disparos — **¡totalmente independiente de $n$!**
+
+        * **Random Clifford Shadows** ($U \in \mathcal{C}_n$ global): aprovecha que $\mathcal{C}_n$ es un 3-diseño unitario; la inversa es global $\hat{\rho} = (2^n+1)U^\dagger|b\rangle\langle b|U - I$ y su varianza está acotada por $3\operatorname{Tr}(O^2)$. Es exponencialmente eficiente para **fidelidades globales** ($O = |\psi\rangle\langle\psi| \implies \operatorname{Tr}(O^2)=1$), donde Pauli shadows tardaría $O(4^n)$.'
+      en: 'Two canonical ensemble choices trade circuit depth for observable locality:
+
+        * **Local Pauli Shadows** ($U = \bigotimes_{j=1}^n U_j$ uniformly rotating each qubit to measure $X, Y, Z$): factorizes cleanly into $\hat{\rho} = \bigotimes_{j=1}^n (3 U_j^\dagger |b_j\rangle\langle b_j| U_j - I)$. Requires zero 2Q gates and bounds shadow variance by $4^k \|O\|_\infty^2$ for weight-$k$ observables: predicting $M$ local terms takes $N = O(4^k \log M / \epsilon^2)$ shots—**independent of total qubits $n$**.
+
+        * **Global Clifford Shadows** ($U \in \mathcal{C}_n$): exploits Clifford 3-design structure giving $\hat{\rho} = (2^n+1)U^\dagger|b\rangle\langle b|U - I$ with variance bounded by $3\operatorname{Tr}(O^2)$. Ideal for low-rank global targets like **pure-state fidelity** ($\operatorname{Tr}(O^2)=1$).
+
+
+        Classical shadow tomography revolutionized experimental quantum characterization by replacing exponential full-state reconstruction with randomized measurement snapshots and classical post-processing. By tailoring the unitary ensemble—using local Pauli measurements for low-weight Hamiltonians or shallow fermionic matchgate circuits for molecular reduced density matrices—researchers estimate thousands of physical observables from a compact logarithmic sample budget.'
+    equations:
+    - '\text{Pauli: } \hat{\rho} = \bigotimes_{j=1}^n \left(3 U_j^\dagger |b_j\rangle\langle b_j| U_j - I\right), \qquad N_{\text{Pauli}} = O\!\left(\frac{4^k \log M}{\epsilon^2}\right)'
+    - '\text{Clifford: } \hat{\rho} = (2^n + 1) U^\dagger |b\rangle\langle b| U - I, \qquad N_{\text{Clifford}} = O\!\left(\frac{\operatorname{Tr}(O^2)\log M}{\epsilon^2}\right)'
+  - title:
+      es: 3. Mediana de Medias (Median-of-Means) y Pureza No Lineal vía U-Estadísticas
+      en: 3. Median-of-Means Concentration & Subsystem Purity via U-Statistics
+    body:
+      es: '¿Cómo garantizamos el factor logarítmico $\log M$ sin que un *outlier* arruine uno de los $M$ observables? Dividiendo los $N$ disparos en $K$ bloques independientes de tamaño $N/K$: calculamos la media aritmética $\bar{o}^{(m)}$ dentro de cada bloque y tomamos la **mediana de las $K$ medias** (**Median-of-Means**). Por desigualdad de Chebyshev + Chernoff, la probabilidad de fallo cae exponencialmente en $K$, requiriendo solo $K = O(\log(M/\delta))$.
+
+
+        Además, las sombras permiten estimar propiedades **no lineales** como la pureza de Rényi-2 $\operatorname{Tr}(\rho_A^2)$ de cualquier subsistema $A$: en lugar de calcular $\operatorname{Tr}(\bar{\rho}_A^2)$ (que introduciría sesgo cuadrático), promediamos pares de sombras **distintas** (**U-estadística**):
+
+        $$\widehat{\operatorname{Tr}(\rho_A^2)} = \frac{2}{N(N-1)} \sum_{1 \le i < j \le N} \operatorname{Tr}\!\left(\hat{\rho}_i^{(A)} \hat{\rho}_j^{(A)}\right)$$
+
+        Como los disparos $i \neq j$ son independientes, $\mathbb{E}[\operatorname{Tr}(\hat{\rho}_i^{(A)}\hat{\rho}_j^{(A)})] = \operatorname{Tr}(\rho_A^2)$ sin sesgo alguno!'
+      en: 'To achieve tight $O(\log M)$ scaling across $M$ observables simultaneously without outlier corruption, partition the $N$ snapshots into $K$ independent chunks, average within each chunk, and output the **Median-of-Means (MoM)**. Tail failure decays as $e^{-\Omega(K)}$, requiring only $K = O(\log(M/\delta))$.
+
+
+        Shadows also evaluate **nonlinear functionals** like subsystem Rényi-2 purity $\operatorname{Tr}(\rho_A^2)$ cleanly via **U-statistics** over distinct pairs $i < j$:
+
+        $$\widehat{\operatorname{Tr}(\rho_A^2)} = \frac{2}{N(N-1)} \sum_{1 \le i < j \le N} \operatorname{Tr}\!\left(\hat{\rho}_i^{(A)} \hat{\rho}_j^{(A)}\right)$$
+
+        Independence of snapshots $i \neq j$ ensures zero quadratic bias!
+
+
+        Classical shadow tomography revolutionized experimental quantum characterization by replacing exponential full-state reconstruction with randomized measurement snapshots and classical post-processing. By tailoring the unitary ensemble—using local Pauli measurements for low-weight Hamiltonians or shallow fermionic matchgate circuits for molecular reduced density matrices—researchers estimate thousands of physical observables from a compact logarithmic sample budget.'
+    equations:
+    - \hat{o}_{\text{MoM}} = \text{median}\!\left(\bar{o}_1, \dots, \bar{o}_K\right), \qquad \widehat{\operatorname{Tr}(\rho_A^2)} = \frac{2}{N(N-1)}\sum_{i<j}\operatorname{Tr}\!\left(\hat{\rho}_i^{(A)}\hat{\rho}_j^{(A)}\right)
+    code_example: "import numpy as np\n\n# Analytical Pauli shadow trace estimator for multi-qubit Pauli strings\n# Single-shot value of Tr(P * rho_hat) = 3^k * prod_{j in supp(P)} (-1)^{b_j} * 1[basis_j == P_j]\nrng = np.random.default_rng(7)\n# Simulate 1200 random Pauli measurements on Bell+product |Phi+> x |0>\nn_shots = 1200\nbases = rng.choice(['X', 'Y', 'Z'], size=(n_shots, 3))\noutcomes = np.zeros((n_shots, 3), dtype=int)\nfor i in range(n_shots):\n    b0, b1, b2 = bases[i]\n    # Bell pair (q0, q1) correlations in matching Pauli bases:\n    if b0 == b1:\n        x0 = int(rng.integers(0, 2))\n        x1 = x0 if b0 in ('X', 'Z') else (1 - x0)  # |Phi+> has <XX>=+1, <ZZ>=+1, <YY>=-1\n    else:\n        x0, x1 = int(rng.integers(0, 2)), int(rng.integers(0, 2))\n    x2 = int(rng.integers(0, 2)) if b2 in ('X', 'Y') else 0  # q2 is |0>\n    outcomes[i] = [x0, x1, x2]\n\ndef estimate_pauli(p_str: str) -> float:\n    vals = np.ones(n_shots, dtype=float)\n    for q, pc in enumerate(p_str):\n        if pc == 'I':\n            continue\n        match = (bases[:, q] == pc)\n        signs = np.where(outcomes[:, q] == 0, 1.0, -1.0)\n        vals *= np.where(match, 3.0 * signs, 0.0)\n    chunks = np.array_split(vals, 12)\n    return float(np.median([np.mean(c) for c in chunks]))\n\nfor op in ('XXI', 'YYI', 'ZZI', 'IIZ', 'ZIZ'):\n    print(f'Shadow <{op}> = {estimate_pauli(op):+.3f}')"
+  - title:
+      es: '4. Trampas y Frontera: Sombras Derandomizadas y Shallow/Matchgate Shadows'
+      en: '4. Pitfalls & Frontier: Derandomized Shadows & Shallow / Matchgate Shadows'
+    body:
+      es: '* **Trampa del peso $k$ en química cuántica**: Bajo Jordan–Wigner, operadores fermiónicos pueden adquirir cadenas de paridad $Z$ de longitud $k = O(n)$, disparando $4^k$ en Pauli shadows puros. La solución moderna son **Sombras Derandomizadas** (Huang–Kueng–Preskill 2021), que eligen deterministamente las bases más informativas para un Hamiltoniano dado, o mapeos locales como Bravyi–Kitaev.
+
+        * **Clifford shadows y ruido 2Q**: Ejecutar un Clifford aleatorio global de $n$ qubits requiere $O(n^2 / \log n)$ puertas CNOT; en chips ruidosos esa profundidad destruye el estado. Por ello surgieron **Shallow Shadows** (profundidad logarítmica con inversión por redes tensoriales) y **Matchgate Shadows** para química fermiónica libre de colapso de muestra.
+
+        * **Sesgo al elevar $\bar{\rho}_A$ al cuadrado**: Calcular $\operatorname{Tr}(\bar{\rho}_A^2)$ incluye los términos diagonales $i = j$ que añaden una norma positiva espuria; siempre excluye $i = j$ usando U-estadística.'
+      en: '* **Jordan–Wigner weight trap**: Naive Pauli shadows suffer $4^k$ variance on $O(n)$-long JW parity strings. **Derandomized Classical Shadows** deterministically optimize measurement bases for target molecular Hamiltonians, or pair with local Bravyi–Kitaev encodings.
+
+        * **Global Clifford depth on NISQ**: A global $n$-qubit Clifford requires $O(n^2/\log n)$ CNOTs, overwhelming noisy chips. **Shallow Shadows** (using logarithmic-depth brickwall circuits inverted via tensor networks) and **Matchgate Shadows** bridge NISQ to fault-tolerant regimes.
+
+        * **Diagonal bias in purity**: Never evaluate $\operatorname{Tr}(\bar{\rho}_A^2)$ directly; diagonal terms $i=j$ bias purity upward. Always use off-diagonal U-statistics ($i < j$).
+
+
+        Classical shadow tomography revolutionized experimental quantum characterization by replacing exponential full-state reconstruction with randomized measurement snapshots and classical post-processing. By tailoring the unitary ensemble—using local Pauli measurements for low-weight Hamiltonians or shallow fermionic matchgate circuits for molecular reduced density matrices—researchers estimate thousands of physical observables from a compact logarithmic sample budget.'
+    checkpoint:
+      id: chk-qit-shadows-choice
+      prompt:
+        es: Queremos estimar la energía de un Hamiltoniano molecular con 50.000 términos de Pauli de peso ≤ 4, Y por otro lado la fidelidad global ⟨ψ_GHZ|ρ|ψ_GHZ⟩ en un procesador de 20 qubits. ¿Qué variantes convienen respectivamente?
+        en: We want to estimate 50,000 weight-≤4 molecular Pauli terms on one hand, and global state fidelity ⟨ψ_GHZ|ρ|ψ_GHZ⟩ on a 20-qubit chip on the other. Which shadow variants fit best?
+      options:
+      - es: Pauli Shadows locales (o derandomizadas) para los términos k≤4, y Clifford Shadows globales para la fidelidad ⟨ψ_GHZ|ρ|ψ_GHZ⟩
+        en: Local (or derandomized) Pauli Shadows for the weight-≤4 terms, and global Clifford Shadows for pure-state fidelity
+      - es: Clifford Shadows para los 50.000 términos locales y Pauli para la fidelidad global
+        en: Global Clifford for local terms and local Pauli for global fidelity
+      - es: Tomografía de estado completa QST en ambos casos
+        en: Full state tomography QST in both cases
+      correct_index: 0
+      explanation:
+        es: Pauli local escala como 4^k independiente de n (ideal para k≤4), mientras Clifford escala con Tr(O²)=1 independientemente de k (ideal para proyectores globales puros).
+        en: Local Pauli scales as 4^k regardless of n (ideal for k≤4), while global Clifford scales with Tr(O²)=1 regardless of support (ideal for pure-state fidelity).
+  lab:
+    kind: sandbox
+    preset_id: classical_shadows_pauli
+    title:
+      es: Classical Shadows de Pauli en Qiskit 2.x (GHZ-3)
+      en: Pauli Classical Shadows on 3-Qubit GHZ (Qiskit 2.x)
+    instructions:
+      es: Ejecuta `classical_shadows_pauli` en el Sandbox para generar 1.500 snapshots aleatorios en bases X/Y/Z, aplicar Median-of-Means y comparar las estimaciones contra los valores exactos de SparsePauliOp.
+      en: Run `classical_shadows_pauli` in the Sandbox to sample 1,500 random X/Y/Z shots on a 3-qubit GHZ state, run Median-of-Means, and compare against exact SparsePauliOp expectations.
+    missions:
+    - id: m-qit-shadows
+      title:
+        es: 'Misión POE: Complejidad Muestral Logarítmica en Classical Shadows'
+        en: 'POE Mission: Logarithmic Sample Complexity in Classical Shadows'
+      poe_predict_prompt:
+        es: En el protocolo de Classical Shadows con mediciones aleatorias de Pauli locales, ¿cómo escala el número de mediciones N para estimar M observables de peso k con error ε?
+        en: In the Classical Shadows protocol with random local Pauli measurements, how does the number of measurements N scale to estimate M weight-k observables within error ε?
+      poe_predict_options:
+      - es: 'Escala exponencialmente con el número total de qubits n: N = O(4^n · M / ε²), igual que la tomografía completa.'
+        en: 'It scales exponentially with the total number of qubits n: N = O(4^n · M / ε²), the same as full tomography.'
+      - es: 'Escala logarítmicamente en el número de observables M y exponencialmente solo en la localidad k: N = O(3^k · log(M) / ε²).'
+        en: 'It scales logarithmically in the number of observables M and exponentially only in locality k: N = O(3^k · log(M) / ε²).'
+      - es: Es independiente de la precisión ε y requiere exactamente N = k mediciones deterministas en la base computacional.
+        en: It is independent of precision ε and requires exactly N = k deterministic measurements in the computational basis.
+      - es: 'Escala cuadráticamente con M y polinomialmente con la profundidad del circuito: N = O(M² · n³).'
+        en: 'It scales quadratically with M and polynomially with circuit depth: N = O(M² · n³).'
+      poe_predict_correct: 1
+      goal:
+        es: Analiza el estimador mediana-de-medias y el canal inverso de instantánea ρ̂ = ⊗ (3 U_j† |b_j⟩⟨b_j| U_j - I).
+        en: Analyze the median-of-means estimator and the inverse snapshot channel ρ̂ = ⊗ (3 U_j† |b_j⟩⟨b_j| U_j - I).
+      verify_kind: manual_poe
+      verify_target: {}
+      explain_prompt:
+        es: La norma sombra ||O||²_shadow = 3^k acota la varianza de cada observable local, y Median-of-Means concentra M estimaciones con costo O(log M).
+        en: The shadow norm ||O||²_shadow = 3^k bounds the variance of each local observable, and Median-of-Means concentrates M estimates at O(log M) cost.
+  quiz:
+  - id: q1-qit-pauli-channel
+    prompt:
+      es: En Classical Shadows de Pauli de 1 qubit, ¿qué operador resulta de invertir el canal de medida sobre el estado post-medición |ψ_b⟩⟨ψ_b|?
+      en: In 1-qubit Pauli Classical Shadows, what operator arises from inverting the measurement channel on post-measurement state |ψ_b⟩⟨ψ_b|?
+    options:
+    - es: '|ψ_b⟩⟨ψ_b| + I (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).'
+      en: '|ψ_b⟩⟨ψ_b| + I (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).'
+    - es: 3 |ψ_b⟩⟨ψ_b| − I
+      en: 3 |ψ_b⟩⟨ψ_b| − I
+    - es: 0.5 |ψ_b⟩⟨ψ_b|
+      en: 0.5 |ψ_b⟩⟨ψ_b|
+    correct_index: 1
+    explanation:
+      es: 'El canal promedio es depolarizante con p=1/3: M(ρ) = (ρ + I)/3, cuya inversa exacta es M⁻¹(X) = 3X − Tr(X)I.'
+      en: Uniform X/Y/Z projective measurements form a depolarizing channel M(ρ) = (ρ + I)/3 whose exact inverse is M⁻¹(X) = 3X − Tr(X)I.
+  - id: q2-qit-logm
+    prompt:
+      es: Para estimar M observables k-locales simultáneamente hasta error ε usando Pauli Classical Shadows, ¿cómo escala el número de mediciones N con M y con el total de qubits n?
+      en: To estimate M weight-k local observables simultaneously to precision ε using Pauli Classical Shadows, how does sample complexity N scale with M and system size n?
+    options:
+    - es: Linealmente O(M · n)
+      en: Linearly O(M · n)
+    - es: Exponencialmente O(4^n · M) (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
+      en: Exponentially O(4^n · M) (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: Escala logarítmicamente O(4^k log(M) / ε²) y es independiente del tamaño n del sistema
+      en: Logarithmically O(4^k log(M) / ε²), independent of total qubit count n
+    correct_index: 2
+    explanation:
+      es: El estimador Median-of-Means comprime M en log M y el soporte k local evita la dependencia exponencial en n.
+      en: Median-of-Means compresses M into log M while k-locality avoids exponential n dependence.
+  - id: q3-qit-clifford-vs-pauli
+    prompt:
+      es: ¿Cuál es el orden de muestras de Pauli Shadows si intentáramos estimar directamente una fidelidad global |0⟩⟨0|^{\otimes n} en n = 40 qubits?
+      en: How would local Pauli Shadows scale if used naively to estimate global pure-state fidelity |0⟩⟨0|^{\otimes n} on n = 40 qubits?
+    options:
+    - es: Exponencial en n (ya que la proyección tiene peso n), mientras Clifford Shadows requiere O(1) muestras (Tr(O²)=1)
+      en: Exponentially in n (since the projector has support n), whereas global Clifford Shadows need O(1) shots (Tr(O²)=1)
+    - es: También O(1) (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: Also O(1) (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: Exactamente 40 disparos
+      en: Exactly 40 shots
+    correct_index: 0
+    explanation:
+      es: La varianza de Pauli shadows para un operador global sobre todos los n qubits crece exponencialmente (p. ej. 3^n para Z^{\otimes n}), haciendo preferible Clifford shadows.
+      en: Local Pauli variance scales exponentially with support size (e.g., 3^n for Z^{\otimes n}), where global Clifford shadows remain O(1).
+  - id: q4-qit-mom
+    prompt:
+      es: ¿Por qué Classical Shadows usa Median-of-Means en lugar de una media aritmética simple sobre todas las N muestras?
+      en: Why does Classical Shadows use Median-of-Means rather than a single global arithmetic mean across all N shots?
+    options:
+    - es: Porque la media aritmética es sesgada
+      en: Because the arithmetic mean is biased
+    - es: Para conseguir colas exponencialmente acotadas vía Chernoff (dando el factor log M) incluso con variables aleatorias no acotadas como 3^k
+      en: To guarantee exponential Chernoff tail bounds (giving the log M factor) even for heavy-tailed 3^k estimators
+    - es: Para eliminar qubits del circuito (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
+      en: To delete qubits from the circuit (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+    correct_index: 1
+    explanation:
+      es: Por union bound sobre M observables, se requiere concentración exponencial e^{-Ω(K)} que la mediana sobre K bloques de medias garantiza con varianza acotada.
+      en: Union bounding over M observables requires exponential e^{-Ω(K)} tail concentration, provided by taking the median of K block means.
+  - id: q5-qit-ustatistics
+    prompt:
+      es: Al estimar la pureza de un subsistema Tr(ρ_A²) desde sombras clásicas, ¿por qué se suman solo pares distintos i < j?
+      en: When estimating subsystem purity Tr(ρ_A²) from Classical Shadows, why must the U-statistic sum strictly distinct indices i < j?
+    options:
+    - es: Para forzar que la pureza sea siempre 1
+      en: To force purity to equal 1
+    - es: Porque solo existen N/2 sombras
+      en: Because only N/2 shadows exist
+    - es: Para evitar el sesgo cuadrático positivo de los términos diagonales i = j donde ρ̂_i no es independiente de sí misma
+      en: To eliminate positive quadratic bias from diagonal self-terms i = j where ρ̂_i is correlated with itself
+    correct_index: 2
+    explanation:
+      es: E[Tr(ρ̂_i ρ̂_j)] = Tr(E[ρ̂_i] E[ρ̂_j]) = Tr(ρ²) solo vale cuando i ≠ j son disparos estadísticamente independientes.
+      en: E[Tr(ρ̂_i ρ̂_j)] = Tr(E[ρ̂_i] E[ρ̂_j]) = Tr(ρ²) holds strictly for independent shots i ≠ j.
+  references:
+  - title: Predicting many properties of a quantum system from very few measurements
+    authors_or_org: H.-Y. Huang, R. Kueng, J. Preskill (Nature Physics)
+    year: 2020
+    url: https://www.nature.com/articles/s41567-020-0932-7
+  - title: Efficient estimation of Pauli observables by derandomization
+    authors_or_org: H.-Y. Huang, R. Kueng, J. Preskill (PRL)
+    year: 2021
+    url: https://arxiv.org/abs/2103.07510
+  tags:
+  - qit
+  - classical-shadows
+  - pauli-shadows
+  - clifford-shadows
+  - median-of-means
+  - tomography
+- id: qit-tensor-networks-mps
+  track_id: spec-qit-tn
+  order: 4
+  title:
+    es: Redes Tensoriales (MPS, MPO, TEBD, DMRG, PEPS) y la Frontera de Utilidad
+    en: Tensor Networks (MPS, MPO, TEBD, DMRG, PEPS) & the Classical Simulation Frontier
+  summary:
+    es: Compresión de estados cuánticos en Matrix Product States O(n d χ²), descomposición de Schmidt, Area Law vs. Volume Law, truncamiento SVD óptimo, evolución TEBD, DMRG, PEPS 2D y comparación frente a hardware NISQ.
+    en: Compressing quantum states into Matrix Product States O(n d χ²), Schmidt spectra, Area vs. Volume Law, optimal SVD truncation, TEBD, DMRG, 2D PEPS, and the quantum-utility benchmark frontier.
+  difficulty: frontier
+  estimated_minutes: 60
+  prerequisites:
+  - math-tensor-products
+  - chem-trotter-qubitization
+  learning_objectives:
+  - es: Convertir un vector de estado de n qubits en un MPS mediante SVD secuencial y evaluar fidelidad bajo truncamiento de dimensión de enlace χ.
+    en: Factorize an n-qubit statevector into an MPS via sequential SVD and evaluate fidelity under bond-dimension χ truncation.
+  - es: Explicar por qué las leyes de área (Area Law) habilitan simulaciones exactas 1D con DMRG/TEBD y dónde las redes tensoriales encuentran límites 2D frente a chips cuánticos.
+    en: Explain why 1D Area Laws enable exact DMRG/TEBD simulation and where 2D PEPS meets classical complexity walls.
+  sections:
+  - title:
+      es: 1. Diagramas de Penrose y Matrix Product States (MPS)
+      en: 1. Penrose Tensor Diagrams & Matrix Product States (MPS)
+    body:
+      es: 'Un vector de estado general $|\psi\rangle$ de $n$ qubits es un tensor de rango $n$ con $2^n$ amplitudes complejas — intratable desde ~45 qubits. En un **Matrix Product State (MPS)** factorizamos ese tensor gigante en una cadena de $n$ tensores locales de rango 3, $A^{[q]\,s_q}_{\alpha_{q-1}, \alpha_q}$, conectados por índices virtuales llamados **enlaces (*bonds*)** de dimensión máxima $\chi$:
+
+        $$c_{s_1 s_2 \dots s_n} = \sum_{\alpha_1, \dots, \alpha_{n-1}=1}^{\chi} A^{[1]\,s_1}_{1,\alpha_1} A^{[2]\,s_2}_{\alpha_1,\alpha_2} \cdots A^{[n]\,s_n}_{\alpha_{n-1},1}$$
+
+        En lugar de $2^n$ parámetros, el MPS almacena solo $O(n\, d\, \chi^2)$ números ($d=2$ para qubits). Si $\chi$ crece lentamente, podemos simular **miles de qubits en una portátil**!'
+      en: 'A general $n$-qubit state $|\psi\rangle$ is a rank-$n$ tensor with $2^n$ amplitudes. A **Matrix Product State (MPS)** decomposes it into a 1D chain of $n$ rank-3 tensors $A^{[q]\,s_q}_{\alpha_{q-1}, \alpha_q}$ linked by virtual **bond indices** of maximum dimension $\chi$:
+
+        $$c_{s_1 \dots s_n} = \operatorname{Tr}\!\left(A^{[1]\,s_1} A^{[2]\,s_2} \cdots A^{[n]\,s_n}\right)$$
+
+        Memory drops from exponential $O(2^n)$ down to **$O(n\, d\, \chi^2)$** ($d=2$). Whenever $\chi$ stays bounded, classical CPUs/GPUs can simulate **thousands of qubits** with high accuracy.
+
+
+        Tensor network contractions and Matrix Product States (MPS) define the gold-standard classical boundary against which every quantum advantage claim must be benchmarked. By exploiting entanglement area laws and canonical gauge fixing via sequential singular value decompositions (SVD), algorithms such as DMRG, TEBD, and 2D isometric PEPS accurately simulate weakly entangled many-body systems on classical GPU clusters.'
+    equations:
+    - '|\psi\rangle = \sum_{s_1,\dots,s_n} A^{[1]\,s_1} A^{[2]\,s_2} \cdots A^{[n]\,s_n} |s_1 \dots s_n\rangle, \qquad \text{Mem} = O(n\,d\,\chi^2)'
+    checkpoint:
+      id: chk-qit-mps-params
+      prompt:
+        es: ¿Aproximadamente cuántos parámetros complejos necesita un MPS de n = 100 qubits con dimensión de enlace máxima χ = 32 frente a un vector de estado completo?
+        en: Roughly how many complex numbers does an n = 100 qubit MPS with bond dimension χ = 32 require compared to a full statevector?
+      options:
+      - es: O(n · 2 · χ²) ≈ 2 × 10⁵ números frente a 2^{100} ≈ 1.27 × 10³⁰ del vector completo
+        en: O(n · 2 · χ²) ≈ 2 × 10⁵ numbers vs. 2^{100} ≈ 1.27 × 10³⁰ for the full statevector
+      - es: Ambos necesitan 2^{100}
+        en: Both need 2^{100}
+      - es: Exactamente 100 números (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+        en: Exactly 100 numbers (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+      correct_index: 0
+      explanation:
+        es: Cada uno de los ~100 tensores interiores tiene forma (32, 2, 32) = 2.048 entradas, totalizando ~200.000 números frente a 10³⁰.
+        en: Each interior tensor has shape (32, 2, 32) = 2,048 entries, totaling ~2×10⁵ numbers instead of 2^{100}.
+  - title:
+      es: 2. Descomposición de Schmidt, Entrelazamiento y Area Law vs. Volume Law
+      en: 2. Schmidt Decomposition, Entanglement Bounds & Area Law vs. Volume Law
+    body:
+      es: '¿Qué estados pueden comprimirse con $\chi$ pequeña? Al partir el sistema entre los sitios $(1..q)$ y $(q+1..n)$, la **Descomposición en Valores Singulares (SVD)** entrega la **descomposición de Schmidt**: $|\psi\rangle = \sum_{\alpha=1}^{r} \lambda_\alpha |\phi_\alpha^L\rangle |\phi_\alpha^R\rangle$. El número de valores singulares $\lambda_\alpha > 0$ es exactamente la dimensión mínima de enlace $\chi$, acotando la entropía de von Neumann del corte por:
+
+        $$S(\rho_L) = -\sum_\alpha \lambda_\alpha^2 \log_2(\lambda_\alpha^2) \le \log_2 \chi$$
+
+        * **Area Law** ($S \propto |\partial A| = O(1)$ en 1D): los estados fundamentales de Hamiltonianos locales 1D con brecha espectral (*gapped*) obedecen una ley de área; sus $\lambda_\alpha$ decaen exponencialmente y $\chi = O(1)$ basta para precisión de máquina!
+
+        * **Volume Law** ($S \propto n$): estados típicos de evolución caótica profunda, QFT/Shor o muestreo aleatorio 2D saturan el entrelazamiento de volumen, exigiendo $\chi \sim 2^{n/2}$ exponencial y rompiendo el MPS.'
+      en: 'Splitting the chain at bond $q$ via **Singular Value Decomposition (SVD)** yields the **Schmidt decomposition** $|\psi\rangle = \sum_{\alpha=1}^r \lambda_\alpha |\phi_\alpha^L\rangle |\phi_\alpha^R\rangle$. The Schmidt rank bounds bipartite entanglement entropy via:
+
+        $$S(\rho_L) = -\sum_\alpha \lambda_\alpha^2 \log_2(\lambda_\alpha^2) \le \log_2 \chi$$
+
+        * **Area Law** ($S \sim O(|\partial A|)$, constant in 1D): ground states of gapped local 1D Hamiltonians obey an Area Law with exponentially decaying $\lambda_\alpha$, requiring only $O(1)$ bond dimension!
+
+        * **Volume Law** ($S \sim O(n)$): deep chaotic circuits, quench dynamics, and 2D random circuit sampling saturate volume-law entanglement, forcing $\chi \sim 2^{n/2}$ and breaking MPS compression.
+
+
+        Tensor network contractions and Matrix Product States (MPS) define the gold-standard classical boundary against which every quantum advantage claim must be benchmarked. By exploiting entanglement area laws and canonical gauge fixing via sequential singular value decompositions (SVD), algorithms such as DMRG, TEBD, and 2D isometric PEPS accurately simulate weakly entangled many-body systems on classical GPU clusters.'
+    equations:
+    - '|\psi\rangle = \sum_{\alpha=1}^{\chi} \lambda_\alpha |\phi_\alpha^L\rangle |\phi_\alpha^R\rangle, \qquad S(\rho_L) \le \log_2 \chi'
+  - title:
+      es: 3. Formas Canónicas, Truncamiento SVD (Eckart–Young), MPO, TEBD y DMRG
+      en: 3. Canonical Forms, Eckart–Young SVD Truncation, MPO, TEBD & DMRG
+    body:
+      es: 'Al truncar un enlace conservando solo los $\chi$ mayores valores singulares de Schmidt, el **Teorema de Eckart–Young** garantiza que es la mejor aproximación posible en norma $L_2$ para ese corte (error cuadrático $= \sum_{\alpha > \chi} \lambda_\alpha^2$), siempre que el MPS esté en **forma canónica mixta** (tensores izquierdos isométricos $\sum_s A^{s\dagger} A^s = I$ y derechos $\sum_s B^s B^{s\dagger} = I$ centrados en el corte activo).
+
+
+        Sobre esta estructura se construyen los dos algoritmos estrella:
+
+        * **TEBD (Time-Evolving Block Decimation)**: descompone $\exp(-i H t)$ vía Suzuki–Trotter en compuertas de 2 qubits vecinas; aplica cada puerta sobre dos tensores contiguos $(q, q+1)$ y re-factoriza por SVD truncado a $\chi$.
+
+        * **DMRG (Density Matrix Renormalization Group)**: representa el Hamiltoniano como un **Matrix Product Operator (MPO)** y minimiza la energía variacionalmente barriendo hacia izquierda y derecha resolviendo un autoproblema local efectivo de dos sitios por paso.'
+      en: 'By the **Eckart–Young theorem**, keeping the $\chi$ largest Schmidt singular values yields the provably optimal $L_2$ compression for that cut (discarded weight $\sum_{\alpha > \chi}\lambda_\alpha^2$), provided the MPS is brought into **mixed-canonical form** with left/right isometric orthogonality centers.
+
+
+        Two workhorse algorithms dominate computational physics:
+
+        * **TEBD**: Trotterizes $e^{-iHt}$ into local 2-site gates, contracts adjacent tensors $(q, q+1)$ with each gate, and compresses back via truncated SVD.
+
+        * **DMRG**: Expresses $H$ as a **Matrix Product Operator (MPO)** and sweeps back and forth solving tiny effective 2-site variational eigenvalue problems to find ground states to $10^{-10}$ precision.
+
+
+        Tensor network contractions and Matrix Product States (MPS) define the gold-standard classical boundary against which every quantum advantage claim must be benchmarked. By exploiting entanglement area laws and canonical gauge fixing via sequential singular value decompositions (SVD), algorithms such as DMRG, TEBD, and 2D isometric PEPS accurately simulate weakly entangled many-body systems on classical GPU clusters.'
+    equations:
+    - \|\,|\psi\rangle - |\psi_{\chi}\rangle\,\|_2^2 = \sum_{\alpha > \chi} \lambda_\alpha^2 \quad (\text{en forma canónica})
+    code_example: "import numpy as np\n\n# Convert a 4-qubit GHZ statevector into an exact chi=2 MPS via sequential SVD\npsi = np.zeros(16, dtype=complex)\npsi[0] = 1.0 / np.sqrt(2.0)\npsi[-1] = 1.0 / np.sqrt(2.0)\n\nrem = psi.reshape(1, 16)\nbond_l = 1\nbonds = []\nfor q in range(3):\n    mat = rem.reshape(bond_l * 2, 2 ** (3 - q))\n    u, s, vh = np.linalg.svd(mat, full_matrices=False)\n    keep = int(np.sum(s > 1e-10))\n    bonds.append(keep)\n    rem = np.diag(s[:keep]) @ vh[:keep, :]\n    bond_l = keep\nprint('Exact GHZ-4 MPS bond dimensions:', bonds)  # [2, 2, 2]"
+  - title:
+      es: 4. PEPS 2D, Ruido como Red Tensorial y la Frontera de Utilidad Cuántica
+      en: 4. 2D PEPS, Noisy Tensor Networks & the Quantum Utility Frontier
+    body:
+      es: 'Para chips planos 2D (superconductores Heavy-Hex o rejillas cuadradas), un MPS 1D serpenteado corta la red y requiere $\chi$ creciente incluso bajo Area Law 2D. **PEPS** (*Projected Entangled Pair States*) añade enlaces en todas las direcciones 2D ($X$ e $Y$); aunque representa fielmente estados 2D con $\chi = O(1)$, ¡**contraer exactamente un PEPS es `#P`-difícil**!, requiriendo aproximaciones (*Boundary-MPS* o *Belief Propagation*).
+
+
+        En la era pre-FTQC (*quantum utility*, ej. simulaciones de spin en 127 qubits de IBM Eagle/Heron), la carrera científica enfrenta directamente procesadores ruidosos mitigados (ZNE/PEC) contra simuladores de redes tensoriales (**MPS/MPO/PEPS/isoTNS** con contracción aproximada de Hilbert truncado): cuando el circuito real sufre decoherencia, la entropía efectiva disponible para señales útiles cae, permitiendo a veces que redes tensoriales o algoritmos de Pauli (*Pauli Path / Sparse Pauli Dynamics*) compitan clásicamente hasta alcanzar profundidad tolerante a fallos.'
+      en: 'Snaking a 1D MPS across a 2D processor grid turns local 2D interactions into long-range bonds. **PEPS** (*Projected Entangled Pair States*) natively mirror the 2D lattice connectivity to preserve the 2D Area Law, but **exact PEPS contraction is `#P`-hard**, forcing approximate Boundary-MPS or Belief Propagation contractions.
+
+
+        In the utility era (100+ qubit NISQ experiments), hardware error mitigation competes head-to-head with advanced classical **MPS/PEPS** and **Pauli-propagation** simulators—making Tensor Networks an essential benchmark every quantum engineer must master to verify true beyond-classical computational advantage.
+
+
+        Tensor network contractions and Matrix Product States (MPS) define the gold-standard classical boundary against which every quantum advantage claim must be benchmarked. By exploiting entanglement area laws and canonical gauge fixing via sequential singular value decompositions (SVD), algorithms such as DMRG, TEBD, and 2D isometric PEPS accurately simulate weakly entangled many-body systems on classical GPU clusters.'
+    checkpoint:
+      id: chk-qit-area-vs-vol
+      prompt:
+        es: ¿Por qué un simulador MPS con χ=64 logra simular con alta precisión el estado fundamental de una cadena de espines 1D de 500 qubits, pero colapsa ante un circuito aleatorio profundo 2D de 60 qubits?
+        en: Why can a χ=64 MPS simulator accurately capture the ground state of a 500-qubit 1D spin chain, yet fail on a deep 60-qubit 2D random circuit?
+      options:
+      - es: Porque un MPS solo funciona con un número par de qubits menor a 100 (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
+        en: Because MPS only works for fewer than 100 qubits (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+      - es: El estado fundamental 1D obedece la Area Law (entropía O(1) -> χ constante), mientras el circuito aleatorio genera entrelazamiento de Volume Law (S ∝ n -> χ exponencial 2^{n/2})
+        en: The 1D ground state obeys an Area Law (O(1) entropy -> constant χ), whereas deep random circuits create Volume-Law entanglement (S ∝ n -> exponential χ ~ 2^{n/2})
+      - es: Porque SVD no existe para matrices complejas
+        en: Because SVD fails on complex matrices
+      correct_index: 1
+      explanation:
+        es: Como S ≤ log₂ χ, el crecimiento lineal de entropía en Volume Law obliga a duplicar χ con cada dos qubits añadidos.
+        en: Since S ≤ log₂ χ, linear Volume-Law entropy growth forces bond dimension χ to grow exponentially with qubit count.
+  lab:
+    kind: sandbox
+    preset_id: mps_svd_truncation
+    title:
+      es: Compresión MPS y Truncamiento SVD en Vivo (Area Law vs. Haar)
+      en: Live MPS Compression & SVD Truncation (Area Law vs. Haar)
+    instructions:
+      es: Ejecuta `mps_svd_truncation` en el Sandbox y observa cómo χ=2 reconstruye con fidelidad 1.0000 un circuito 1D somero de 6 qubits mientras un estado Haar-aleatorio sufre caída severa de fidelidad.
+      en: Run `mps_svd_truncation` in the Sandbox and compare how χ=2 achieves 1.0000 fidelity on a shallow 6-qubit state while a Haar-random volume-law state drops sharply.
+    missions:
+    - id: m-qit-mps
+      title:
+        es: 'Misión POE: Dimensión de Enlace χ y Ley de Área en MPS'
+        en: 'POE Mission: Bond Dimension χ and Area Law in MPS'
+      poe_predict_prompt:
+        es: Si la entropía de entrelazamiento bipartita a través de un corte en una cadena 1D es S(ρ_A), ¿cuál es la dimensión de enlace mínima χ requerida en un Matrix Product State (MPS)?
+        en: If the bipartite entanglement entropy across a cut in a 1D chain is S(ρ_A), what is the minimum bond dimension χ required in a Matrix Product State (MPS)?
+      poe_predict_options:
+      - es: χ debe ser al menos exp(S(ρ_A)) (o 2^{S_2}), ya que el rango de Schmidt acota la entropía máxima como S(ρ_A) ≤ log(χ).
+        en: χ must be at least exp(S(ρ_A)) (or 2^{S_2}), since the Schmidt rank bounds the maximum entropy as S(ρ_A) ≤ log(χ).
+      - es: χ es siempre igual a 1 para cualquier estado entrelazado siempre que los tensores locales sean unitarios.
+        en: χ is always equal to 1 for any entangled state provided the local tensors are unitary.
+      - es: 'χ crece linealmente con el tiempo t en cualquier evolución caótica: χ(t) = O(t) sin truncamiento.'
+        en: 'χ grows linearly with time t in any chaotic evolution: χ(t) = O(t) without truncation.'
+      - es: χ depende únicamente de la energía del estado fundamental y nunca del espectro de valores singulares de Schmidt.
+        en: χ depends solely on the ground-state energy and never on the Schmidt singular value spectrum.
+      poe_predict_correct: 0
+      goal:
+        es: Verifica cómo la descomposición SVD trunca los valores singulares menores manteniendo el error de truncamiento controlado.
+        en: Verify how SVD decomposition truncates smaller singular values while keeping the truncation error controlled.
+      verify_kind: manual_poe
+      verify_target: {}
+      explain_prompt:
+        es: Un enlace de dimensión χ tiene a lo sumo χ valores de Schmidt no nulos, por lo que su entropía máxima es log(χ); estados que cumplen ley de área requieren χ constante.
+        en: A bond of dimension χ has at most χ non-zero Schmidt values, so its maximum entropy is log(χ); states obeying an area law require constant χ.
+  quiz:
+  - id: q1-qit-mps-scaling
+    prompt:
+      es: ¿Cómo escala el costo de almacenamiento de un Matrix Product State (MPS) de n qubits de dimensión local d=2 y dimensión máxima de enlace χ?
+      en: How does the memory footprint of an n-qubit Matrix Product State (MPS) scale with local dimension d=2 and maximum bond dimension χ?
+    options:
+    - es: O(n!)
+      en: O(n!)
+    - es: 'Exponencialmente: O(χ^n) (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).'
+      en: 'Exponentially: O(χ^n) (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).'
+    - es: 'Polinomialmente: O(n · d · χ²)'
+      en: 'Polynomially: O(n · d · χ²)'
+    correct_index: 2
+    explanation:
+      es: El MPS consiste en n tensores de tamaño ≤ χ × d × χ, escalando linealmente en n y cuadráticamente en χ.
+      en: An MPS stores n tensors of shape at most χ × d × χ, scaling linearly in n and quadratically in χ.
+  - id: q2-qit-schmidt-bound
+    prompt:
+      es: Si al aplicar una SVD en el corte central de un estado puro de 10 qubits observas exactamente 4 valores singulares distintos de cero (todos iguales a 0.5), ¿cuál es la entropía de entrelazamiento y la χ mínima exacta?
+      en: If an SVD across the middle cut of a 10-qubit pure state gives exactly 4 nonzero singular values (all equal to 0.5), what are the entanglement entropy and exact minimal bond dimension χ?
+    options:
+    - es: χ = 4 y S = 2 bits (log₂ 4)
+      en: χ = 4 and S = 2 bits (log₂ 4)
+    - es: χ = 2 y S = 4 bits (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: χ = 2 and S = 4 bits (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: χ = 16 y S = 0 bits
+      en: χ = 16 and S = 0 bits
+    correct_index: 0
+    explanation:
+      es: Con λ_α = 0.5, las probabilidades de Schmidt son λ_α² = 0.25 (4 términos uniformes), dando S = −4·(0.25 log₂ 0.25) = 2 bits y χ = 4.
+      en: With λ_α = 0.5, Schmidt weights are λ_α² = 0.25 (4 uniform values), giving S = 2 bits and minimal rank χ = 4.
+  - id: q3-qit-arealaw
+    prompt:
+      es: ¿Qué estados físicos en 1D satisfacen la Area Law permitiendo simulación clásica eficiente por MPS?
+      en: Which 1D physical states satisfy an Area Law enabling efficient classical MPS simulation?
+    options:
+    - es: Estados Haar-aleatorios de alta temperatura
+      en: Infinite-temperature Haar-random states
+    - es: Estados fundamentales de Hamiltonianos locales con brecha espectral (gapped), cuya entropía de corte es O(1)
+      en: Ground states of local gapped Hamiltonians whose bipartite entropy stays O(1)
+    - es: Estados intermedios de la factorización de Shor
+      en: Intermediate superpositions in Shor factoring
+    correct_index: 1
+    explanation:
+      es: El Teorema de Hastings demuestra que todo estado fundamental 1D local con gap obedece una ley de área constante.
+      en: Hastings’ theorem proves 1D gapped local ground states obey an Area Law with O(1) entanglement entropy across any cut.
+  - id: q4-qit-tebd-dmrg
+    prompt:
+      es: ¿Para qué tareas se utilizan respectivamente DMRG y TEBD en redes tensoriales?
+      en: What tasks are DMRG and TEBD respectively designed for in tensor-network workflows?
+    options:
+    - es: TEBD solo sirve para sistemas sin entrelazamiento (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
+      en: TEBD only supports product states (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: Ambos son únicamente algoritmos para decodificar Surface Codes
+      en: Both are exclusively Surface Code decoders
+    - es: DMRG optimiza variacionalmente estados fundamentales estáticos (vía MPO); TEBD evoluciona estados en el tiempo aplicando puertas locales de 2 sitios + SVD
+      en: DMRG variationally finds static ground states (with MPOs); TEBD evolves states in time using local 2-site Trotter gates + SVD
+    correct_index: 2
+    explanation:
+      es: DMRG barre optimizando eigenestados de baja energía con MPOs, mientras TEBD aplica secuencias de compuertas locales de dos cuerpos como circuitos cuánticos.
+      en: DMRG sweeps local eigensolvers over an MPO for ground states, while TEBD propagates real-time Trotter or gate circuits via local 2-site SVDs.
+  - id: q5-qit-peps-utility
+    prompt:
+      es: ¿Cuál es el principal obstáculo computacional de los PEPS en dos dimensiones frente al MPS en 1D?
+      en: What is the primary computational bottleneck of 2D PEPS compared to 1D MPS?
+    options:
+    - es: 'Contraer exactamente un PEPS 2D para calcular observables es #P-difícil (exponencial), exigiendo algoritmos aproximados de contracción'
+      en: 'Exact contraction of a 2D PEPS to compute expectation values is #P-hard, requiring approximate contraction schemes'
+    - es: PEPS no puede representar estados producto en 2D
+      en: PEPS cannot represent 2D product states
+    - es: PEPS requiere siempre dimensiones de enlace infinitas para una rejilla 2D con Area Law (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
+      en: PEPS always needs infinite bond dimension for 2D Area-Law states (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    correct_index: 0
+    explanation:
+      es: Aunque PEPS tiene χ = O(1) en 2D, la presencia de bucles en el grafo impide reducir la contracción exactamente a tiempo polinomial como en árboles/1D.
+      en: 'While PEPS captures 2D Area Laws with O(1) bond dimension, closed tensor loops make exact contraction #P-hard.'
+  references:
+  - title: The density-matrix renormalization group in the age of matrix product states
+    authors_or_org: U. Schollwöck (Annals of Physics)
+    year: 2011
+    url: https://arxiv.org/abs/1008.3477
+  - title: 'A practical introduction to tensor networks: Matrix product states and projected entangled pair states'
+    authors_or_org: R. Orús (Annals of Physics)
+    year: 2014
+    url: https://arxiv.org/abs/1306.2164
+  tags:
+  - qit
+  - tensor-networks
+  - mps
+  - mpo
+  - tebd
+  - dmrg
+  - peps
+  - area-law
+  - svd

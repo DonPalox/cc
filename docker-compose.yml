@@ -1,0 +1,32 @@
+services:
+  quanta-atlas:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:///./data/academy.db}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - RADAR_AUTO_SYNC_ENABLED=true
+      - RADAR_AUTO_SYNC_HOURS=24
+      - MAX_CONCURRENT_RUNS=4
+      - ENABLED_PACKS=*
+      - AUTH_MODE=${AUTH_MODE:-local}
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      - SESSION_SECRET=${SESSION_SECRET:-}
+      - INSTRUCTOR_INVITE_CODE=${INSTRUCTOR_INVITE_CODE:-}
+    volumes:
+      - ./backend/data:/app/backend/data
+      - ./content:/app/content:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 2g
+    pids_limit: 256
+    restart: unless-stopped

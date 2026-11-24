@@ -1,0 +1,32 @@
+id: ex-qit-mps-svd
+kind: exercise
+track_id: spec-qit-tn
+lesson_id: qit-tensor-networks-mps
+difficulty: frontier
+estimated_minutes: 30
+title:
+  es: 'QIT 4: Descomposición MPS por SVD, Reconstrucción y Entropía de Corte'
+  en: 'QIT 4: Sequential SVD MPS Compression, Reconstruction & Cut Entropy'
+prompt:
+  es: |-
+    Implementa la descomposición y reconstrucción de **Matrix Product States (MPS)** en `numpy`:
+    1. `statevector_to_mps(psi, n_qubits, max_bond=None)`: factoriza el vector de estado normalizado `psi` (longitud $2^n$) mediante SVD secuencial de izquierda a derecha en `n_qubits` tensores de forma `(chi_left, 2, chi_right)`. Si `max_bond` no es `None`, trunca conservando como máximo los `max_bond` mayores valores singulares en cada corte.
+    2. `mps_to_statevector(mps)`: contrae la lista de tensores MPS devolviendo el vector de estado 1D (longitud $2^n$).
+    3. `middle_cut_entropy(psi, n_qubits)`: parte el vector en el corte central `n_qubits // 2`, calcula la SVD y devuelve la entropía de entrelazamiento de von Neumann en bits ($\log_2$).
+  en: |-
+    Implement sequential-SVD **Matrix Product State (MPS)** compression and reconstruction in `numpy`:
+    1. `statevector_to_mps(psi, n_qubits, max_bond=None)`: factorize normalized length-$2^n$ statevector `psi` left-to-right into `n_qubits` rank-3 tensors of shape `(chi_left, 2, chi_right)`, truncating singular values to at most `max_bond` when specified.
+    2. `mps_to_statevector(mps)`: contract the MPS tensor list back into a length-$2^n$ 1D statevector.
+    3. `middle_cut_entropy(psi, n_qubits)`: reshape `psi` across the middle cut `n_qubits // 2`, compute singular values, and return the bipartite von Neumann entanglement entropy in bits ($\log_2$).
+milestones:
+  - es: 'Factorización MPS con formas válidas (chi_L, 2, chi_R) y truncamiento a max_bond.'
+    en: 'MPS factorization with valid (chi_L, 2, chi_R) shapes and max_bond truncation.'
+  - es: 'Reconstrucción exacta (fidelidad 1.0) sin truncamiento y degradación controlada al truncar.'
+    en: 'Exact statevector reconstruction (fidelity 1.0) without truncation and graceful truncated overlap.'
+  - es: 'Cálculo de entropía de Schmidt en el corte central (0 bits para producto, 1 bit para GHZ).'
+    en: 'Middle-cut Schmidt entanglement entropy (0 bits for product, 1 bit for GHZ).'
+hints:
+  - es: 'En cada paso q=0..n-2: mat = rem.reshape(bond_l * 2, 2 ** (n_qubits - 1 - q)), luego u, s, vh = np.linalg.svd(mat, full_matrices=False).'
+    en: 'At step q=0..n-2: reshape remainder to (bond_l * 2, 2 ** (n_qubits - 1 - q)), then run np.linalg.svd(mat, full_matrices=False).'
+  - es: 'Conserva k = min(max_bond, len(s)) si max_bond is not None else len(s), añade u[:, :k].reshape(bond_l, 2, k) y actualiza rem = np.diag(s[:k]) @ vh[:k, :].'
+    en: 'Keep k = min(max_bond, len(s)) if max_bond is not None else len(s), append u[:, :k].reshape(bond_l, 2, k), and set rem = np.diag(s[:k]) @ vh[:k, :].'
