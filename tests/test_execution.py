@@ -2,8 +2,15 @@
 
 import tempfile
 from pathlib import Path
+
 from qmigrate.engine import migrate_source
-from qmigrate.verifier import run_code_in_python, verify_circuit_equivalence, verify_file
+from qmigrate.verifier import (
+    _compare_circuit_operators,
+    find_legacy_python,
+    run_code_in_python,
+    verify_circuit_equivalence,
+    verify_file,
+)
 
 
 def test_live_execution_bell_state():
@@ -121,6 +128,53 @@ assert qc.num_qubits == 1
         assert report.original_failed_on_modern is False
         assert report.is_fixed is False
         assert report.status == "already_working"
+        assert report.circuit_equivalent is True
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
+def test_compare_circuit_operators_equiv_and_mismatch():
+    h_op = [
+        [[0.7071067811865475, 0.0], [0.7071067811865475, 0.0]],
+        [[0.7071067811865475, 0.0], [-0.7071067811865475, 0.0]],
+    ]
+    x_op = [
+        [[0.0, 0.0], [1.0, 0.0]],
+        [[1.0, 0.0], [0.0, 0.0]],
+    ]
+    eq, names = _compare_circuit_operators({"qc": h_op}, {"qc": h_op})
+    assert eq is True
+    assert names == ["qc"]
+
+    eq_bad, bad_names = _compare_circuit_operators({"qc": h_op}, {"qc": x_op})
+    assert eq_bad is False
+    assert bad_names == ["qc"]
+
+
+def test_verify_file_non_unitary_circuit_leaves_equivalence_none():
+    code = """from qiskit import QuantumCircuit
+qc = QuantumCircuit(1, 1)
+qc.h(0)
+qc.measure(0, 0)
+with qc.if_test((0, 1)):
+    qc.x(0)
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
+        f.write(code)
+        temp_path = Path(f.name)
+
+    try:
+        report = verify_file(temp_path)
+        assert report.migrated_success is True
         assert report.circuit_equivalent is None
     finally:
         temp_path.unlink(missing_ok=True)
+
+
+def test_verify_file_grover_legacy_equivalence_if_legacy_venv_present():
+    if find_legacy_python() is None:
+        return
+    grover = Path(__file__).resolve().parent.parent / "examples" / "legacy_grover.py"
+    report = verify_file(grover)
+    assert report.is_fixed is True
+    assert report.circuit_equivalent is True

@@ -114,7 +114,7 @@ def _migrate_modules(modules: list[cst.Module | None], cells: list[int | None]):
                                   "qiskit_ibm_runtime.QiskitRuntimeService.")
 
     migrated: list[cst.Module | None] = []
-    for mod, cell in zip(modules, cells):
+    for mod, cell in zip(modules, cells, strict=True):
         if mod is None:
             migrated.append(None)
             continue
@@ -122,7 +122,7 @@ def _migrate_modules(modules: list[cst.Module | None], cells: list[int | None]):
         migrator.dropped_manual = dropped_manual  # shared across notebook cells
         migrated.append(MetadataWrapper(mod).visit(migrator))
 
-    for mod, cell in zip(migrated, cells):
+    for mod, cell in zip(migrated, cells, strict=True):
         if mod is not None:
             MetadataWrapper(mod).visit(ResidualScanner(ctx, dropped_manual, findings, cell))
     return migrated, findings, requires, ctx
@@ -168,7 +168,7 @@ def migrate_notebook_text(text: str, path: str | None = None) -> MigrationResult
     cell_ids = [i for i, _ in code_cells]
     migrated, findings, requires, _ = _migrate_modules(modules, cell_ids)
 
-    for (i, cell), mod, magics in zip(code_cells, migrated, masks):
+    for (_i, cell), mod, magics in zip(code_cells, migrated, masks, strict=True):
         if mod is None:
             continue
         new_src = unmask_magics(mod.code, magics)

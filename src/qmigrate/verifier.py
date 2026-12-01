@@ -8,6 +8,7 @@ Validates that:
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -16,7 +17,33 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from .engine import code_chunks, migrate_path, migrate_source
+from .engine import code_chunks, migrate_path
+
+_OP_SENTINEL = "__QMIGRATE_OPERATORS__:"
+
+_OP_EPILOGUE_TEMPLATE = """
+try:
+    import json as _qm_json
+    from qiskit import QuantumCircuit as _qm_QC
+    from qiskit.quantum_info import Operator as _qm_Op
+    _qm_ops = {{}}
+    for _qm_name, _qm_val in list(globals().items()):
+        if _qm_name.startswith("_qm_"):
+            continue
+        if isinstance(_qm_val, _qm_QC) and 1 <= _qm_val.num_qubits <= {max_qubits}:
+            try:
+                _qm_clean = _qm_val.remove_final_measurements(inplace=False)
+                _qm_data = _qm_Op(_qm_clean).data
+                _qm_ops[_qm_name] = [
+                    [[float(_qm_c.real), float(_qm_c.imag)] for _qm_c in _qm_row]
+                    for _qm_row in _qm_data
+                ]
+            except Exception:
+                pass
+    print("{sentinel}" + _qm_json.dumps(_qm_ops))
+except Exception:
+    pass
+"""
 
 
 @dataclass
@@ -178,14 +205,79 @@ def verify_file(
         else:
             notes.append(f"Original also failed under legacy environment: {legacy_check.error_summary}")
 
+    # 4. Compare circuit operators when both migrated and an original baseline succeed
+    circuit_equivalent: bool | None = None
+    has_orig_baseline = (legacy_check is not None and legacy_check.success) or (not original_failed)
+    if migrated_check.success and has_orig_baseline:
+        orig_py = leg_py if (legacy_check is not None and legacy_check.success) else None
+        orig_ops = _extract_circuit_operators(orig_runnable, python_executable=orig_py, timeout=timeout)
+        migr_ops = _extract_circuit_operators(migr_runnable, timeout=timeout)
+        circuit_equivalent, eq_names = _compare_circuit_operators(orig_ops, migr_ops)
+        if circuit_equivalent is True:
+            notes.append(f"Circuit operator equivalence verified for: {', '.join(eq_names)}.")
+        elif circuit_equivalent is False:
+            notes.append(f"Circuit operator mismatch detected for: {', '.join(eq_names)}.")
+
     return VerificationReport(
         target_path=str(path),
         migrated_success=migrated_check.success,
         migrated_check=migrated_check,
         legacy_check=legacy_check,
         original_failed_on_modern=original_failed,
+        circuit_equivalent=circuit_equivalent,
         notes=notes,
     )
+
+
+def _extract_circuit_operators(
+    code: str,
+    python_executable: str | Path | None = None,
+    timeout: float = 30.0,
+    max_qubits: int = 6,
+) -> dict[str, list[list[list[float]]]] | None:
+    """Execute code with a trailing hook that serializes small unitary circuit operators."""
+    epilogue = _OP_EPILOGUE_TEMPLATE.format(max_qubits=max_qubits, sentinel=_OP_SENTINEL)
+    check = run_code_in_python(
+        code + "\n" + epilogue,
+        python_executable=python_executable,
+        timeout=timeout,
+    )
+    if not check.success:
+        return None
+    for line in reversed(check.stdout.splitlines()):
+        if line.startswith(_OP_SENTINEL):
+            try:
+                data = json.loads(line[len(_OP_SENTINEL):])
+                return data if isinstance(data, dict) else None
+            except json.JSONDecodeError:
+                return None
+    return None
+
+
+def _compare_circuit_operators(
+    orig_ops: dict[str, list[list[list[float]]]] | None,
+    migr_ops: dict[str, list[list[list[float]]]] | None,
+) -> tuple[bool | None, list[str]]:
+    """Compare extracted complex operator matrices for common circuit names."""
+    if not orig_ops or not migr_ops:
+        return None, []
+    common = sorted(set(orig_ops) & set(migr_ops))
+    if not common:
+        return None, []
+
+    import numpy as np
+    from qiskit.quantum_info import Operator
+
+    mismatched: list[str] = []
+    for name in common:
+        a = np.array([[complex(c[0], c[1]) for c in row] for row in orig_ops[name]], dtype=complex)
+        b = np.array([[complex(c[0], c[1]) for c in row] for row in migr_ops[name]], dtype=complex)
+        if a.shape != b.shape or not Operator(a).equiv(Operator(b)):
+            mismatched.append(name)
+
+    if mismatched:
+        return False, mismatched
+    return True, common
 
 
 def verify_circuit_equivalence(circ1, circ2) -> bool:

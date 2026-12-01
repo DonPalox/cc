@@ -259,7 +259,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
             print(f"\n[{red('ERROR')}] {bold(str(rel))}: failed to read/parse ({e})")
             continue
 
-        if report.migrated_success:
+        if report.migrated_success and report.circuit_equivalent is not False:
             success_count += 1
             if report.is_fixed:
                 status = green("PASS (FIXED)")

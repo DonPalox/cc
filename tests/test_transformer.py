@@ -1,6 +1,5 @@
 """Unit tests for AST-based code transformations in qmigrate."""
 
-import pytest
 from qmigrate.engine import migrate_source
 
 

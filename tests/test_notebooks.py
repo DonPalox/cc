@@ -1,6 +1,7 @@
 """Tests for Jupyter notebook migration and IPython magic preservation."""
 
 import json
+
 from qmigrate.engine import migrate_notebook_text
 
 
