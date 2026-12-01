@@ -44,8 +44,8 @@ flashcards:
       es: '¿Qué compromiso espacio-tiempo introduce **QROAM (SelectSwap)** frente a un QROM unario estándar para leer una tabla clásica de $N$ entradas?'
       en: 'What spacetime trade-off does **QROAM (SelectSwap)** exploit compared to unary QROM for loading an $N$-entry classical table?'
     back:
-      es: 'QROM unario usa $N-1$ Toffolis y $O(\log N)$ qubits. QROAM carga $\lambda$ palabras en paralelo en ancillas sucias (*dirty ancillas*) y selecciona con un mux Swap, reduciendo el coste a $O(N/\lambda + \lambda)$ Toffolis — con óptimo $\lambda \approx \sqrt{N}$ logra **$O(\sqrt{N})$ puertas $T$**.'
-      en: 'Unary QROM takes $N-1$ Toffolis and $O(\log N)$ qubits. QROAM loads $\lambda$ words in parallel into dirty ancillas and selects via controlled-SWAPs, scaling as $O(N/\lambda + \lambda)$ Toffolis—minimized at $\lambda \approx \sqrt{N}$ to achieve **$O(\sqrt{N})$ $T$-count**.'
+      es: 'QROM unario usa $N-1$ Toffolis y $O(\log N)$ qubits. QROAM carga $\lambda$ palabras en paralelo en ancillas sucias (*dirty ancillas*) y selecciona con un mux Swap, reduciendo el coste a $O(N/\lambda + \lambda)$ Toffolis (con óptimo $\lambda \approx \sqrt{N}$ logra **$O(\sqrt{N})$ puertas $T$**).'
+      en: 'Unary QROM takes $N-1$ Toffolis and $O(\log N)$ qubits. QROAM loads $\lambda$ words in parallel into dirty ancillas and selects via controlled-SWAPs, scaling as $O(N/\lambda + \lambda)$ Toffolis (minimized at $\lambda \approx \sqrt{N}$ to achieve **$O(\sqrt{N})$ $T$-count**).'
     back_tex: '\text{QROM: } O(N) \text{ Toffolis} \quad\longrightarrow\quad \text{QROAM: } O(\sqrt{N}) \text{ Toffolis}'
 
   - id: fc-ftqc-05
@@ -57,7 +57,7 @@ flashcards:
       en: 'How do the **Base Profile** and **Adaptive Profile** of QIR (Quantum Intermediate Representation) differ?'
     back:
       es: 'El **Base Profile** solo permite circuitos estáticos lineales (puertas unitarias seguidas de medición terminal única). El **Adaptive Profile** habilita flujo de control clásico en tiempo real dentro de la vida de coherencia: mediciones intermedias, ramificación condicional (`if_test`), bucles y `reset` activo (clave para QEC y QAE iterativo).'
-      en: 'The **Base Profile** permits only static circuits (unitary layers followed by terminal readout). The **Adaptive Profile** supports mid-circuit measurements, real-time classical branching (`if_test`), loops, and active qubit `reset` within coherence time—essential for QEC and iterative algorithms.'
+      en: 'The **Base Profile** permits only static circuits (unitary layers followed by terminal readout). The **Adaptive Profile** supports mid-circuit measurements, real-time classical branching (`if_test`), loops, and active qubit `reset` within coherence time, essential for QEC and iterative algorithms.'
 
   - id: fc-ftqc-06
     track_id: spec-ftqc-eng

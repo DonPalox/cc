@@ -7,9 +7,11 @@ from typing import Any
 from app.curriculum.core_phase0 import CORE_PHASE0_TRACK
 from app.curriculum.core_phase1 import CORE_PHASE1_TRACK
 from app.curriculum.core_phase2 import CORE_PHASE2_TRACK
+from app.curriculum.core_pre0 import CORE_PRE0_TRACK
 from app.curriculum.enrichment_core import CORE_ENRICHMENTS
 from app.curriculum.enrichment_specs_a import SPECS_A_ENRICHMENTS
 from app.curriculum.enrichment_specs_b import SPECS_B_ENRICHMENTS
+from app.curriculum.enrichment_specs_c import SPECS_C_ENRICHMENTS
 from app.curriculum.hardware_data import HARDWARE_PLATFORMS
 from app.curriculum.pack_loader import load_content_packs
 from app.curriculum.schema import Lesson, Track
@@ -25,6 +27,7 @@ _ALL_ENRICHMENTS: dict[str, dict[str, Any]] = {
     **CORE_ENRICHMENTS,
     **SPECS_A_ENRICHMENTS,
     **SPECS_B_ENRICHMENTS,
+    **SPECS_C_ENRICHMENTS,
 }
 
 
@@ -57,11 +60,26 @@ def _apply_lesson_enrichment(lesson: Lesson, spec: dict[str, Any] | None) -> Les
         sections.append(extra_sec.model_copy(deep=True))
 
     quiz = [q.model_copy(deep=True) for q in lesson.quiz]
+    quiz_upgrades = spec.get("quiz_tier2_upgrades") or {}
+    for idx, q in enumerate(quiz):
+        if q.id in quiz_upgrades and q.tier2_prompt is None:
+            quiz[idx] = q.model_copy(update=quiz_upgrades[q.id])
     existing_q_ids = {q.id for q in quiz}
     for extra_q in spec.get("extra_quiz", []):
         if extra_q.id not in existing_q_ids:
             quiz.append(extra_q.model_copy(deep=True))
             existing_q_ids.add(extra_q.id)
+
+    lab = lesson.lab.model_copy(deep=True)
+    mission_overrides = spec.get("mission_overrides") or {}
+    if mission_overrides and lab.missions:
+        updated_missions = []
+        for mission in lab.missions:
+            if mission.id in mission_overrides:
+                updated_missions.append(mission.model_copy(update=mission_overrides[mission.id]))
+            else:
+                updated_missions.append(mission)
+        lab = lab.model_copy(update={"missions": updated_missions})
 
     problem_set = [p.model_copy(deep=True) for p in lesson.problem_set]
     existing_p_ids = {p.id for p in problem_set}
@@ -71,7 +89,7 @@ def _apply_lesson_enrichment(lesson: Lesson, spec: dict[str, Any] | None) -> Les
             existing_p_ids.add(extra_p.id)
 
     return lesson.model_copy(
-        update={"sections": sections, "quiz": quiz, "problem_set": problem_set}
+        update={"sections": sections, "quiz": quiz, "lab": lab, "problem_set": problem_set}
     )
 
 
@@ -87,6 +105,7 @@ ALL_TRACKS: list[Track] = sorted(
     [
         _enrich_track(t)
         for t in (
+            CORE_PRE0_TRACK,
             CORE_PHASE0_TRACK,
             CORE_PHASE1_TRACK,
             CORE_PHASE2_TRACK,

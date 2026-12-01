@@ -19,6 +19,7 @@ const VALID_LABS = new Set<LabTabId>([
   'bb84',
   'variational',
   'sandbox',
+  'qmigrate',
 ]);
 
 const VALID_PRACTICE_TABS = new Set<PracticeTab>([

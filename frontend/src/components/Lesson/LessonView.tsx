@@ -1,3 +1,6 @@
+import { SkipExam } from './SkipExam';
+import { InterferencePilot } from './InterferencePilot';
+import { pilotLesson } from './interferenceSchedule';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -77,6 +80,7 @@ interface LessonViewProps {
   progress: ProgressSummary | null;
   tracks?: TrackSummary[];
   userId?: number | string;
+  offlineMode?: boolean;
   onBack: () => void;
   onProgressUpdated: () => void;
   onSelectLesson: (id: string) => void;
@@ -140,6 +144,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
   progress,
   tracks = [],
   userId,
+  offlineMode = false,
   onBack,
   onProgressUpdated,
   onSelectLesson,
@@ -160,6 +165,8 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const [relatedMicro, setRelatedMicro] = useState<MicroLesson[]>([]);
   const [linkedChallenges, setLinkedChallenges] = useState<CodingChallenge[]>([]);
   const [activeTab, setActiveTab] = useState<LessonTab>('theory');
+  const [testingOut, setTestingOut] = useState(false);
+  const [fullPilotLesson, setFullPilotLesson] = useState(false);
   const [labVisited, setLabVisited] = useState<boolean>(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [showInlineLab, setShowInlineLab] = useState<boolean>(false);
@@ -187,6 +194,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
   activeLessonIdRef.current = lessonId;
 
   useEffect(() => {
+    setFullPilotLesson(false);
     setCheckpointAnswers({});
     setCheckpointChecked({});
   }, [lessonId, userId]);
@@ -311,7 +319,7 @@ export const LessonView: React.FC<LessonViewProps> = ({
     );
   }
 
-  if (!lesson) {
+  if (!lesson || lesson.id !== lessonId || (!progress && !offlineMode) || !tracks.length) {
     return (
       <div className="card-panel">
         <p style={{ color: 'var(--text-muted)' }}>
@@ -335,6 +343,23 @@ export const LessonView: React.FC<LessonViewProps> = ({
   const prevLesson = curIdx > 0 ? flatLessons[curIdx - 1] : null;
   const nextLesson =
     curIdx >= 0 && curIdx < flatLessons.length - 1 ? flatLessons[curIdx + 1] : null;
+
+  const pending: LessonSummary[] = [];
+  const visited = new Set<string>();
+  function collectPrerequisites(item: LessonSummary) {
+    for (const id of item.prerequisites) {
+      if (completedSet.has(id) || visited.has(id)) continue;
+      visited.add(id);
+      const prerequisite = lessonById.get(id);
+      if (prerequisite) {
+        collectPrerequisites(prerequisite);
+        pending.push(prerequisite);
+      }
+    }
+  }
+  if (!isCompleted) collectPrerequisites(lesson);
+  const studied = mastery.checkpointsTotal > 0 &&
+    mastery.checkpointsDone === mastery.checkpointsTotal && mastery.labMissionDone;
 
   const missingPrereqs = lesson.prerequisites.filter((pid) => !completedSet.has(pid));
 
@@ -471,6 +496,30 @@ export const LessonView: React.FC<LessonViewProps> = ({
     </Suspense>
   );
 
+  if (lesson.id === pilotLesson && !fullPilotLesson) {
+    return <div>
+      <button type="button" className="btn-secondary" onClick={onBack}>
+        <ArrowLeft size={15} />{t('backToRoadmap')}
+      </button>
+      <InterferencePilot key={String(userId)} records={pedagogy.checkpoints}
+        record={recordCheckpoint} onContinue={() => setFullPilotLesson(true)} />
+    </div>;
+  }
+
+  const examLesson = pending[0] ?? (testingOut && !isCompleted ? lesson : null);
+  if (examLesson) {
+    return <SkipExam key={examLesson.id} id={examLesson.id} title={examLesson.title}
+      remaining={pending.length} onBack={onBack}
+      onStudy={() => {
+        setTestingOut(false);
+        if (examLesson.id !== lesson.id) onSelectLesson(examLesson.id);
+      }}
+      onPass={async () => {
+        await onProgressUpdated();
+        setTestingOut(false);
+      }} />;
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
@@ -493,10 +542,11 @@ export const LessonView: React.FC<LessonViewProps> = ({
           <button
             type="button"
             className={isCompleted ? 'btn-secondary' : 'btn-primary'}
-            onClick={toggleCompletion}
+            onClick={isCompleted || studied ? toggleCompletion : () => setTestingOut(true)}
           >
             <CheckCircle2 size={15} />
-            {isCompleted ? t('completedBadge') + ' · ' + t('markIncomplete') : t('markComplete')}
+            {isCompleted ? t('completedBadge') + ' · ' + t('markIncomplete') :
+              studied ? t('markComplete') : (lang === 'es' ? 'Saltear con examen' : 'Test out of lesson')}
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 /*
- * QuantaAtlas Design Tokens — Laboratory Notebook (DESIGN.md)
+ * QuantaAtlas Design Tokens - Laboratory Notebook (DESIGN.md)
  * Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
  * Supports both Light Mode (warm paper) and Dark Mode (nocturnal ink)
  * via CSS color-scheme + light-dark(), controlled by data-theme="light|dark"
@@ -17,10 +17,10 @@
     color-scheme: light;
   }
 
-  --font-sans: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-ui: 'Source Sans 3', system-ui, -apple-system, sans-serif;
-  --font-display: 'Source Serif 4', Georgia, serif;
-  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-sans: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+  --font-mono: 'Source Code Pro Variable', 'Source Code Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --bg: light-dark(#f6f3ec, #16140f);
   --surface: light-dark(#fffdf8, #1e1b15);

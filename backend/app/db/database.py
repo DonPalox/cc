@@ -5,7 +5,8 @@ from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import event
+from alembic.config import Config
+from sqlalchemy import event, inspect
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -14,7 +15,8 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from app.config import get_settings
+from alembic import command
+from app.config import BASE_DIR, get_settings
 from app.db.migrations_v2 import upgrade_user_scoping_sync
 from app.db.migrations_v3 import upgrade_pedagogy_and_cohorts_sync
 from app.db.models import Base
@@ -62,14 +64,33 @@ def create_engine_and_sessionmaker(
 engine, AsyncSessionLocal = create_engine_and_sessionmaker()
 
 
+def _make_alembic_config(sync_conn: Any) -> Config:
+    cfg = Config(str(BASE_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BASE_DIR / "alembic"))
+    cfg.attributes["connection"] = sync_conn
+    cfg.attributes["skip_logging_config"] = True
+    return cfg
+
+
+def _upgrade_schema_sync(sync_conn: Any) -> None:
+    tables = set(inspect(sync_conn).get_table_names())
+    cfg = _make_alembic_config(sync_conn)
+    if not tables or "alembic_version" in tables:
+        command.upgrade(cfg, "head")
+        return
+    # Legacy pre-Alembic database created via create_all: upgrade losslessly and stamp head.
+    Base.metadata.create_all(sync_conn)
+    upgrade_user_scoping_sync(sync_conn)
+    upgrade_pedagogy_and_cohorts_sync(sync_conn)
+    command.stamp(cfg, "head")
+
+
 async def init_db(target_engine: AsyncEngine | None = None) -> None:
-    """Create all database tables and upgrade legacy pre-0002/0003 SQLite DBs losslessly."""
+    """Run Alembic migrations on fresh DBs and losslessly stamp legacy pre-Alembic DBs."""
     active_engine = target_engine or engine
     _configure_sqlite_pragmas(active_engine, str(active_engine.url))
     async with active_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        await conn.run_sync(upgrade_user_scoping_sync)
-        await conn.run_sync(upgrade_pedagogy_and_cohorts_sync)
+        await conn.run_sync(_upgrade_schema_sync)
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:

@@ -13,6 +13,7 @@ WORKDIR /app/backend
 RUN pip install --no-cache-dir uv
 
 COPY backend/pyproject.toml backend/uv.lock ./
+COPY backend/vendor ./vendor
 RUN uv sync --frozen --no-dev
 
 COPY backend/alembic.ini ./alembic.ini

@@ -1,0 +1,15 @@
+En finanzas cuantitativas e ingeniería de riesgos, valorar derivados complejos dependientes de trayectoria (opciones asiáticas, barrera o autocallables sobre múltiples activos correlacionados) o estimar métricas extremas de cola como **Value-at-Risk ($\text{VaR}_\alpha$)** y **Conditional Value-at-Risk ($\text{CVaR}_\alpha$)** requiere evaluar integrales estocásticas mediante **simulación Monte Carlo clásica**. Por el Teorema Central del Límite, promediar $M$ trayectorias independientes converge con error $\epsilon \propto 1/\sqrt{M}$, exigiendo $M = O(1/\epsilon^2)$ muestras para ganar cada dígito adicional de precisión.
+
+**Quantum Amplitude Estimation (QAE)** ofrece exactamente la misma aceleración cuadrática sobre Monte Carlo que el Límite de Heisenberg logra en sensores. El primer paso consiste en construir un oráculo unitario de carga y pago $\mathcal{A}$ actuando sobre $n$ qubits de distribución y $1$ qubit ancilla de pago (*payoff*), preparando la superposición coherente:
+
+$$\mathcal{A}|0\rangle^{\otimes n}|0\rangle = \sum_{i=0}^{2^n - 1} \sqrt{p_i}\, |i\rangle \left(\sqrt{1 - f_i}|0\rangle + \sqrt{f_i}|1\rangle\right) = \sqrt{1 - a}\,|\Psi_0\rangle|0\rangle + \sqrt{a}\,|\Psi_1\rangle|1\rangle$$
+
+Aquí $p_i$ representa la probabilidad discretizada de cada escenario de precio del activo $S_T^{(i)}$ y $f_i \in [0, 1]$ es el pago normalizado (por ejemplo, $\max(S_T^{(i)} - K, 0) / \text{máx}$ en una opción Call europea con strike $K$). La probabilidad de medir $|1\rangle$ en la ancilla coincide exactamente con la esperanza financiera deseada:
+
+$$a = \sum_i p_i f_i = \mathbb{E}[f(S_T)] = \sin^2(\theta_a)$$
+
+Al igual que en la búsqueda de Grover, aplicamos iteradamente el operador de amplificación $\mathcal{Q} = -\mathcal{A} S_0 \mathcal{A}^\dagger S_\chi$, que rota el vector de estado dentro del subespacio bidimensional $\{|\Psi_0\rangle|0\rangle, |\Psi_1\rangle|1\rangle\}$ por un ángulo $2\theta_a$ por cada paso. Tras $k$ iteraciones, la probabilidad de éxito de la ancilla crece de forma sinusoidal exacta:
+
+$$P(\text{anc}=1 \mid \mathcal{Q}^k \mathcal{A}|0\rangle) = \sin^2\!\big((2k + 1)\theta_a\big)$$
+
+Mientras la formulación original de **Brassard et al. (2002)** utilizaba QPE con $m$ qubits auxiliares de conteo y una $\text{QFT}^\dagger$ controlada para leer $\theta_a$, las implementaciones modernas en finanzas cuánticas (**Woerner & Egger; Grinko et al., Iterative QAE o IQAE, y Maximum-Likelihood QAE**) eliminan por completo los qubits de QPE y la QFT inversa! Ejecutando potencias escogidas adaptativamente $\mathcal{Q}^{k_j}$, midiendo únicamente la ancilla objetivo y actualizando intervalos de confianza de Clopper–Pearson o verosimilitud clásica, IQAE logra el mismo escalado óptimo **$O(1/\epsilon)$ consultas** a $\mathcal{A}$ con mucha menor profundidad y T-count. De forma análoga, para calcular $\text{VaR}_\alpha$ se combina un algoritmo clásico de búsqueda binaria sobre umbrales de pérdida $L$ con un comparador cuántico $| \text{loss} \le L \rangle$ cuya probabilidad acumulada $\text{CDF}(L)$ se estima mediante IQAE hasta hallar el cuantil $\alpha$.

@@ -39,103 +39,142 @@ lessons:
   - title:
       es: 1. Hamiltoniano de Accionamiento, RWA y Oscilaciones de Rabi
       en: 1. Driven Hamiltonian, RWA & Rabi Flopping
-    body:
-      es: 'Una compuerta lógica como $R_X(\theta)$ no existe como objeto estático en el chip: es un pulso electromagnético modulado a la frecuencia de transición del qubit $\omega_{01}$. Al aplicar un campo portador $\Omega(t)\cos(\omega_d t + \phi)$, pasamos al **marco rotante** a frecuencia $\omega_d$ y descartamos los términos contrarrotantes que oscilan a $2\omega_d$ (**Aproximación de Onda Rotante, RWA**).
-
-
-        Con desintonía $\Delta = \omega_{01} - \omega_d$, el Hamiltoniano efectivo es estático para amplitud constante $\Omega$: $H_{\text{RWA}} = \frac{\Delta}{2} Z + \frac{\Omega}{2}(\cos\phi\, X + \sin\phi\, Y)$. Partiendo de $|0\rangle$, la probabilidad de poblar $|1\rangle$ oscila con la **frecuencia efectiva de Rabi** $\Omega_{\text{eff}} = \sqrt{\Omega^2 + \Delta^2}$. Solo cuando $\Delta = 0$ (resonancia exacta) la inversión alcanza $100\%$ en $\Omega t_\pi = \pi$.'
-      en: 'Abstract gates like $R_X(\theta)$ compile down to shaped microwave or optical pulses oscillating near the qubit transition frequency $\omega_{01}$. Transforming a drive $\Omega(t)\cos(\omega_d t + \phi)$ into the **rotating frame** at $\omega_d$ and dropping fast $2\omega_d$ counter-rotating terms gives the **Rotating Wave Approximation (RWA)**.
-
-
-        For detuning $\Delta = \omega_{01} - \omega_d$ and constant drive $\Omega$, $H_{\text{RWA}} = \frac{\Delta}{2} Z + \frac{\Omega}{2}(\cos\phi\, X + \sin\phi\, Y)$. Starting in $|0\rangle$, population flops at $\Omega_{\text{eff}} = \sqrt{\Omega^2 + \Delta^2}$, reaching unit inversion ($P(|1\rangle)=1$) only on resonance ($\Delta = 0$) with pulse area $\int \Omega(t)\,dt = \pi$.
-
-
-        In production superconducting processors, every single-qubit gate is calibrated through an automated sequence of spectroscopy, Rabi-chevron amplitude sweeps, Ramsey detuning fits, and DRAG weight optimization via All-XY error amplification sequences. Without continuous recalibration against two-level-system (TLS) frequency drifts and local-oscillator phase skew, coherent over-rotation and leakage errors rapidly degrade circuit fidelity well below the fault-tolerant threshold.'
+    body_es_file: sections/qcvv1_s1_es.md
+    body_en_file: sections/qcvv1_s1_en.md
     equations:
     - H_{\text{RWA}} = \frac{\Delta}{2} Z + \frac{\Omega_I(t)}{2} X + \frac{\Omega_Q(t)}{2} Y
     - P(|1\rangle, t) = \frac{\Omega^2}{\Omega^2 + \Delta^2} \sin^2\!\left(\frac{\sqrt{\Omega^2+\Delta^2}}{2}\,t\right)
     checkpoint:
       id: chk-qcvv-rwa-detune
       prompt:
-        es: 'Comprueba antes de seguir: si calibras un pulso de duración fija $t = \pi / \Omega$ con amplitud $\Omega$, pero la frecuencia del qubit derivó y tienes una desintonía $\Delta = \Omega$, ¿qué pasa con el pico de inversión $P(|1\rangle)$?'
-        en: 'Quick Check: if a pulse is calibrated for resonance duration $t = \pi/\Omega$, but qubit frequency drifted so detuning equals $\Delta = \Omega$, what happens to the maximum achievable $P(|1\rangle)$?'
+        es: 'Comprueba antes de seguir: si calibras un pulso rectangular de duración fija t = π / Ω con amplitud Ω, pero la frecuencia del qubit derivó generando desintonía Δ = Ω, ¿qué ocurre con el pico de inversión P(|1⟩)?'
+        en: 'Quick Check: if a rectangular pulse is calibrated for resonance duration t = π/Ω, but qubit frequency drifted so detuning equals Δ = Ω, what happens to the maximum achievable population P(|1⟩)?'
       options:
-      - es: Nunca supera el 50% porque la amplitud máxima de Rabi cae como $\Omega^2 / (\Omega^2 + \Delta^2) = 1/2$
-        en: It can never exceed 50% because the Rabi envelope scales as $\Omega^2 / (\Omega^2 + \Delta^2) = 1/2$
-      - es: Sube al 100% más rápido
-        en: It still reaches 100% faster
-      - es: Se vuelve exactamente 0%
-        en: It drops identically to 0%
+      - es: Nunca supera el 50% porque la envolvente de Rabi cae según Ω² / (Ω² + Δ²) = 1/2
+        en: It never exceeds 50% because the Rabi envelope scales as Ω² / (Ω² + Δ²) = 1/2
+      - es: Sigue alcanzando el 100% en menos tiempo porque Ω_eff = √2 · Ω acelera la rotación
+        en: It still reaches 100% earlier because Ω_eff = √2 · Ω speeds up precession
+      - es: Permanece exactamente en 0% debido a que Δ bloquea cualquier transición dipolar
+        en: It stays identically at 0% because non-zero Δ blocks every dipole transition
       correct_index: 0
+      misconception_tag: unitary-vs-hermitian
       explanation:
-        es: Con $\Delta = \Omega$, el factor geométrico $\Omega^2 / (\Omega^2 + \Delta^2) = 0.5$, impidiendo alcanzar el polo sur de la esfera de Bloch desde $|0\rangle$.
-        en: When $\Delta = \Omega$, the prefactor $\Omega^2 / (\Omega^2 + \Delta^2) = 0.5$, tilting the Bloch rotation axis 45° away from the equator.
+        es: Con Δ = Ω, el factor geométrico Ω² / (Ω² + Δ²) = 0.5 inclina el eje de rotación 45° respecto al ecuador, impidiendo alcanzar el polo sur desde |0⟩.
+        en: When Δ = Ω, the prefactor Ω² / (Ω² + Δ²) = 0.5 tilts the Bloch rotation axis 45° away from the equator, capping peak inversion at 50%.
   - title:
-      es: 2. Ramsey ($T_2^*$), Eco de Hahn / CPMG y Desacoplamiento Dinámico
-      en: 2. Ramsey Interferometry ($T_2^*$), Hahn Echo / CPMG & Dynamical Decoupling
-    body:
-      es: '¿Cómo medimos $\Delta$ y la coherencia de fase? Mediante **interferometría de Ramsey**: aplicamos $\frac{\pi}{2}_X - \tau - \frac{\pi}{2}_X$. Durante el tiempo libre $\tau$, $|+\rangle$ acumula fase relativa $\Delta \cdot \tau$, produciendo franjas $P(|0\rangle) = \frac{1}{2}[1 + e^{-(\tau/T_2^*)^2}\cos(\Delta\tau)]$ cuya frecuencia afina $\omega_d$ a nivel de kHz y cuyo decaimiento define **$T_2^*$** (sensible a ruido cuasiestático $1/f$ o deriva térmica).
-
-
-        Si insertamos un pulso $\pi$ en $\tau/2$ (**Eco de Hahn**), la fase acumulada por desintonías lentas constantes en la primera mitad se invierte y cancela exactamente en la segunda mitad, revelando **$T_2 \ge T_2^*$**. Al generalizarlo a trenes periódicos de $N$ pulsos $\pi$ (**CPMG** en eje $Y$, o **XY4/XY8** alternando ejes $X, Y$ para cancelar errores de rotación en los propios pulsos $\pi$), filtramos ruido ambiental hasta frecuencias $\propto N/\tau$, técnica usada rutinariamente en procesadores de iones, átomos y superconductores durante esperas (*idle*).'
-      en: 'To calibrate $\omega_d$ and phase coherence, **Ramsey interferometry** applies $\frac{\pi}{2}_X - \tau - \frac{\pi}{2}_X$. During free evolution $\tau$, $|+\rangle$ acquires phase $\Delta\tau$, yielding fringes $P(|0\rangle) \approx \frac{1}{2}[1 + e^{-\tau/T_2^*}\cos(\Delta\tau)]$ that pin down $\Delta$ and measure inhomogeneous dephasing **$T_2^*$**.
-
-
-        Inserting a central $\pi$ pulse at $\tau/2$ (**Hahn Echo**) reverses quasi-static phase drift, refocusing slow noise to measure true **$T_2 \ge T_2^*$**. Scaling to $N$-pulse **CPMG** or phase-alternating **XY4 / XY8** sequences implements **Dynamical Decoupling (DD)**, acting as a high-pass frequency filter during circuit idle windows.
-
-
-        In production superconducting processors, every single-qubit gate is calibrated through an automated sequence of spectroscopy, Rabi-chevron amplitude sweeps, Ramsey detuning fits, and DRAG weight optimization via All-XY error amplification sequences. Without continuous recalibration against two-level-system (TLS) frequency drifts and local-oscillator phase skew, coherent over-rotation and leakage errors rapidly degrade circuit fidelity well below the fault-tolerant threshold.'
+      es: 2. Ramsey (T₂*), Eco de Hahn / CPMG y Desacoplamiento Dinámico
+      en: 2. Ramsey Interferometry (T₂*), Hahn Echo / CPMG & Dynamical Decoupling
+    body_es_file: sections/qcvv1_s2_es.md
+    body_en_file: sections/qcvv1_s2_en.md
     equations:
     - P_{\text{Ramsey}}(|0\rangle, \tau) = \frac{1}{2}\!\left(1 + e^{-\tau/T_2^*} \cos(\Delta \tau)\right)
     - '\text{XY4: } \tau/2 - \pi_X - \tau - \pi_Y - \tau - \pi_X - \tau - \pi_Y - \tau/2'
+    derivation:
+      title:
+        es: 'Derivación Formal: Marco Rotante, RWA y Fórmula Exacta de Rabi'
+        en: 'Formal Derivation: Rotating Frame, RWA & Exact Rabi Inversion'
+      summary:
+        es: Deducción paso a paso de H_RWA y de la probabilidad de transición en función de la desintonía Δ.
+        en: Step-by-step derivation of H_RWA and transition probability as a function of detuning Δ.
+      steps:
+      - label:
+          es: Hamiltoniano de laboratorio y transformación rotante
+          en: Lab-frame Hamiltonian and rotating-frame transform
+        equation: 'H_{\text{lab}}(t) = -\frac{\omega_{01}}{2}Z + \Omega \cos(\omega_d t + \phi)X, \qquad U_R(t) = e^{-i\omega_d t Z/2}'
+        explanation:
+          es: Aplicamos U_R† H_lab U_R - i U_R† (dU_R/dt) usando U_R† X U_R = cos(ω_d t) X + sin(ω_d t) Y.
+          en: Apply U_R† H_lab U_R - i U_R† (dU_R/dt) using U_R† X U_R = cos(ω_d t) X + sin(ω_d t) Y.
+      - label:
+          es: Eliminación de términos contrarrotantes (RWA)
+          en: Dropping counter-rotating terms (RWA)
+        equation: 'H_{\text{RWA}} = \frac{\Delta}{2}Z + \frac{\Omega}{2}(\cos\phi\,X + \sin\phi\,Y), \qquad \Delta = \omega_{01} - \omega_d'
+        explanation:
+          es: Para Ω << 2ω_d, las oscilaciones a frecuencia 2ω_d promedian a cero y queda un Hamiltoniano estático en el marco rotante.
+          en: For Ω << 2ω_d, components oscillating at 2ω_d average away, leaving a time-independent effective Hamiltonian.
+      - label:
+          es: Propagador unitario exacto en SU(2)
+          en: Exact SU(2) unitary propagator
+        equation: 'U(t) = \cos\!\left(\frac{\Omega_{\text{eff}}t}{2}\right)I - i\sin\!\left(\frac{\Omega_{\text{eff}}t}{2}\right)\frac{\Delta Z + \Omega X}{\Omega_{\text{eff}}}'
+        explanation:
+          es: Tomando φ = 0, H_RWA = (Ω_eff / 2)(n̂ · σ⃗) donde Ω_eff = √(Ω² + Δ²), cuya exponencial sigue la identidad de Pauli.
+          en: Setting φ = 0 gives H_RWA = (Ω_eff / 2)(n̂ · σ⃗) with Ω_eff = √(Ω² + Δ²), exponentiating cleanly via Pauli identities.
+      - label:
+          es: Amplitud de transición desde |0⟩ a |1⟩
+          en: Transition probability from |0⟩ to |1⟩
+        equation: 'P(|1\rangle, t) = |\langle 1|U(t)|0\rangle|^2 = \frac{\Omega^2}{\Omega^2 + \Delta^2}\sin^2\!\left(\frac{\Omega_{\text{eff}}t}{2}\right)'
+        explanation:
+          es: Dado que ⟨1|I|0⟩ = ⟨1|Z|0⟩ = 0 y ⟨1|X|0⟩ = 1, únicamente el término proporcional a X aporta población en |1⟩.
+          en: Since ⟨1|I|0⟩ = ⟨1|Z|0⟩ = 0 and ⟨1|X|0⟩ = 1, only the X component drives population into |1⟩.
+      takeaway:
+        es: La frecuencia de Rabi crece fuera de resonancia como √(Ω²+Δ²), pero la amplitud máxima cae como Ω²/(Ω²+Δ²); en Δ=0 y Ωt=π se logra inversión unitaria.
+        en: Effective Rabi frequency speeds up off-resonance as √(Ω²+Δ²), while peak transfer drops as Ω²/(Ω²+Δ²); exact Δ=0 and Ωt=π give unit flip.
   - title:
       es: 3. Anarmonicidad en Transmons, Pulsos DRAG y Virtual-Z
       en: 3. Transmon Anharmonicity, DRAG Pulse Shaping & Virtual-Z
-    body:
-      es: 'Un transmon no es un sistema de 2 niveles perfecto: es un oscilador anarmónico débil donde $\omega_{12} = \omega_{01} + \alpha$ (típicamente $\alpha/2\pi \approx -250\text{ a }-330\,\text{MHz}$). Si acortamos el pulso $\pi$ para ganar velocidad frente a $T_1/T_2$, su espectro de Fourier se ensancha ($\Delta f \propto 1/T_{\text{pulse}}$) y excita la transición $|1\rangle \to |2\rangle$, generando **fugas (*leakage*)** fuera del subespacio computacional —uno de los errores más dañinos para QEC— además de un desplazamiento de fase AC-Stark.
-
-
-        La solución estándar es **DRAG** (*Derivative Removal by Adiabatic Gate*, Motzoi et al.): se añade en el canal en cuadratura $Q$ una señal proporcional a la derivada temporal de la envolvente $I$: $\Omega_Q(t) = -(\lambda / \alpha)\,\dot{\Omega}_I(t)$. Con $\lambda \approx 0.5$ se crea un cero espectral justo en $\omega_{12}$, suprimiendo la fuga varios órdenes de magnitud. Además, las rotaciones $R_Z(\theta)$ no necesitan pulso de microondas alguno: se ejecutan como **Virtual-Z** actualizando en el FPGA el registro de fase $\phi \leftarrow \phi - \theta$ de todos los pulsos posteriores en $0\,\text{ns}$ y con fidelidad prácticamente unitaria ($>99.999\%$).'
-      en: 'Real superconducting transmons have a third level $|2\rangle$ detuned by finite anharmonicity $\alpha = \omega_{12} - \omega_{01} \approx -2\pi \times 300\,\text{MHz}$. Shortening pulses broadens their Fourier spectrum, driving unwanted **leakage** $|1\rangle \to |2\rangle$ and AC-Stark phase shifts that break standard qubit error models.
-
-
-        **DRAG** (*Derivative Removal by Adiabatic Gate*) cancels both by adding a quadrature envelope proportional to the time derivative of the in-phase pulse: $\Omega_Q(t) = -(\lambda/\alpha)\,\dot{\Omega}_I(t)$, carving a spectral notch at $\omega_{12}$. Meanwhile, **$R_Z(\theta)$ gates are Virtual-Z**: implemented in zero nanoseconds with near-zero error simply by shifting the local oscillator phase offset $\phi \mapsto \phi - \theta$ for subsequent $X/Y$ pulses.
-
-
-        In production superconducting processors, every single-qubit gate is calibrated through an automated sequence of spectroscopy, Rabi-chevron amplitude sweeps, Ramsey detuning fits, and DRAG weight optimization via All-XY error amplification sequences. Without continuous recalibration against two-level-system (TLS) frequency drifts and local-oscillator phase skew, coherent over-rotation and leakage errors rapidly degrade circuit fidelity well below the fault-tolerant threshold.'
+    body_es_file: sections/qcvv1_s3_es.md
+    body_en_file: sections/qcvv1_s3_en.md
     equations:
     - \Omega_Q(t) = -\frac{\lambda}{\alpha}\,\frac{d\Omega_I(t)}{dt}, \qquad H_{\text{3-lvl}} = \alpha|2\rangle\langle 2| + \frac{\Omega_I}{2}X_{3} + \frac{\Omega_Q}{2}Y_{3}
     code_example: "import math\nimport numpy as np\n\nT, steps = 8.0, 160\ndt = T / steps\nt = np.linspace(0.5 * dt, T - 0.5 * dt, steps)\nalpha = -2.0 * math.pi * 0.28\nenv = np.exp(-0.5 * ((t - T / 2.0) / 1.8) ** 2)\nenv -= env[0]\nomega_i = env * (math.pi / float(np.sum(env) * dt))\nd_omega_i = np.gradient(omega_i, dt)\ns2 = math.sqrt(2.0)\nH0 = np.diag([0.0, 0.0, alpha]).astype(complex)\nHI = 0.5 * np.array([[0, 1, 0], [1, 0, s2], [0, s2, 0]], dtype=complex)\nHQ = 0.5 * np.array([[0, -1j, 0], [1j, 0, -1j * s2], [0, 1j * s2, 0]], dtype=complex)\n\nfor lam in (0.0, 0.5):\n    psi = np.array([1.0, 0.0, 0.0], dtype=complex)\n    for oi, oq in zip(omega_i, -(lam / alpha) * d_omega_i):\n        ev, vc = np.linalg.eigh(H0 + float(oi) * HI + float(oq) * HQ)\n        psi = vc @ (np.exp(-1j * ev * dt) * (vc.conj().T @ psi))\n    print(f'lambda={lam}: P(|1>)={abs(psi[1])**2:.6f}, leakage P(|2>)={abs(psi[2])**2:.2e}')"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Pulso π de 8 ns en Transmon de 3 Niveles (Gaussiano vs. DRAG)'
+        en: 'Worked Example: 8 ns π-Pulse on a 3-Level Transmon (Bare Gaussian vs. DRAG)'
+      problem:
+        es: 'Simular un transmon con anarmonicidad α/2π = -280 MHz bajo un pulso π gaussiano sin pedestal de T = 8 ns (σ = 1.8 ns) comparando λ = 0.0, 0.5 y 1.0.'
+        en: 'Simulate a transmon with anharmonicity α/2π = -280 MHz under a pedestal-free T = 8 ns Gaussian π-pulse (σ = 1.8 ns) comparing λ = 0.0, 0.5, and 1.0.'
+      steps:
+      - label:
+          es: Envolvente gaussiana sin pedestal normalizada a área π
+          en: Pedestal-free Gaussian envelope normalized to π area
+        equation: '\Omega_I(t) = A\left(e^{-(t-T/2)^2/(2\sigma^2)} - e^{-(T/2)^2/(2\sigma^2)}\right), \quad \int_0^T \Omega_I(t)dt = \pi'
+        explanation:
+          es: Restar el valor de borde asegura Ω_I(0) = Ω_I(T) = 0 y normalizamos la suma discreta de Riemann a π rad.
+          en: Subtracting the edge value enforces Ω_I(0) = Ω_I(T) = 0 and discrete Riemann area sums to π rad.
+      - label:
+          es: Canal en cuadratura DRAG proporcional a dΩ_I/dt
+          en: DRAG quadrature channel proportional to dΩ_I/dt
+        equation: '\Omega_Q(t) = -\frac{\lambda}{\alpha}\frac{d\Omega_I}{dt}, \quad \alpha = -2\pi(0.28)\,\text{rad/ns} \approx -1.759\,\text{rad/ns}'
+        explanation:
+          es: Con λ = 0.5 se cancela primordialmente el error de fase AC-Stark; con λ = 1.0 se crea el cero espectral exacto en ω_12.
+          en: Setting λ = 0.5 targets AC-Stark phase cancellation; λ = 1.0 plants the first-order spectral notch at ω_12.
+      - label:
+          es: Evolución discreta por pasos en el subespacio {0, 1, 2}
+          en: Discrete piecewise propagation in subspace {0, 1, 2}
+        equation: '|\psi(t_{k+1})\rangle = e^{-i H(t_k)\Delta t}|\psi(t_k)\rangle, \quad \Delta t = 0.04\,\text{ns}'
+        explanation:
+          es: Diagonalizamos H(t_k) en cada paso de 200 slices para propagar exactamente desde |ψ(0)⟩ = |0⟩.
+          en: Diagonalize H(t_k) at each of 200 slices to propagate |ψ(0)⟩ = |0⟩ without Suzuki-Trotter error.
+      - label:
+          es: Contraste cuantitativo entre λ = 0.0, 0.5 y 1.0
+          en: Quantitative trade-off across λ = 0.0, 0.5, and 1.0
+        equation: 'P_{|2\rangle}(\lambda=0) \approx 4.33\times 10^{-4} \longrightarrow P_{|2\rangle}(\lambda=1) \approx 3.02\times 10^{-6}'
+        explanation:
+          es: Sin DRAG la inversión P(|1⟩) cae a 0.9655 por desfase AC-Stark y fuga 4.33e-4; con λ=0.5 sube a P(|1⟩)=0.99934, y con λ=1.0 la fuga cae >140x a 3.02e-6.
+          en: Without DRAG, P(|1⟩) drops to 0.9655 with 4.33e-4 leakage; λ=0.5 raises P(|1⟩)=0.99934, while λ=1.0 cuts leakage >140x down to 3.02e-6.
+      result:
+        es: DRAG con λ=0.5 logra P(|1⟩)=0.99934 y λ=1.0 reduce la fuga P(|2⟩) de 4.33e-4 a 3.02e-6 en 8 ns.
+        en: DRAG at λ=0.5 achieves P(|1⟩)=0.99934 while λ=1.0 reduces |2⟩ leakage from 4.33e-4 to 3.02e-6 in 8 ns.
+      verification_code_file: verify/qcvv1_we.py
   - title:
       es: '4. Trampas de Calibración: Fuga Acumulada y Error en Fase vs. Amplitud'
       en: '4. Calibration Pitfalls: Accumulated Leakage & Amplitude vs. Phase Errors'
-    body:
-      es: '* **Amplitud vs. Fase en DRAG**: El valor $\lambda = 0.5$ minimiza principalmente el error de fase AC-Stark (maximizando fidelidad $0 \leftrightarrow 1$), mientras que $\lambda = 1.0$ anula estrictamente la transición $|1\rangle \to |2\rangle$ a primer orden perturbativo. En la práctica industrial se barre $\lambda$ junto a una calibración fina de frecuencia/Virtual-Z.
-
-        * **Error de sobrerrotación ($\epsilon$) vs. fugas en QEC**: Un error coherente de ángulo $\pi + \epsilon$ se amplifica cuadráticamente como $O(\epsilon^2)$ en fidelidad por compuerta pero se acumula linealmente si se repite, mientras que una fuga $|2\rangle$ persiste entre ciclos QEC hasta aplicar un *Leakage Reduction Unit (LRU)* o reset incondicional.
-
-        * **Descomposición universal $Z$-$X_{90}$-$Z$-$X_{90}$-$Z$**: Como Virtual-Z es gratuita, cualquier compuerta $U \in SU(2)$ se ejecuta en el hardware usando solo dos pulsos fijos $\sqrt{X}$ ($R_X(\pi/2)$) intercalados con tres fases Virtual-Z.'
-      en: '* **DRAG $\lambda$ Trade-off**: $\lambda \approx 0.5$ typically minimizes AC-Stark phase error (maximizing qubit-subspace gate fidelity), whereas $\lambda \approx 1.0$ zeroes first-order $|1\rangle \to |2\rangle$ population leakage; real bring-up tunes $\lambda$ alongside frame phase.
-
-        * **Coherent Over-Rotation vs. Leakage**: Coherent pulse-area errors accumulate linearly across repeated gates unless twirled, while $|2\rangle$ leakage escapes Pauli stabilizer codes unless healed by Leakage Reduction Units (LRUs).
-
-        * **Hardware $SU(2)$ Synthesis**: Because Virtual-Z is zero-duration and error-free, every 1Q unitary compiles to `RZ - SX - RZ - SX - RZ`, requiring calibration of only a single physical $\pi/2$ microwave envelope.
-
-
-        In production superconducting processors, every single-qubit gate is calibrated through an automated sequence of spectroscopy, Rabi-chevron amplitude sweeps, Ramsey detuning fits, and DRAG weight optimization via All-XY error amplification sequences. Without continuous recalibration against two-level-system (TLS) frequency drifts and local-oscillator phase skew, coherent over-rotation and leakage errors rapidly degrade circuit fidelity well below the fault-tolerant threshold.'
+    body_es_file: sections/qcvv1_s4_es.md
+    body_en_file: sections/qcvv1_s4_en.md
     checkpoint:
       id: chk-qcvv-vz-cost
       prompt:
         es: ¿Por qué la descomposición nativa de cualquier compuerta de 1 qubit en superconductores usa `RZ(φ1) - SX - RZ(φ2) - SX - RZ(φ3)`?
         en: Why do superconducting backends decompose arbitrary 1-qubit unitaries into `RZ(φ1) - SX - RZ(φ2) - SX - RZ(φ3)`?
       options:
-      - es: Porque `RZ` enfría el criostato
-        en: Because `RZ` cools the cryostat
-      - es: Porque `RZ` es una rotación Virtual-Z gratuita en fase de software/FPGA y solo se necesita calibrar un único pulso físico fijo `SX` (π/2)
-        en: Because `RZ` is a zero-time Virtual-Z frame shift, leaving only one calibrated physical `SX` (π/2) pulse envelope
-      - es: Porque los qubits no aceptan rotaciones alrededor de X (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-        en: Because qubits cannot rotate around X (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+      - es: Porque `RZ` aplica un pulso corto de flujo magnético que enfría el resonador de lectura entre secuencias
+        en: Because `RZ` sends a fast flux pulse that resets resonator photons between microwave shots
+      - es: Porque `RZ` es una rotación Virtual-Z gratuita en fase de FPGA y solo requiere calibrar un único pulso físico fijo `SX` (π/2)
+        en: Because `RZ` is a zero-time Virtual-Z FPGA phase shift, requiring only one calibrated physical `SX` (π/2) microwave pulse
+      - es: Porque los transmons no soportan rotaciones continuas en Z a nivel de Hamiltoniano y solo aceptan múltiplos de π/2 en X e Y
+        en: Because transmons cannot accumulate Z phase dynamically and strictly allow π/2 rotations about X and Y
       correct_index: 1
+      misconception_tag: global-vs-relative-phase
       explanation:
         es: Combinar tres cambios gratuitos de fase Virtual-Z con dos pulsos calibrados π/2 parametriza exactamente todo SU(2) mediante ángulos de Euler ZXZ.
         en: Three zero-cost Virtual-Z frame rotations bracketing two fixed π/2 physical pulses parameterize all of SU(2) via ZXZ Euler angles.
@@ -169,8 +208,10 @@ lessons:
       goal:
         es: Ejecuta el sandbox de calibración de pulsos y compara el error de fuga con y sin corrección DRAG.
         en: Run the pulse calibration sandbox and compare the leakage error with and without DRAG correction.
-      verify_kind: manual_poe
-      verify_target: {}
+      verify_kind: sandbox_run
+      verify_params:
+        stdout_contains: 'leakage P(|2>)'
+        require_chart: true
       explain_prompt:
         es: La cuadratura proporcional a dΩ/dt cancela el acoplamiento dipolar espurio hacia |2⟩ y compensa el desplazamiento AC Stark.
         en: The quadrature proportional to dΩ/dt cancels the spurious dipolar coupling to |2⟩ and compensates the AC Stark shift.
@@ -180,18 +221,31 @@ lessons:
       es: En la Aproximación de Onda Rotante (RWA) para un pulso resonante (Δ = 0) con envolvente constante Ω, ¿qué relación cumple un pulso π exacto?
       en: Under the RWA for an on-resonance (Δ = 0) rectangular pulse of Rabi amplitude Ω, what condition defines an exact π-pulse?
     options:
-    - es: Ω / t = π
-      en: Ω / t = π
-    - es: Ω · t = 2π
-      en: Ω · t = 2π
+    - es: La frecuencia efectiva Ω cumple Ω / t = π en unidades naturales de fase acumulada
+      en: The Rabi drive satisfies Ω / t = π in natural accumulated phase units
+    - es: El área acumulada del pulso duplica el periodo generando Ω · t = 2π sobre la esfera
+      en: Accumulated pulse area spans a full 2π loop satisfying Ω · t = 2π on the sphere
     - es: Ω · t = π
       en: Ω · t = π
-    - es: Δ · t = π
-      en: Δ · t = π
     correct_index: 2
+    misconception_tag: unitary-vs-hermitian
     explanation:
       es: Con P(|1⟩, t) = sin²(Ωt/2), alcanzar P=1 requiere Ωt/2 = π/2, es decir Ωt = π.
       en: Since P(|1⟩, t) = sin²(Ωt/2), unit transfer occurs at Ωt/2 = π/2, giving Ωt = π.
+    tier2_prompt:
+      es: 'Justifica por qué se exige Ω · t = π en RWA para pasar de |0⟩ a |1⟩ en un pulso resonante:'
+      en: 'Justify why Ω · t = π under RWA rotates |0⟩ cleanly to |1⟩ during an on-resonance pulse:'
+    tier2_options:
+    - es: Porque el propagador unitario exp(-i Ω t X / 2) = cos(Ωt/2)I - i sin(Ωt/2)X invierte |0⟩ a -i|1⟩ cuando Ωt/2 = π/2
+      en: Because exp(-i Ω t X / 2) = cos(Ωt/2)I - i sin(Ωt/2)X swaps |0⟩ to -i|1⟩ exactly when Ωt/2 = π/2
+    - es: Porque el ángulo Ω · t = π anula el acoplamiento entre niveles |1⟩ y |2⟩ por simetría anarmónica
+      en: Because setting Ω · t = π eliminates coupling between |1⟩ and |2⟩ via anharmonicity alone
+    - es: Porque π radianes equivalen al tiempo fijo de relajación térmica T₁ en todos los transmons
+      en: Because π radians matches the fixed thermal relaxation period T₁ on every transmon
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: Un Hamiltoniano de Rabi (Ω/2)X genera rotación Rx(θ) con θ = Ωt; θ = π envía el polo norte |0⟩ al polo sur |1⟩ en Bloch.
+      en: The Rabi drive (Ω/2)X generates Rx(θ) with θ = Ωt; setting θ = π rotates north pole |0⟩ to south pole |1⟩.
   - id: q2-qcvv-drag
     prompt:
       es: ¿Cómo depende el canal en cuadratura Ω_Q(t) de un pulso DRAG respecto a la envolvente en fase Ω_I(t) y la anarmonicidad α?
@@ -199,26 +253,42 @@ lessons:
     options:
     - es: Ω_Q(t) = −(λ/α) · dΩ_I(t)/dt (proporcional a la derivada temporal)
       en: Ω_Q(t) = −(λ/α) · dΩ_I(t)/dt (proportional to the time derivative)
-    - es: Es proporcional a la integral de Ω_I(t)
-      en: Proportional to the time integral of Ω_I(t)
-    - es: Es idéntica a Ω_I(t) desplazada en amplitud (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: Identical to Ω_I(t) scaled by a constant (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: Es proporcional a la integral temporal de Ω_I(t) reescalada por la frecuencia de transición ω_01
+      en: Proportional to the time integral of Ω_I(t) rescaled by qubit transition frequency ω_01
+    - es: Es proporcional a la envolvente Ω_I(t) elevada al cuadrado para compensar perturbativamente el término de flujo DC
+      en: Proportional to the squared envelope Ω_I(t)² to perturbatively cancel static flux shifts
     correct_index: 0
+    misconception_tag: unitary-vs-hermitian
     explanation:
       es: La derivada temporal de la envolvente introduce una asimetría espectral que crea un cero en la transición |1⟩→|2⟩ desplazada en α.
       en: Adding the time derivative creates an asymmetric spectral notch centered at the α-shifted |1⟩→|2⟩ transition.
+    tier2_prompt:
+      es: 'Explica por qué añadir −(λ/α) dΩ_I/dt en cuadratura suprime la transición no deseada |1⟩ → |2⟩ en frecuencia:'
+      en: 'Explain why adding −(λ/α) dΩ_I/dt in quadrature suppresses unwanted |1⟩ → |2⟩ excitation in frequency space:'
+    tier2_options:
+    - es: Porque al ser idéntica a una onda continua en ω_01 bloquea todo acoplamiento dipolar de carga en el resonador
+      en: Because acting as a pure CW tone at ω_01 eliminates capacitive dipole coupling altogether
+    - es: Porque en el dominio de Fourier d/dt multiplica por iω, añadiendo el factor (1 + λω/α) que se anula en la transición ω = −α
+      en: Because Fourier differentiation multiplies by iω, shaping the spectrum by (1 + λω/α) which zeroes out at ω = −α
+    - es: Porque la derivada temporal incrementa la anarmonicidad física α del transmon durante el pulso
+      en: Because time differentiation dynamically enlarges the physical anharmonicity α during the pulse
+    tier2_correct_index: 1
+    tier2_explanation:
+      es: La transformada de Fourier de Ω_I + iΩ_Q adquiere el cero espectral exacto en la banda lateral desplazada α cuando λ = 1.
+      en: The complex envelope Ω_I + iΩ_Q gains a spectral zero at detuning ω_12 - ω_01 = α via its Fourier derivative term.
   - id: q3-qcvv-ramsey
     prompt:
       es: ¿Por qué típicamente se cumple T₂* ≤ T₂ en experimentos de caracterización?
       en: Why does T₂* ≤ T₂ typically hold in qubit characterization experiments?
     options:
-    - es: Porque T₂* mide relajación de energía T₁ únicamente (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-      en: Because T₂* measures energy relaxation T₁ alone (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+    - es: Porque T₂* mide exclusivamente relajación energética T₁ mientras que el Eco de Hahn activa enfriamiento láser del sustrato
+      en: Because T₂* measures energy relaxation T₁ alone while Hahn Echo laser-cools the cryogenic substrate
     - es: Porque Ramsey (T₂*) sufre deriva lenta/cuasiestática que Hahn Echo (T₂) logra refocalizar con su pulso π central
       en: Because Ramsey (T₂*) is sensitive to slow quasi-static frequency drifts that Hahn Echo (T₂) refocuses via its central π pulse
-    - es: Porque Eco de Hahn elimina T₁
-      en: Because Hahn Echo eliminates T₁ decay
+    - es: Porque Eco de Hahn elimina completamente toda emisión espontánea T₁ y duplica la brecha anarmónica del qubit
+      en: Because Hahn Echo eliminates spontaneous T₁ emission entirely and doubles the qubit anharmonicity gap
     correct_index: 1
+    misconception_tag: t1-t2-decoherence
     explanation:
       es: T₂* incluye todo el desfasaje inhomogéneo de baja frecuencia entre disparos; los ecos refocalizan esas variaciones lentas.
       en: T₂* includes shot-to-shot slow drifts and 1/f noise; echo π-pulses echo away quasi-static detunings.
@@ -227,13 +297,14 @@ lessons:
       es: ¿Por qué la secuencia XY4 (π_X - π_Y - π_X - π_Y) es más robusta que CPMG en qubits reales con errores de calibración en los pulsos π?
       en: Why is the XY4 sequence (π_X - π_Y - π_X - π_Y) more robust than CPMG when the π pulses themselves have calibration errors?
     options:
-    - es: Porque reduce el número de qubits a la mitad
-      en: Because it halves the qubit count
-    - es: Porque XY4 no usa pulsos π
-      en: Because XY4 uses no π pulses
+    - es: Porque duplica instantáneamente el tiempo T₁ del resonador al invertir la dirección del flujo magnético ambiental
+      en: Because it doubles the cavity T₁ lifetime by reversing the polarity of ambient magnetic flux fields
+    - es: Porque XY4 reemplaza todos los pulsos π físicos por cambios gratuitos de fase Virtual-Z sin envolvente de microondas
+      en: Because XY4 replaces all physical π pulses with zero-time Virtual-Z phase shifts without microwave drives
     - es: Porque alternar ejes X e Y cancela errores de sobrerrotación en primer orden sin favorecer un solo eje del ecuador de Bloch
-      en: Because alternating X and Y rotation axes suppresses pulse flip-angle errors equally for arbitrary initial states
+      en: Because alternating X and Y axes cancels pulse flip-angle errors to first order across arbitrary Bloch states
     correct_index: 2
+    misconception_tag: t1-t2-decoherence
     explanation:
       es: CPMG preserva bien el estado |+i⟩ (propio de Y), pero degrada |+⟩ ante errores de pulso; XY4 protege todos los ejes de Bloch simétricamente.
       en: CPMG favors states along its π-axis (Y), whereas alternating X/Y axes in XY4 protects all Bloch axes against finite pulse imperfections.
@@ -243,15 +314,107 @@ lessons:
       en: How is a Virtual-Z gate R_Z(θ) implemented on modern superconducting control electronics?
     options:
     - es: Actualizando instantáneamente (0 ns) el desplazamiento de fase φ → φ − θ de la portadora para los pulsos posteriores
-      en: By instantaneously updating (0 ns) the carrier phase offset φ → φ − θ for all subsequent pulses
-    - es: Aplicando un pulso largo de corriente DC de flujo magnético (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: By applying a long DC flux-bias pulse (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
-    - es: Midiendo el qubit en base Z
-      en: By measuring the qubit in the Z basis
+      en: By instantaneously updating (0 ns) the carrier phase offset φ → φ − θ for all subsequent XY pulses
+    - es: Aplicando un pulso largo de corriente DC de flujo magnético calibrado para desintonizar temporalmente el circuito LC
+      en: By applying a slow DC flux-bias pulse calibrated to temporarily shift the superconducting LC resonance frequency
+    - es: Midiendo destructivamente el qubit en base Z y reinyectando una fase clásica condicional mediante un resonador auxiliar
+      en: By destructively measuring the qubit in the Z basis and injecting classical feedback via an auxiliary resonator
     correct_index: 0
+    misconception_tag: global-vs-relative-phase
     explanation:
       es: En el marco rotante, rotar el estado alrededor de Z equivale exactamente a rotar los ejes X/Y de los pulsos futuros mediante la fase del sintetizador AWG.
       en: In the rotating frame, rotating the qubit around Z is mathematically identical to shifting the XY phase reference of subsequent pulses.
+  problem_set:
+  - id: np-qcvv1-rabi
+    prompt:
+      es: Un pulso rectangular resonante tiene frecuencia angular de Rabi Ω = {Omega} MHz y la frecuencia del qubit derivó generando una desintonía Δ = {Delta} MHz. Calcula la frecuencia efectiva de Rabi Ω_eff = √(Ω² + Δ²) en MHz.
+      en: A rectangular pulse has nominal Rabi amplitude Ω = {Omega} MHz while qubit drift produces detuning Δ = {Delta} MHz. Compute the effective Rabi frequency Ω_eff = √(Ω² + Δ²) in MHz.
+    unit: MHz
+    numeric_answer: 26.0
+    tolerance: 0.05
+    formula_hint:
+      es: Ω_eff = √(Ω² + Δ²) = √({Omega}² + {Delta}²)
+      en: Ω_eff = √(Ω² + Δ²) = √({Omega}² + {Delta}²)
+    explanation:
+      es: La frecuencia efectiva de precesión en el marco rotante suma en cuadratura amplitud y desintonía, dando {Omega_eff} MHz.
+      en: Effective Bloch precession adds drive and detuning in quadrature, yielding {Omega_eff} MHz.
+    misconception_tag: unitary-vs-hermitian
+    variants:
+    - params:
+        Omega: 24
+        Delta: 10
+        Omega_eff: 26.0
+      numeric_answer: 26.0
+    - params:
+        Omega: 15
+        Delta: 8
+        Omega_eff: 17.0
+      numeric_answer: 17.0
+    - params:
+        Omega: 40
+        Delta: 9
+        Omega_eff: 41.0
+      numeric_answer: 41.0
+  - id: np-qcvv1-pi-time
+    prompt:
+      es: Un qubit en resonancia exacta (Δ = 0) se acciona con una frecuencia de Rabi lineal f_R = Ω/(2π) = {f_r} MHz bajo un pulso cuadrado ideal. ¿Qué duración t_π (en ns) invierte completamente |0⟩ → |1⟩? (Usa t_π = 500 / f_R).
+      en: An exactly resonant qubit (Δ = 0) is driven at linear Rabi frequency f_R = Ω/(2π) = {f_r} MHz with a square pulse. What duration t_π (in ns) achieves full |0⟩ → |1⟩ inversion? (Use t_π = 500 / f_R).
+    unit: ns
+    numeric_answer: 20.0
+    tolerance: 0.05
+    formula_hint:
+      es: Ω·t_π = π implica 2π·f_R·t_π = π, luego t_π = 1 / (2·f_R) = 500 / {f_r} ns
+      en: Ω·t_π = π gives 2π·f_R·t_π = π, so t_π = 1 / (2·f_R) = 500 / {f_r} ns
+    explanation:
+      es: Medio ciclo completo de Rabi invierte |0⟩ a |1⟩ en t_π = 500 / {f_r} = {ans} ns.
+      en: Half a full Rabi oscillation flips |0⟩ to |1⟩ in t_π = 500 / {f_r} = {ans} ns.
+    misconception_tag: unitary-vs-hermitian
+    variants:
+    - params:
+        f_r: 25
+        ans: 20.0
+      numeric_answer: 20.0
+    - params:
+        f_r: 40
+        ans: 12.5
+      numeric_answer: 12.5
+    - params:
+        f_r: 20
+        ans: 25.0
+      numeric_answer: 25.0
+  - id: np-qcvv1-drag-peak
+    prompt:
+      es: Un transmon tiene magnitud de anarmonicidad |α| = {alpha} rad/ns y su pulso DRAG emplea peso λ = {lam} con pendiente máxima |dΩ_I/dt|_max = {slope} rad/ns². Calcula la amplitud máxima en cuadratura |Ω_Q|_max = (λ/|α|)·|dΩ_I/dt|_max en mrad/ns (multiplica rad/ns por 1000).
+      en: A transmon has anharmonicity magnitude |α| = {alpha} rad/ns and a DRAG pulse uses weight λ = {lam} with peak slope |dΩ_I/dt|_max = {slope} rad/ns². Compute the peak quadrature amplitude |Ω_Q|_max = (λ/|α|)·|dΩ_I/dt|_max in mrad/ns (multiply rad/ns by 1000).
+    unit: mrad/ns
+    numeric_answer: 25.0
+    tolerance: 0.05
+    formula_hint:
+      es: '|Ω_Q|_max = 1000 × ({lam} / {alpha}) × {slope} mrad/ns'
+      en: '|Ω_Q|_max = 1000 × ({lam} / {alpha}) × {slope} mrad/ns'
+    explanation:
+      es: Aplicando la envolvente derivada DRAG se obtiene 1000 × ({lam}/{alpha}) × {slope} = {ans} mrad/ns.
+      en: Evaluating the DRAG quadrature scaling yields 1000 × ({lam}/{alpha}) × {slope} = {ans} mrad/ns.
+    misconception_tag: unitary-vs-hermitian
+    variants:
+    - params:
+        lam: 0.5
+        alpha: 1.8
+        slope: 0.09
+        ans: 25.0
+      numeric_answer: 25.0
+    - params:
+        lam: 1.0
+        alpha: 2.0
+        slope: 0.12
+        ans: 60.0
+      numeric_answer: 60.0
+    - params:
+        lam: 0.5
+        alpha: 1.5
+        slope: 0.06
+        ans: 20.0
+      numeric_answer: 20.0
   references:
   - title: Simple Pulses for Elimination of Leakage in Weakly Nonlinear Qubits (DRAG)
     authors_or_org: F. Motzoi, J. M. Gambetta, P. Rebentrost, F. K. Wilhelm (PRL)
@@ -290,36 +453,55 @@ lessons:
   - title:
       es: '1. GRAPE: Control Óptimo Basado en Gradientes Analíticos'
       en: '1. GRAPE: Gradient Ascent Pulse Engineering'
-    body:
-      es: 'Cuando existen múltiples niveles, acoplamientos parásitos o restricciones de duración estrictas, las envolventes analíticas como gaussianas o DRAG dejan de ser óptimas. **GRAPE** (*Gradient Ascent Pulse Engineering*, Khaneja et al.) modela el pulso total de duración $T$ como $M$ segmentos constantes por tramos de paso $\Delta t = T/M$, con amplitudes de control $\{u_k(m)\}$ sobre Hamiltonianos de control $H_k$: $H(t_m) = H_0 + \sum_k u_k(m) H_k$.
-
-
-        La unitaria total es el producto ordenado en tiempo $U(T) = U_M U_{M-1} \cdots U_1$ con $U_m = \exp(-i H(t_m)\Delta t)$. En lugar de recalcular toda la cadena por diferencias finitas ($O(M^2)$ multiplicaciones), GRAPE guarda los propagadores hacia adelante $X_m = U_m \cdots U_1$ y hacia atrás $P_m = U_m^\dagger \cdots U_M^\dagger U_{\text{target}}$, obteniendo la derivada exacta $\partial \Phi / \partial u_k(m)$ en solo $O(M)$ operaciones, alcanzando fidelidades $>99.99\%$ incluso en presencia de ruido robusto (*robust GRAPE* promediando sobre un ensamble de $\Delta$ y $\Omega$).'
-      en: 'When multi-level couplings, crosstalk, or tight gate durations defeat simple analytic shapes, **GRAPE** (*Gradient Ascent Pulse Engineering*) optimizes $M$ piecewise-constant amplitudes $\{u_k(m)\}$ under $H(t_m) = H_0 + \sum_k u_k(m) H_k$.
-
-
-        Given total unitary $U(T) = U_M \cdots U_1$ with $U_m = \exp(-i H(t_m)\Delta t)$, naive finite-difference gradients scale quadratically in $M$. GRAPE caches forward propagators $X_m = U_m \cdots U_1$ and backward adjoints $P_m$ to compute exact gradients $\partial F / \partial u_k(m)$ in a single $O(M)$ sweep, maximizing gate fidelity $F = |\operatorname{Tr}(U_{\text{target}}^\dagger U(T))|^2 / d^2$.
-
-
-        Modern optimal control pipelines combine analytic Weyl-chamber decompositions with model-free closed-loop hardware optimization. By parameterizing pulse envelopes in a bandwidth-limited Fourier or B-spline basis and evaluating cost functions directly via interleaved randomized benchmarking on the physical transmons or fluxoniums, control engineers suppress both residual ZZ crosstalk and mixer-induced image sidebands across dense multi-qubit lattices.'
+    body_es_file: sections/qcvv2_s1_es.md
+    body_en_file: sections/qcvv2_s1_en.md
     equations:
     - U(T) = \prod_{m=M}^{1} \exp\!\left[-i \left(H_0 + \sum_k u_k(m) H_k\right) \Delta t\right]
     - F_{\text{unit}} = \frac{1}{d^2}\left|\operatorname{Tr}\!\left(U_{\text{target}}^\dagger U(T)\right)\right|^2
+    derivation:
+      title:
+        es: 'Derivación Formal: Gradiente Adjunto O(M) de GRAPE por Propagación Bidireccional'
+        en: 'Formal Derivation: Linear-Time O(M) Forward-Backward Adjoint Gradient in GRAPE'
+      summary:
+        es: Cómo factorizar la cadena de M propagadores para evaluar todas las derivadas parciales del pulso en una sola pasada doble.
+        en: How factoring the M-slice propagator product yields all pulse gradients in one forward and one backward pass.
+      steps:
+      - label:
+          es: Discretización en M segmentos ordenados en el tiempo
+          en: Time-ordered M-slice discretization
+        equation: 'U(T) = U_M U_{M-1}\cdots U_1, \qquad U_m = \exp(-i H(t_m)\Delta t)'
+        explanation:
+          es: Cada intervalo m con amplitudes u_k(m) constantes evoluciona bajo un Hamiltoniano estático H(t_m) = H_0 + Σ u_k(m)H_k.
+          en: Each piecewise-constant slice m evolves under static H(t_m) = H_0 + Σ u_k(m)H_k.
+      - label:
+          es: Caché hacia adelante X_m y adjunto hacia atrás P_m
+          en: Cached forward prefixes X_m and backward adjoints P_m
+        equation: 'X_m = U_m\cdots U_1, \qquad P_m = U_{m+1}^\dagger\cdots U_M^\dagger U_{\text{target}}'
+        explanation:
+          es: Por propiedad cíclica de la traza, el solapamiento Φ = Tr(U_target† U(T)) vale exactamente Tr(P_m† U_m X_{m-1}) para todo índice m.
+          en: By cyclicity of trace, the overlap Φ = Tr(U_target† U(T)) equals Tr(P_m† U_m X_{m-1}) for every slice index m.
+      - label:
+          es: Derivada direccional respecto a u_k(m)
+          en: Directional slice derivative wrt u_k(m)
+        equation: '\frac{\partial \Phi}{\partial u_k(m)} = \operatorname{Tr}\!\left(P_m^\dagger \frac{\partial U_m}{\partial u_k(m)} X_{m-1}\right)'
+        explanation:
+          es: Solo el factor U_m depende de u_k(m), dejando fijos X_{m-1} y P_m cacheados en memoria sin re-simular los restantes M-1 pasos.
+          en: Only slice U_m depends on u_k(m), leaving cached prefixes X_{m-1} and adjoints P_m untouched without re-propagating M-1 steps.
+      - label:
+          es: Gradiente de la fidelidad invariante de fase
+          en: Gradient of phase-invariant unitary fidelity
+        equation: '\frac{\partial F_{\text{unit}}}{\partial u_k(m)} = \frac{2}{d^2}\operatorname{Re}\!\left(\Phi^* \frac{\partial \Phi}{\partial u_k(m)}\right)'
+        explanation:
+          es: Diferenciar F_unit = |Φ|²/d² = ΦΦ*/d² produce el gradiente exacto de los M segmentos en O(M) multiplicaciones de matrices.
+          en: Differentiating F_unit = ΦΦ*/d² delivers all M slice gradients in O(M) total matrix multiplications.
+      takeaway:
+        es: El paso adjunto transforma el escalamiento cuadrático O(M²) de diferencias finitas en complejidad lineal O(M) apta para optimizadores cuasi-Newton (L-BFGS).
+        en: Adjoint backpropagation reduces quadratic O(M²) finite-difference cost to linear O(M) scaling suitable for L-BFGS optimization.
   - title:
       es: '2. CRAB / dCRAB: Optimización Libre de Gradientes y Ancho de Banda Finito'
       en: '2. CRAB / dCRAB: Bandwidth-Limited & Closed-Loop Hardware Optimization'
-    body:
-      es: 'Los pulsos GRAPE sin regularización suelen presentar picos de alta frecuencia que los filtros DAC/AWG y las líneas criogénicas distorsionan en el chip real (**función de transferencia desconocida**). Además, en experimentos reales no conocemos con exactitud perfecta el Hamiltoniano $H_0$ del hardware.
-
-
-        El método **CRAB** (*Chopped Random Basis*) restringe el pulso a una suma de pocos armónicos de Fourier con frecuencias aleatorizadas: $u(t) = \sum_{n=1}^{N_c} [A_n \sin(\omega_n t) + B_n \cos(\omega_n t)]$, garantizando suavidad espectral natural. Su extensión **dCRAB** (*dressed CRAB*) reinicia periódicamente la base aleatoria en *super-iteraciones* para escapar de mínimos locales (*traps*) usando optimizadores libres de gradientes (Nelder–Mead, CMA-ES) directamente en **lazo cerrado (*closed-loop*)** sobre el procesador cuántico real.'
-      en: 'Unregularized GRAPE pulses often contain jagged high-frequency jumps distorted by AWG bandwidth limits and cryogenic coax transfer functions. Worse, the exact hardware Hamiltonian is never known to infinite precision.
-
-
-        **CRAB** (*Chopped Random Basis*) expands envelopes in a truncated randomized Fourier basis $u(t) = \sum_{n=1}^{N_c} [A_n \sin(\omega_n t) + B_n \cos(\omega_n t)]$, enforcing smoothness by construction. **dCRAB** periodically refreshes randomized basis frequencies across super-iterations so gradient-free optimizers (Nelder–Mead, CMA-ES) avoid traps and run **closed-loop calibration** directly on live hardware.
-
-
-        Modern optimal control pipelines combine analytic Weyl-chamber decompositions with model-free closed-loop hardware optimization. By parameterizing pulse envelopes in a bandwidth-limited Fourier or B-spline basis and evaluating cost functions directly via interleaved randomized benchmarking on the physical transmons or fluxoniums, control engineers suppress both residual ZZ crosstalk and mixer-induced image sidebands across dense multi-qubit lattices.'
+    body_es_file: sections/qcvv2_s2_es.md
+    body_en_file: sections/qcvv2_s2_en.md
     equations:
     - u_{\text{CRAB}}(t) = u_0(t) \left[1 + \frac{1}{\lambda(t)}\sum_{n=1}^{N_c}\left(A_n \sin(\omega_n t) + B_n \cos(\omega_n t)\right)\right]
     checkpoint:
@@ -328,77 +510,87 @@ lessons:
         es: ¿Por qué suele preferirse dCRAB (u optimización en lazo cerrado) frente a GRAPE puro cuando se calibra directamente sobre un chip real con distorsión de cableado?
         en: Why is dCRAB (closed-loop) often preferred over open-loop GRAPE when optimizing directly on real hardware with unknown cable distortions?
       options:
-      - es: Porque CRAB siempre requiere 1 millón de parámetros por nanosegundo
-        en: Because CRAB always uses a million parameters per nanosecond
-      - es: Porque CRAB/dCRAB acota el ancho de banda con bases suaves y no depende de conocer el modelo exacto de transferencia ni de gradientes analíticos del simulador
-        en: Because CRAB/dCRAB bounds pulse bandwidth via smooth basis functions and optimizes closed-loop without needing an exact hardware transfer model
-      - es: Porque GRAPE solo funciona para un qubit y nunca para dos (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-        en: Because GRAPE cannot handle two-qubit Hamiltonians (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+      - es: Porque CRAB discretiza siempre el pulso en un millón de segmentos independientes por nanosegundo para evitar filtros
+        en: Because CRAB always expands pulses into a million independent nanosecond samples to outrun filtering
+      - es: Porque CRAB/dCRAB acota el ancho de banda con bases suaves y optimiza en lazo cerrado sin depender del modelo exacto de transferencia ni de gradientes analíticos
+        en: Because CRAB/dCRAB bounds pulse bandwidth via smooth Fourier bases and optimizes closed-loop without needing an exact transfer model
+      - es: Porque el método adjunto de GRAPE únicamente existe en 1 qubit y diverge matemáticamente al acoplar 2 qubits
+        en: Because GRAPE's adjoint gradient strictly holds for single qubits and diverges on two-qubit couplings
       correct_index: 1
+      misconception_tag: unitary-vs-hermitian
       explanation:
         es: dCRAB optimiza pocos parámetros suaves directamente frente a mediciones reales del hardware, absorbiendo distorsiones de AWG/criostato sin conocerlas analíticamente.
         en: dCRAB optimizes a low-dimensional smooth basis directly against real hardware cost measurements, absorbing unknown transfer distortions.
   - title:
       es: '3. Física de Puertas Nativas 2Q: Cross-Resonance, CZ Sintonizable, MS y Rydberg'
       en: '3. Native 2-Qubit Gate Physics: Cross-Resonance, Tunable CZ, MS & Rydberg'
-    body:
-      es: 'Ninguna arquitectura ejecuta `CNOT` de forma elemental; cada plataforma implementa una compuerta entrelazante nativa de su Hamiltoniano físico más rotaciones locales de 1 qubit:
-
-        * **Cross-Resonance (CR, qubits de frecuencia fija IBM Eagle)**: se acciona el qubit de control $c$ con microondas a la frecuencia $\omega_t$ del objetivo $t$, induciendo una interacción efectiva $H_{\text{CR}} \approx \frac{\omega_{ZX}}{2} Z_c X_t + \cdots$. Para cancelar términos espurios $I X$ y $Z I$, se usa **Echoed CR** ($\text{CR}(\theta/2) - X_c - \text{CR}(-\theta/2) - X_c$).
-
-        * **CZ Adiabático / Acoplador Sintonizable (IBM Heron, Google Willow)**: se modula un acoplador intermedio para acercar temporalmente los estados $|11\rangle \leftrightarrow |02\rangle$, acumulando una fase condicional $\pi$ en $|11\rangle$ (**CZ**) antes de regresar adiabáticamente para evitar fuga en $|02\rangle$.
-
-        * **Mølmer–Sørensen (Iones Atrapados)**: láseres bicromáticos desafinados acoplan el espín de dos iones a los modos vibracionales comunes del cristal, generando $\exp(-i\frac{\pi}{4} X_1 X_2)$ sin depender de la temperatura térmica exacta del modo fonónico!
-
-        * **Bloqueo de Rydberg (Átomos Neutros)**: un pulso rápido excita $|1\rangle \to |r\rangle$; la interacción dipolo-dipolo $V_{rr} \gg \Omega$ bloquea la doble excitación $|rr\rangle$, implementando `CZ` en sub-microsegundos.'
-      en: 'Hardware never implements abstract `CNOT` directly; every architecture executes a native entangling Hamiltonian dressed with 1Q rotations:
-
-        * **Cross-Resonance (fixed-frequency transmons)**: drives control $c$ at target frequency $\omega_t$ to induce $Z_c X_t$. **Echoed CR** flips drive phase and control $\pi_X$ to cancel parasitic $IX$ and $ZI$ terms.
-
-        * **Tunable-Coupler CZ (Heron, Willow)**: pulses an intermediate coupler to bring $|11\rangle \leftrightarrow |02\rangle$ into brief avoided crossing, imparting a $\pi$ conditional phase onto $|11\rangle$ (**CZ**) with minimal $|02\rangle$ leakage.
-
-        * **Mølmer–Sørensen (Trapped Ions)**: bichromatic detuned lasers couple spins through collective phonon modes to realize $XX(\pi/2) = \exp(-i\frac{\pi}{4} X_1 X_2)$, insensitive to thermal phonon occupation.
-
-        * **Rydberg Blockade (Neutral Atoms)**: strong $V_{rr} \gg \Omega$ dipole shifts prevent simultaneous $|rr\rangle$ excitation, realizing fast sub-µs **CZ** gates.
-
-
-        Modern optimal control pipelines combine analytic Weyl-chamber decompositions with model-free closed-loop hardware optimization. By parameterizing pulse envelopes in a bandwidth-limited Fourier or B-spline basis and evaluating cost functions directly via interleaved randomized benchmarking on the physical transmons or fluxoniums, control engineers suppress both residual ZZ crosstalk and mixer-induced image sidebands across dense multi-qubit lattices.'
+    body_es_file: sections/qcvv2_s3_es.md
+    body_en_file: sections/qcvv2_s3_en.md
     equations:
     - U_{\text{ZX}}(\pi/2) = \exp\!\left(-i\frac{\pi}{4} Z_c X_t\right) \;\sim\; \text{CNOT}, \qquad U_{\text{MS}}(\pi/2) = \exp\!\left(-i\frac{\pi}{4} X_1 X_2\right)
-    code_example: "import math\nimport numpy as np\n\n# Verify piecewise-constant synthesis of exp(-i (pi/4) X) via 4 slices\nX = np.array([[0, 1], [1, 0]], dtype=complex)\nY = np.array([[0, -1j], [1j, 0]], dtype=complex)\nu_target = math.cos(math.pi / 4) * np.eye(2) - 1j * math.sin(math.pi / 4) * X\ndt = 1.0\nu_tot = np.eye(2, dtype=complex)\nfor ox in [math.pi / 8.0] * 4:  # sum(ox * dt) = pi/2 -> exp(-i pi/4 X)\n    ev, vc = np.linalg.eigh(ox * 0.5 * X + 0.0 * 0.5 * Y)\n    u_step = vc @ np.diag(np.exp(-1j * ev * dt)) @ vc.conj().T\n    u_tot = u_step @ u_tot\nfid = abs(np.trace(u_target.conj().T @ u_tot)) ** 2 / 4.0\nprint('Unitary process fidelity:', round(float(fid), 8))"
+    code_example: "import math\nimport numpy as np\n\n# Verify piecewise-constant synthesis of exp(-i (pi/4) X) via 4 slices\nX = np.array([[0, 1], [1, 0]], dtype=complex)\nY = np.array([[0, -1j], [1j, 0]], dtype=complex)\nu_target = math.cos(math.pi / 4) * np.eye(2) - 1j * math.sin(math.pi / 4) * X\ndt = 1.0\nu_tot = np.eye(2, dtype=complex)\nfor ox in [math.pi / 8.0] * 4:\n    ev, vc = np.linalg.eigh(ox * 0.5 * X + 0.0 * 0.5 * Y)\n    u_step = vc @ np.diag(np.exp(-1j * ev * dt)) @ vc.conj().T\n    u_tot = u_step @ u_tot\nfid = abs(np.trace(u_target.conj().T @ u_tot)) ** 2 / 4.0\nprint('Unitary process fidelity:', round(float(fid), 8))"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Síntesis CNOT vía Cross-Resonance y Validación del Gradiente GRAPE'
+        en: 'Worked Example: CNOT via Cross-Resonance & Exact GRAPE Adjoint Gradient Check'
+      problem:
+        es: Verificar numéricamente la equivalencia de Weyl de exp(-i π/4 Z⊗X) con CNOT y comprobar que el gradiente adjunto O(M) de GRAPE coincide con diferencias finitas a < 10⁻⁸.
+        en: Numerically verify Weyl equivalence of exp(-i π/4 Z⊗X) to CNOT and check that GRAPE O(M) adjoint gradients match finite differences within < 10⁻⁸.
+      steps:
+      - label:
+          es: Propagador Cross-Resonance ZX(π/2)
+          en: Cross-Resonance ZX(π/2) unitary propagator
+        equation: 'U_{\text{ZX}}(\pi/2) = \exp\!\left(-i\frac{\pi}{4} Z\otimes X\right)'
+        explanation:
+          es: Construimos el propagador de 2 qubits de Cross-Resonance mediante exponencial matricial exacta de scipy.linalg.expm.
+          en: Construct the 2-qubit Cross-Resonance gate via exact matrix exponentiation using scipy.linalg.expm.
+      - label:
+          es: Vestido local de Weyl hacia CNOT
+          en: Local Weyl dressing into exact CNOT
+        equation: '\text{CNOT} \equiv \left(R_Z(-\pi/2) \otimes R_X(-\pi/2)\right) U_{\text{ZX}}(\pi/2)'
+        explanation:
+          es: Multiplicar únicamente por dos rotaciones locales de 1 qubit arroja fidelidad unitaria F_unit = 1.0000000000 frente a la matriz estándar CNOT.
+          en: Dressing with two local single-qubit rotations gives unitary fidelity F_unit = 1.0000000000 against ideal CNOT.
+      - label:
+          es: Gradiente espectral exacto por slice en GRAPE (M = 6)
+          en: Exact spectral Fréchet slice gradient in GRAPE (M = 6)
+        equation: '\left|\frac{\partial F_{\text{adj}}}{\partial u_m} - \frac{F(u_m+\epsilon)-F(u_m-\epsilon)}{2\epsilon}\right|_{\max} < 10^{-8}'
+        explanation:
+          es: Al usar los prefijos X_m y sufijos adjuntos P_m con la derivada espectral de exp(-iH_m dt), la discrepancia máxima frente a diferencias finitas cae a ~1.1e-10.
+          en: Combining forward X_m and backward P_m caches with spectral Fréchet derivatives yields ~1.1e-10 agreement with central finite differences.
+      - label:
+          es: Validación integrada en Sandbox
+          en: Integrated Sandbox assertion
+        equation: 'F_{\text{CNOT}} = 1.0000000000, \qquad \|\nabla F_{\text{adj}} - \nabla F_{\text{FD}}\|_\infty \approx 1.10\times 10^{-10}'
+        explanation:
+          es: Ambos bloques corren en milisegundos confirmando la equivalencia local de Weyl y la exactitud lineal O(M) de GRAPE.
+          en: Both checks pass in milliseconds, confirming 1-pulse Weyl equivalence and O(M) GRAPE exactness.
+      result:
+        es: Fidelidad CNOT = 1.0000000000 usando un solo pulso ZX90 y error máximo de gradiente adjunto de 1.10e-10.
+        en: CNOT unitary fidelity = 1.0000000000 from one ZX90 pulse and GRAPE adjoint max error 1.10e-10.
+      verification_code_file: verify/qcvv2_we.py
   - title:
       es: 4. Crosstalk ZZ Estático/Dinámico y Errores de Enrutamiento en Chips 2D
       en: 4. Static/Dynamic ZZ Crosstalk & 2D Chip Routing Pitfalls
-    body:
-      es: '* **El enemigo silencioso: $ZZ$ residual**: Incluso cuando no ejecutamos compuertas 2Q, acoplamientos capacitivos fijos dejan un término $\zeta_{ZZ} |11\rangle\langle 11|$ que entrelaza lentamente vecinos inactivos. Por eso arquitecturas recientes (IBM Heron, Willow) reemplazan uniones fijas por **acopladores sintonizables** que anulan $\zeta_{ZZ} \to 0$ en reposo, y emplean **desacoplamiento dinámico con fases escalonadas** en circuitos densos.
-
-        * **Acoplamiento residual en Cross-Resonance vs. CZ**: Mientras Cross-Resonance sufre errores de espectadores (*spectator crosstalk*) en rejillas densas si los vecinos tienen frecuencias cercanas (colisiones espectrales), los acopladores sintonizables con CZ evitan frecuencias fijas pero requieren líneas de flujo rápidas bien calibradas contra distorsiones de paso (*flux-pulse transients*).
-
-        * **Equivalencia local de Weyl (Invariantes de Makhlin)**: Dos puertas de 2 qubits son equivalentes salvo puertas locales $SU(2)\otimes SU(2)$ si comparten las mismas coordenadas en el **tetraedro de Weyl** (`CNOT`, `CZ`, `XX(π/2)` residen todos en el mismo vértice perfecto entrelazante `[π/2, 0, 0]`).'
-      en: '* **Residual $ZZ$ Crosstalk**: Always-on capacitive couplings induce $\zeta_{ZZ} |11\rangle\langle 11|$ phase drifts across idle neighbors. Tunable couplers suppress $\zeta_{ZZ} \to 0$ during idle periods, reinforced by staggered dynamical decoupling.
-
-        * **Frequency Collisions vs. Flux Transients**: Fixed-frequency Cross-Resonance avoids flux noise but faces spectral frequency collisions on dense lattices; tunable-coupler CZ reduces collisions at the cost of calibrating flux-pulse step-response distortions.
-
-        * **Weyl Chamber Local Equivalence**: `CNOT`, `CZ`, and Mølmer–Sørensen `XX(π/2)` all sit at the identical point `(π/2, 0, 0)` in the 2-qubit Weyl chamber, differing only by fast local `SU(2)` rotations.
-
-
-        Modern optimal control pipelines combine analytic Weyl-chamber decompositions with model-free closed-loop hardware optimization. By parameterizing pulse envelopes in a bandwidth-limited Fourier or B-spline basis and evaluating cost functions directly via interleaved randomized benchmarking on the physical transmons or fluxoniums, control engineers suppress both residual ZZ crosstalk and mixer-induced image sidebands across dense multi-qubit lattices.'
+    body_es_file: sections/qcvv2_s4_es.md
+    body_en_file: sections/qcvv2_s4_en.md
     checkpoint:
       id: chk-qcvv-weyl-equiv
       prompt:
-        es: Si un hardware de iones atrapados ofrece nativamente $U_{\text{MS}}(\pi/2) = \exp(-i\frac{\pi}{4} X \otimes X)$ y otro ofrece `CZ`, ¿necesitas múltiples compuertas de 2 qubits para emular una `CNOT`?
-        en: If trapped ions natively provide $U_{\text{MS}}(\pi/2) = \exp(-i\frac{\pi}{4} X \otimes X)$ and superconducting chips natively provide `CZ`, do you need multiple 2Q gates to synthesize one `CNOT`?
+        es: Si un hardware de iones atrapados ofrece nativamente U_MS(π/2) = exp(-i π/4 X⊗X) y otro superconductor ofrece CZ, ¿necesitas múltiples pulsos de 2 qubits para emular una CNOT?
+        en: If trapped ions natively provide U_MS(π/2) = exp(-i π/4 X⊗X) and superconducting chips natively provide CZ, do you need multiple 2Q gates to synthesize one CNOT?
       options:
-      - es: No se puede construir CNOT con CZ ni con MS (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
-        en: Neither CZ nor MS can synthesize CNOT (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
-      - es: Sí, se necesitan siempre 3 compuertas MS o CZ por cada CNOT
-        en: Yes, you always need 3 MS or CZ gates per CNOT
+      - es: Ninguna de las dos alcanza CNOT ni siquiera añadiendo rotaciones locales porque X⊗X y CZ conmutan con Z⊗Z
+        en: Neither CZ nor MS can ever build CNOT even with local gates because X⊗X and CZ commute with Z⊗Z
+      - es: Sí, toda descomposición de Cartan exige siempre exactamente 3 compuertas MS o CZ seguidas por cada CNOT lógica
+        en: Yes, every Cartan decomposition always requires three sequential MS or CZ pulses per logical CNOT
       - es: 'No: ambas son localmente equivalentes a 1 única CNOT añadiendo solo rotaciones rápidas de 1 qubit'
         en: 'No: both are locally equivalent to a single CNOT up to fast single-qubit rotations'
       correct_index: 2
+      misconception_tag: bloch-multi-qubit
       explanation:
-        es: CNOT, CZ y MS(π/2) comparten las mismas coordenadas de entrelazamiento de Weyl; basta 1 sola aplicación entrelazante + rotaciones locales SU(2).
-        en: CNOT, CZ, and MS(π/2) share the same Weyl chamber coordinate; exactly one native 2Q pulse plus local SU(2) rotations suffices.
+        es: CNOT, CZ y MS(π/2) comparten las mismas coordenadas (π/2, 0, 0) en la cámara de Weyl; basta 1 sola aplicación entrelazante + rotaciones locales SU(2).
+        en: CNOT, CZ, and MS(π/2) share the same Weyl chamber coordinate (π/2, 0, 0); exactly one native 2Q pulse plus local SU(2) rotations suffices.
   lab:
     kind: bloch
     preset_id: bloch-gates
@@ -430,7 +622,7 @@ lessons:
         es: Aplica una rotación en el eje ecuatorial de la esfera de Bloch para llevar el estado al plano ecuatorial (|⟨Z⟩| < 0.15).
         en: Apply an equatorial rotation on the Bloch sphere to bring the state onto the equatorial plane (|⟨Z⟩| < 0.15).
       verify_kind: bloch_target
-      verify_target:
+      verify_params:
         axis: y
         sign: 1
       explain_prompt:
@@ -442,28 +634,44 @@ lessons:
       es: En GRAPE con M segmentos de pulso, ¿por qué se calculan y almacenan propagadores hacia adelante X_m y hacia atrás P_m?
       en: In M-slice GRAPE, why are forward propagators X_m and backward adjoints P_m cached?
     options:
-    - es: Para obtener el gradiente exacto respecto a todos los M segmentos en tiempo O(M) en lugar de re-simular todo el pulso O(M²) veces
+    - es: Para obtener el gradiente exacto de los M segmentos en tiempo O(M) sin re-simular O(M²) veces
       en: To evaluate exact gradients across all M slices in O(M) time instead of O(M²) finite differences
-    - es: Para eliminar los Hamiltonianos de control
-      en: To discard control Hamiltonians
-    - es: Para convertir compuertas de 2 qubits en 1 qubit (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: To reduce 2-qubit gates to 1 qubit (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: Para eliminar los Hamiltonianos de control estáticos manteniendo solo la deriva térmica del criostato
+      en: To eliminate drive Hamiltonians and evolve strictly under passive cryostat static drift terms
+    - es: Para proyectar compuertas entrelazantes de 2 qubits sobre operadores separables locales de 1 qubit
+      en: To project two-qubit entangling gates strictly onto separable single-qubit product operators
     correct_index: 0
+    misconception_tag: unitary-vs-hermitian
     explanation:
       es: La propagación adjunta permite derivar ∂U(T)/∂u_k(m) reutilizando X_m y P_m en una sola pasada lineal.
       en: Forward-backward adjoint propagation yields ∂U(T)/∂u_k(m) for every slice in linear time O(M).
+    tier2_prompt:
+      es: 'Explica por qué almacenar forward X_m y backward adjoints P_m reduce el costo de O(M²) a O(M):'
+      en: 'Explain why caching forward propagators X_m and backward adjoints P_m reduces gradient cost from O(M²) to O(M):'
+    tier2_options:
+    - es: Porque descarta los propagadores unitarios de baja energía y aproxima exponenciales con polinomios de orden 1
+      en: Because it discards low-energy propagators and replaces exponentials with first-order differences
+    - es: Porque cada derivada ∂U_total/∂u_m reusa U_{m+1..M} = P_m† y U_{1..m} = X_m en un barrido lineal de 2 pasos
+      en: Because each partial derivative ∂U_total/∂u_m reuses P_m† and X_m across one forward + one backward pass
+    - es: Porque convierte el problema no convexo de pulsos en un circuito Clifford con simulador estabilizador
+      en: Because caching turns the non-Clifford pulse optimization into a stabilizer Clifford circuit
+    tier2_correct_index: 1
+    tier2_explanation:
+      es: De forma idéntica a backpropagation, el producto ∂Φ/∂u_m = Tr(P_m† (∂U_m/∂u_m) X_{m-1}) se evalúa en O(1) por slice usando los prefijos y sufijos guardados.
+      en: Just like backpropagation, ∂Φ/∂u_m = Tr(P_m† (∂U_m/∂u_m) X_{m-1}) takes O(1) per slice using precomputed prefixes and suffixes.
   - id: q2-qcvv-crab
     prompt:
       es: ¿Qué ventaja clave aporta dCRAB frente a optimización abierta sin restricciones espectrales?
       en: What key advantage does dCRAB provide over unconstrained open-loop optimization?
     options:
-    - es: Requiere conocer el ruido cuántico sin medir nunca el chip
-      en: It characterizes noise without any hardware measurements
-    - es: Limita el pulso a combinaciones suaves de pocos armónicos de frecuencia, aptas para el ancho de banda real del AWG y optimizables en lazo cerrado
-      en: It restricts pulses to smooth low-dimensional frequency harmonics suited to AWG bandwidth and closed-loop hardware tuning
-    - es: Elimina el límite de Lieb-Robinson
-      en: It bypasses the Lieb–Robinson bound
+    - es: Determina analíticamente el mapa completo de Kraus sin realizar ni una medición experimental en el chip
+      en: It analytically reconstructs full Kraus operators without running any measurements on the hardware chip
+    - es: Limita el pulso a pocos armónicos suaves aptos para el AWG y optimizables en lazo cerrado
+      en: It restricts pulses to smooth low-dimensional harmonics suited to AWG bandwidth and closed-loop tuning
+    - es: Aumenta la frecuencia de corte del filtro coaxial criogénico superando el límite cuántico de velocidad
+      en: It doubles the cutoff frequency of cryogenic coaxial filters and exceeds the Quantum Speed Limit
     correct_index: 1
+    misconception_tag: unitary-vs-hermitian
     explanation:
       es: Al parametrizar pocos modos de Fourier aleatorizados, CRAB/dCRAB evita frecuencias no soportadas por la electrónica y converge rápido sin gradientes.
       en: Randomized low-dimensional Fourier bases enforce bandwidth constraints and enable gradient-free closed-loop hardware convergence.
@@ -472,28 +680,44 @@ lessons:
       es: En la compuerta Cross-Resonance (CR), ¿a qué frecuencia se envía el pulso de microondas sobre el qubit de control?
       en: In a Cross-Resonance (CR) gate, at which frequency is the microwave pulse applied to the control qubit?
     options:
-    - es: Al doble de la frecuencia de lectura del resonador
-      en: At twice the readout resonator frequency
-    - es: A frecuencia cero (DC) (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
-      en: At zero frequency (DC) (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: Exactamente al doble de la frecuencia fundamental del resonador de lectura compartido entre ambos qubits
+      en: At exactly twice the fundamental frequency of the shared readout resonator bridging both qubits
+    - es: Mediante un pulso lento de corriente continua (DC) en el acoplador para cruzar niveles |11⟩ y |02⟩
+      en: Via a slow unmodulated DC flux-bias step pushing |11⟩ into avoided crossing with |02⟩
     - es: A la frecuencia de transición ω_t del qubit objetivo
       en: At the target qubit transition frequency ω_t
     correct_index: 2
+    misconception_tag: bloch-multi-qubit
     explanation:
       es: Excitar el control a la frecuencia del objetivo induce una transición condicional Z_c X_t mediada por el acoplamiento fijo.
       en: Driving the control qubit at the target qubit frequency activates a conditional Z_c X_t interaction.
+    tier2_prompt:
+      es: 'Justifica por qué se usa la secuencia Echoed CR (CR(+θ/2) − X_c − CR(−θ/2) − X_c) sobre un par superconductor de frecuencia fija:'
+      en: 'Justify why the Echoed CR sequence (CR(+θ/2) − X_c − CR(−θ/2) − X_c) is applied on fixed-frequency transmons:'
+    tier2_options:
+    - es: Porque los dos ecos X_c en el control invierten los signos relativos y cancelan términos parásitos IX y ZI dejando el generador ZX puro
+      en: Because the two X_c control flips refocus and cancel unwanted single-qubit IX and ZI drive errors while keeping ZX intact
+    - es: Porque los pulsos X_c eliminan por completo la necesidad de rotaciones Virtual-Z en el compilador de circuitos
+      en: Because X_c echoes eliminate Virtual-Z compilation shifts across all downstream gates in the circuit
+    - es: Porque invierte la anarmonicidad α de negativo a positivo para impedir la excitación hacia |02⟩
+      en: Because X_c flips transmon anharmonicity α from negative to positive to block |02⟩ excursions
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: Conjugar H_CR por X_c invierte el signo de Z_c X_t y Z_c I, pero preserva I X_t; al invertir la fase del pulso CR en la segunda mitad, IX y ZI se anulan mientras ZX se suma.
+      en: Conjugating H_CR by X_c flips Z_c X_t and Z_c I while preserving I X_t; reversing the second CR drive phase adds ZX coherently while canceling IX and ZI.
   - id: q4-qcvv-ms
     prompt:
       es: ¿Cuál es la propiedad notable de la puerta Mølmer–Sørensen en iones atrapados respecto al movimiento térmico vibracional?
       en: What makes the Mølmer–Sørensen gate in trapped ions remarkably resilient to motional heating?
     options:
-    - es: Usa láseres bicromáticos desafinados de las bandas laterales de modo que la fase geométrica XX depende mínimamente de la ocupación térmica de fonones
-      en: Bichromatic detuned lasers enclose a geometric phase loop largely insensitive to the initial thermal phonon occupation number
-    - es: No interactúa en absoluto con el movimiento de los iones (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: It completely avoids motional modes (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
-    - es: Solo funciona a temperatura ambiente sin vacío
-      en: It runs at room temperature in air
+    - es: Láseres bicromáticos desafinados trazan un lazo cerrado XX insensible a la ocupación térmica de fonones
+      en: Bichromatic detuned lasers trace a closed XX phase-space loop insensitive to initial thermal phonon count
+    - es: Utiliza exclusivamente microondas de cavidad en lugar de acoplarse con los modos colectivos fonónicos de los iones
+      en: It uses microwave cavities completely decoupled from collective harmonic phonon modes along the ion crystal
+    - es: Opera en aire a temperatura ambiente eliminando trampas de vacío y láseres de enfriamiento Doppler
+      en: It runs in ambient room-temperature air without ultra-high-vacuum traps or Doppler cooling lasers
     correct_index: 0
+    misconception_tag: t1-t2-decoherence
     explanation:
       es: Al desafinar simétricamente respecto a las bandas laterales azul y roja, el bus fonónico se desacopla al final del pulso sin exigir enfriamiento perfecto al estado base.
       en: Symmetric red/blue sideband detuning disentangles the spin from the motional bus at gate completion even for warm thermal phonon states.
@@ -502,16 +726,102 @@ lessons:
       es: ¿Por qué los procesadores modernos como IBM Heron o Google Willow introducen acopladores sintonizables entre qubits?
       en: Why do modern processors like IBM Heron and Google Willow place tunable couplers between adjacent qubits?
     options:
-    - es: Para eliminar la necesidad de lectura de estado
-      en: To eliminate qubit measurement
-    - es: Para apagar casi por completo el acoplamiento residual ZZ en reposo y encender rápidamente la interacción CZ solo durante la compuerta
-      en: To turn residual static ZZ crosstalk off when idle while pulsing strong CZ coupling on demand
-    - es: Para transformar qubits superconductores en fotones (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-      en: To convert transmons into optical photons (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+    - es: Para reemplazar el oscilador local de microondas y ejecutar todas las compuertas 1Q mediante modulación directa de flujo
+      en: To replace local microwave oscillators and execute all single-qubit rotations purely via flux modulation
+    - es: Para anular el crosstalk ZZ estático en reposo y encender la interacción CZ rápida solo durante la compuerta
+      en: To zero static ZZ crosstalk when idle while pulsing fast adiabatic/diabatic CZ coupling on demand
+    - es: Para duplicar la dimensión del espacio de Hilbert agregando un qubit lógico auxiliar en cada arista del grafo
+      en: To double Hilbert-space dimension by placing a permanent logical ancilla qubit on every lattice edge
     correct_index: 1
+    misconception_tag: bloch-multi-qubit
     explanation:
-      es: Un acoplador sintonizable cancela interferométricamente el ZZ parásito cuando está en punto de apagado y permite compuertas CZ de ~30–60 ns al pulsarlo.
+      es: Un acoplador sintonizable cancela interferométricamente el ZZ parásito cuando está apagado y permite compuertas CZ de ~30–60 ns al pulsarlo.
       en: Tunable couplers cancel static ZZ interactions at the off bias point while enabling fast ~30–60 ns CZ gates during flux pulses.
+  problem_set:
+  - id: np-qcvv2-zz-phase
+    prompt:
+      es: Dos qubits vecinos sufren un crosstalk ZZ residual de frecuencia f_ZZ = {f_zz} kHz mientras esperan en reposo durante t_idle = {t_idle} μs. Calcula el ángulo de fase entrelazante espurio acumulado θ_ZZ = 0.36 · f_ZZ · t_idle en grados (°).
+      en: Two neighboring qubits suffer residual static ZZ crosstalk of f_ZZ = {f_zz} kHz over an idle window t_idle = {t_idle} μs. Compute the spurious accumulated entangling phase θ_ZZ = 0.36 · f_ZZ · t_idle in degrees (°).
+    unit: deg
+    numeric_answer: 36.0
+    tolerance: 0.05
+    formula_hint:
+      es: θ_ZZ(°) = 360 × (f_ZZ × 10³) × (t_idle × 10⁻⁶) = 0.36 × {f_zz} × {t_idle}
+      en: θ_ZZ(°) = 360 × (f_ZZ × 10³) × (t_idle × 10⁻⁶) = 0.36 × {f_zz} × {t_idle}
+    explanation:
+      es: Sin acoplador sintonizable ni eco dinámico, el estado |11⟩ acumula 0.36 × {f_zz} × {t_idle} = {ans}° de fase indeseada.
+      en: Without tunable couplers or dynamical decoupling, |11⟩ acquires 0.36 × {f_zz} × {t_idle} = {ans}° unwanted conditional phase.
+    misconception_tag: bloch-multi-qubit
+    variants:
+    - params:
+        f_zz: 50
+        t_idle: 2.0
+        ans: 36.0
+      numeric_answer: 36.0
+    - params:
+        f_zz: 80
+        t_idle: 1.5
+        ans: 43.2
+      numeric_answer: 43.2
+    - params:
+        f_zz: 125
+        t_idle: 2.0
+        ans: 90.0
+      numeric_answer: 90.0
+  - id: np-qcvv2-fid
+    prompt:
+      es: Una optimización GRAPE de una puerta de 2 qubits (dimensión d = 4) alcanza módulo de traza |Tr(U_target† U)| = {tr_abs}. Calcula la fidelidad unitaria F_unit = (|Tr(U_target† U)| / 4)² expresada en porcentaje (%).
+      en: A GRAPE optimization for a 2-qubit gate (dimension d = 4) achieves trace overlap |Tr(U_target† U)| = {tr_abs}. Compute the unitary gate fidelity F_unit = (|Tr(U_target† U)| / 4)² expressed as a percentage (%).
+    unit: '%'
+    numeric_answer: 96.04
+    tolerance: 0.02
+    formula_hint:
+      es: F_unit(%) = 100 × ({tr_abs} / 4)²
+      en: F_unit(%) = 100 × ({tr_abs} / 4)²
+    explanation:
+      es: Dividiendo por la dimensión d = 4 y elevando al cuadrado se obtiene 100 × ({tr_abs}/4)² = {ans}%.
+      en: Dividing by d = 4 and squaring gives 100 × ({tr_abs}/4)² = {ans}%.
+    misconception_tag: unitary-vs-hermitian
+    variants:
+    - params:
+        tr_abs: 3.92
+        ans: 96.04
+      numeric_answer: 96.04
+    - params:
+        tr_abs: 3.96
+        ans: 98.01
+      numeric_answer: 98.01
+    - params:
+        tr_abs: 3.8
+        ans: 90.25
+      numeric_answer: 90.25
+  - id: np-qcvv2-cr-time
+    prompt:
+      es: En una compuerta Cross-Resonance exp(-i (π/4) Z⊗X), el Hamiltoniano efectivo tiene tasa de acoplamiento lineal f_ZX = ω_ZX/(2π) = {f_zx} MHz (en H_CR = (ω_ZX/2) Z⊗X). Calcula la duración mínima ideal t_CR = 250 / f_ZX en nanosegundos (ns).
+      en: In a Cross-Resonance gate exp(-i (π/4) Z⊗X), the effective coupling rate is f_ZX = ω_ZX/(2π) = {f_zx} MHz (for H_CR = (ω_ZX/2) Z⊗X). Compute the ideal minimum gate duration t_CR = 250 / f_ZX in nanoseconds (ns).
+    unit: ns
+    numeric_answer: 125.0
+    tolerance: 0.1
+    formula_hint:
+      es: (2π f_ZX / 2) t_CR = π/4 implica t_CR = 1 / (4 f_ZX) = 250 / {f_zx} ns
+      en: (2π f_ZX / 2) t_CR = π/4 yields t_CR = 1 / (4 f_ZX) = 250 / {f_zx} ns
+    explanation:
+      es: Alcanzar el vértice de entrelazamiento perfecto π/4 toma t_CR = 250 / {f_zx} = {ans} ns.
+      en: Reaching the maximal entangling rotation angle π/4 takes t_CR = 250 / {f_zx} = {ans} ns.
+    misconception_tag: bloch-multi-qubit
+    variants:
+    - params:
+        f_zx: 2.0
+        ans: 125.0
+      numeric_answer: 125.0
+    - params:
+        f_zx: 1.25
+        ans: 200.0
+      numeric_answer: 200.0
+    - params:
+        f_zx: 2.5
+        ans: 100.0
+      numeric_answer: 100.0
   references:
   - title: 'Optimal control of coupled spin dynamics: design of NMR pulse sequences by gradient ascent algorithms (GRAPE)'
     authors_or_org: N. Khaneja, T. Reiss, C. Kehlet, T. Schulte-Herbrüggen, S. J. Glaser
@@ -552,36 +862,55 @@ lessons:
   - title:
       es: 1. El Problema del Ruido SPAM y la Magia del 2-Diseño de Clifford
       en: 1. The SPAM Problem & Clifford 2-Design Twirling
-    body:
-      es: 'Si preparas $|0\rangle$, aplicas una compuerta `X` y mides $|1\rangle$, una tasa de acierto del $98\%$ no te dice si la culpa es de la compuerta `X` ($0.1\%$) o del error de preparación y lectura (**SPAM**, *State Preparation and Measurement*, típicamente $1\%–3\%$).
-
-
-        **Randomized Benchmarking (RB)** resuelve esto ejecutando secuencias aleatorias de $m$ compuertas elegidas uniformemente del **grupo de Clifford** $\mathcal{C}_n$, seguidas de una única compuerta inversa $C_{m+1} = (C_m \cdots C_1)^{-1}$ para que el circuito ideal sea exactamente la identidad $I$. Como $\mathcal{C}_n$ forma un **2-diseño unitario**, promediar sobre secuencias aleatorias convierte cualquier canal ruidoso arbitrario en un **canal depolarizante isotrópico** de un único parámetro $p$. Así, la probabilidad de supervivencia decae exponencialmente con la longitud $m$: $F(m) = A\,p^m + B$. Todo error SPAM queda absorbido en las constantes $A$ y $B$ (ordenada), ¡mientras la tasa de decaimiento $p$ aísla puramente el **Error Por Clifford (EPC)**!'
-      en: 'Preparing $|0\rangle$, running one `X` gate, and measuring `1` at 98% accuracy cannot separate a 0.1% gate error from a 1.9% **SPAM** (*State Preparation and Measurement*) error.
-
-
-        **Randomized Benchmarking (RB)** runs random sequences of $m$ gates sampled uniformly from the $n$-qubit **Clifford group** $\mathcal{C}_n$, appended by a single global inverse $C_{m+1} = (C_m \cdots C_1)^{-1}$. Because the Clifford group forms a **unitary 2-design**, random averaging *twirls* arbitrary coherent or incoherent noise into a purely isotropic depolarizing channel with scalar decay $p$. Survival probability follows $F(m) = A\,p^m + B$, isolating SPAM errors into $(A, B)$ while extracting pure gate **Error Per Clifford (EPC)** from the decay base $p$.
-
-
-        When benchmarking large-scale quantum processors, combining local Clifford Randomized Benchmarking, Interleaved RB, Cycle Benchmarking, and Cross-Entropy Benchmarking (XEB) provides a multi-resolution diagnostic profile. While RB isolates average gate depolarization from SPAM artifacts, Cycle Benchmarking and XEB capture correlated spectator crosstalk and multi-qubit coherent phase drifts that govern real algorithm execution.'
+    body_es_file: sections/qcvv3_s1_es.md
+    body_en_file: sections/qcvv3_s1_en.md
     equations:
     - F(m) = A\,p^m + B, \qquad r_{\text{EPC}} = \frac{d - 1}{d}(1 - p), \quad d = 2^n
     - '\text{Para 1 qubit } (d=2): \; r_{\text{EPC}} = \frac{1 - p}{2}, \quad B_{\text{ideal}} = \frac{1}{2}'
+    derivation:
+      title:
+        es: 'Derivación Formal: Twirling de Clifford (2-Diseño) y Ley SPAM-Free A·p^m + B'
+        en: 'Formal Derivation: Clifford 2-Design Twirling & SPAM-Free Decay A·p^m + B'
+      summary:
+        es: Deducción de la reducción de cualquier ruido independiente de la compuerta a un canal depolarizante escalar p^m.
+        en: Deriving how arbitrary gate-independent noise reduces under Clifford twirling to a scalar depolarizing base p^m.
+      steps:
+      - label:
+          es: Redefinición secuencial como conjugaciones independientes
+          en: Sequential rewriting via cumulative Clifford conjugations
+        equation: 'C_{m+1} \mathcal{E} C_m \cdots \mathcal{E} C_1 = D_m^\dagger \mathcal{E} D_m \cdots D_1^\dagger \mathcal{E} D_1'
+        explanation:
+          es: Definiendo D_k = C_k ··· C_1 e imponiendo C_{m+1} = D_m†, las secuencias aleatorias se convierten en conjugaciones independientes por Cliffords uniformes D_k.
+          en: Setting D_k = C_k ··· C_1 and C_{m+1} = D_m† transforms the random gate product into independent random Clifford conjugations by D_k.
+      - label:
+          es: Twirling al canal depolarizante isotrópico (Lema de Schur)
+          en: Twirling into an isotropic depolarizing channel (Schur Lemma)
+        equation: '\mathbb{E}_{D\in\mathcal{C}_n}\left[D^\dagger \mathcal{E}(D\rho D^\dagger)D\right] = p\,\rho + (1 - p)\frac{I}{d}'
+        explanation:
+          es: Como C_n es un 2-diseño unitario, la representación adjunta sobre operadores sin traza es irreducible y todo canal se vuelve isotrópico con parámetro único p.
+          en: Because C_n is a unitary 2-design, the traceless adjoint representation is irreducible, averaging every error map to scalar parameter p.
+      - label:
+          es: Potencia m-ésima de la composición del canal
+          en: m-fold composition of the depolarizing channel
+        equation: '\mathcal{E}_{\text{twirled}}^m(\rho_0) = p^m\,\rho_0 + (1 - p^m)\frac{I}{d}'
+        explanation:
+          es: Como el canal envía I/d en I/d y contrae la componente sin traza por p en cada capa, tras m capas el contraste restante es exactamente p^m.
+          en: Since the maximally mixed state is a fixed point while traceless components shrink by p per step, m steps leave contrast p^m.
+      - label:
+          es: Separación exacta de los errores SPAM en A y B
+          en: Clean isolation of SPAM errors into A and B
+        equation: 'F(m) = \operatorname{Tr}\!\left(E_0\,\mathcal{E}_{\text{twirled}}^m(\rho_{\text{prep}})\right) = A\,p^m + B'
+        explanation:
+          es: Los operadores ruidosos de preparación ρ_prep y medición E_0 definen únicamente las constantes A = Tr(E_0(ρ_prep - I/d)) y B = Tr(E_0 I/d) sin alterar p.
+          en: Imperfect state preparation ρ_prep and readout POVM E_0 modify only intercepts A and B, leaving exponential base p completely SPAM-free.
+      takeaway:
+        es: Al ajustar la pendiente logarítmica frente a la longitud m, el ruido de preparación y lectura queda totalmente desacoplado de la infidelidad por compuerta r_EPC = (d-1)(1-p)/d.
+        en: Fitting the log-slope across lengths m decouples preparation and readout errors cleanly from gate infidelity r_EPC = (d-1)(1-p)/d.
   - title:
       es: 2. Interleaved RB (IRB) y Linear Cross-Entropy Benchmarking (XEB)
       en: 2. Interleaved RB (IRB) & Linear Cross-Entropy Benchmarking (XEB)
-    body:
-      es: 'Como cada Clifford de 1 o 2 qubits se compila en promedio con varias compuertas nativas (`SX`, `CX`/`CZ`), para aislar el error de *una* compuerta Clifford específica $G$ (por ejemplo `CNOT` o `CZ`) usamos **Interleaved RB (IRB)**: intercalamos $G$ después de cada Clifford aleatorio, midiendo un nuevo decaimiento $p_{\text{int}} \le p_{\text{ref}}$. La estimación de error de $G$ es $r_G = \frac{d-1}{d}\left(1 - \frac{p_{\text{int}}}{p_{\text{ref}}}\right)$ (sujeta a cotas de coherencia sistemática).
-
-
-        Sin embargo, más allá de 2–3 qubits, invertir secuencias de Clifford aleatorias introduce demasiada profundidad extra y no evalúa compuertas no-Clifford como $\sqrt{W}$ o `fSim`. Por ello, **Linear XEB** ejecuta circuitos aleatorios universales de $n$ qubits hasta profundidad $D$ **sin compuerta inversa**, y compara las cadenas de bits muestreadas $\{x_i\}$ en el chip contra las probabilidades ideales $P_{\text{ideal}}(x_i)$ simuladas clásicamente: $\mathcal{F}_{\text{XEB}} = 2^n \langle P_{\text{ideal}}(x_i)\rangle - 1$. Bajo distribución ideal de Porter–Thomas, $\mathcal{F}_{\text{XEB}} \to 1$; bajo ruido depolarizante total ($P=1/2^n$), $\mathcal{F}_{\text{XEB}} \to 0$.'
-      en: 'To isolate the fidelity of a *specific* Clifford gate $G$ (such as `CZ` or `SX`), **Interleaved RB (IRB)** alternates random Cliffords with fixed insertions of $G$, comparing the interleaved decay $p_{\text{int}}$ to reference $p_{\text{ref}}$ via $r_G = \frac{d-1}{d}(1 - p_{\text{int}}/p_{\text{ref}})$.
-
-
-        For non-Clifford gates or multi-qubit random circuits without global inverses, **Linear XEB** correlates hardware bitstring samples $\{x_i\}$ directly against classically simulated ideal probabilities $P_{\text{ideal}}(x_i)$: $\mathcal{F}_{\text{XEB}} = 2^n \langle P_{\text{ideal}}(x_i)\rangle - 1$. Ideal chaotic Porter–Thomas states give $\mathcal{F}_{\text{XEB}} \approx 1$, decaying exponentially toward $0$ (uniform distribution $1/2^n$) as circuit errors accumulate.
-
-
-        When benchmarking large-scale quantum processors, combining local Clifford Randomized Benchmarking, Interleaved RB, Cycle Benchmarking, and Cross-Entropy Benchmarking (XEB) provides a multi-resolution diagnostic profile. While RB isolates average gate depolarization from SPAM artifacts, Cycle Benchmarking and XEB capture correlated spectator crosstalk and multi-qubit coherent phase drifts that govern real algorithm execution.'
+    body_es_file: sections/qcvv3_s2_es.md
+    body_en_file: sections/qcvv3_s2_en.md
     equations:
     - r_{\text{IRB}}(G) = \frac{d-1}{d}\left(1 - \frac{p_{\text{int}}}{p_{\text{ref}}}\right), \qquad \mathcal{F}_{\text{XEB}} = 2^n \langle P_{\text{ideal}}(x_i) \rangle_i - 1
     checkpoint:
@@ -590,76 +919,70 @@ lessons:
         es: Un experimento de RB de 1 qubit (d=2) arroja un parámetro de decaimiento ajustado p = 0.992. ¿Cuál es el Error Por Clifford (EPC)?
         en: A 1-qubit RB experiment (d=2) measures a decay base p = 0.992. What is the Error Per Clifford (EPC)?
       options:
-      - es: 0.008 (0.8%)
-        en: 0.008 (0.8%)
-      - es: 0.992 (99.2%)
-        en: 0.992 (99.2%)
+      - es: 0.008 (0.8%), coincidiendo directamente con la infidelidad completa 1 − p
+        en: 0.008 (0.8%), matching the raw depolarization gap 1 − p directly
+      - es: 0.992 (99.2%), correspondiente a la probabilidad de supervivencia del primer disparo
+        en: 0.992 (99.2%), corresponding to the survival probability of the first Clifford
       - es: 0.004 (0.4%)
         en: 0.004 (0.4%)
       correct_index: 2
+      misconception_tag: purity-vs-trace
       explanation:
         es: Para d=2, r_EPC = ((2−1)/2)(1 − p) = 0.5 × (1 − 0.992) = 0.004 (fidelidad media por Clifford = 99.6%).
         en: For d=2, r_EPC = ((2−1)/2)(1 − p) = 0.5 × 0.008 = 0.004 (average Clifford fidelity = 99.6%).
   - title:
       es: '3. Métricas Sistémicas: Quantum Volume (QV), CLOPS y Layer Fidelity / EPLG'
       en: '3. Holistic System Benchmarks: Quantum Volume (QV), CLOPS & EPLG'
-    body:
-      es: 'Un chip no se resume en el mejor par de qubits aislados. La industria evalúa tres dimensiones ortogonales (**Calidad, Escala y Velocidad**):
-
-        * **Quantum Volume (QV)**: mide el circuito aleatorio cuadrado máximo de anchura $m$ y profundidad $m$ ($SU(4)$ aleatorios emparejados) cuya probabilidad pesada excede $2/3$ con significancia estadística ($2\sigma$). Como $\text{QV} = 2^m$, subir de $m=7$ ($128$) a $m=8$ ($256$) exige mejorar simultáneamente fidelidad 2Q, conectividad y compilación.
-
-        * **CLOPS** (*Circuit Layer Operations Per Second*): mide la **velocidad real de extremo a extremo** (compilación + latencia de red/control + reset activo + tiempo de pulso + lectura) ejecutando capas de circuitos parametrizados actualizados dinámicamente.
-
-        * **Layer Fidelity (LF) y EPLG** (*Error Per Layered Gate*): propuestos para procesadores de 100+ qubits donde QV ya es intratable clásicamente; ejecuta **RB directo simultáneo** en una cadena unidimensional de $n$ qubits ($n=100$) capturando todo el **crosstalk paralelo** en el hardware real: $\text{EPLG} = 1 - \text{LF}^{1/(n-1)}$.'
-      en: 'Production processors require holistic benchmarks across **Quality, Scale, and Speed**:
-
-        * **Quantum Volume (QV)**: finds the largest square random $SU(4)$ circuit of width $m$ and depth $m$ whose heavy-output probability exceeds $2/3$ by $2\sigma$, reporting $\text{QV} = 2^m$.
-
-        * **CLOPS** (*Circuit Layer Operations Per Second*): benchmarks end-to-end execution throughput (transpiler, classical feedback latency, active reset, pulse duration, and readout).
-
-        * **Layer Fidelity (LF) & EPLG** (*Error Per Layered Gate*): scales to 100+ qubit rings via simultaneous parallel 2-qubit Direct RB, capturing real multi-qubit crosstalk in a single metric $\text{EPLG} = 1 - \text{LF}^{1/(n-1)}$.
-
-
-        When benchmarking large-scale quantum processors, combining local Clifford Randomized Benchmarking, Interleaved RB, Cycle Benchmarking, and Cross-Entropy Benchmarking (XEB) provides a multi-resolution diagnostic profile. While RB isolates average gate depolarization from SPAM artifacts, Cycle Benchmarking and XEB capture correlated spectator crosstalk and multi-qubit coherent phase drifts that govern real algorithm execution.'
+    body_es_file: sections/qcvv3_s3_es.md
+    body_en_file: sections/qcvv3_s3_en.md
     equations:
     - \text{QV} = 2^{m_{\max}}, \qquad \text{EPLG} = 1 - \text{LF}^{\frac{1}{n-1}}
-    code_example: 'import math
-
-      import numpy as np
-
-
-      # Fit synthetic 1-qubit RB survival curve F(m) = A * p^m + 0.5
-
-      lengths = np.array([1, 5, 10, 20, 40, 80], dtype=float)
-
-      p_true = 0.992
-
-      survivals = 0.48 * (p_true ** lengths) + 0.50
-
-      slope, intercept = np.polyfit(lengths, np.log(survivals - 0.50), 1)
-
-      p_fit = math.exp(float(slope))
-
-      epc = (1.0 - p_fit) / 2.0
-
-      print(f''Fitted p={p_fit:.6f}, A={math.exp(float(intercept)):.4f}, EPC={epc:.6f}'')'
+    code_example: "import math\nimport numpy as np\n\nlengths = np.array([1, 5, 10, 20, 40, 80], dtype=float)\np_true = 0.992\nsurvivals = 0.48 * (p_true ** lengths) + 0.50\nslope, intercept = np.polyfit(lengths, np.log(survivals - 0.50), 1)\np_fit = math.exp(float(slope))\nepc = (1.0 - p_fit) / 2.0\nprint(f'Fitted p={p_fit:.6f}, A={math.exp(float(intercept)):.4f}, EPC={epc:.6f}')"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Ajuste Exponencial RB/IRB con Sesgo SPAM y EPLG de Cadena de 100 Qubits'
+        en: 'Worked Example: SPAM-Biased RB/IRB Regression & 100-Qubit Chain EPLG'
+      problem:
+        es: Recuperar p_ref, EPC y r_IRB a partir de curvas RB/IRB con sesgo SPAM fuerte (A = 0.44 < 0.5), y calcular el EPLG de una cadena de n = 100 qubits con Layer Fidelity LF = 0.42.
+        en: Recover p_ref, EPC, and r_IRB from SPAM-degraded RB/IRB curves (A = 0.44 < 0.5), and compute EPLG on an n = 100 qubit chain with Layer Fidelity LF = 0.42.
+      steps:
+      - label:
+          es: Linealización logarítmica respecto a la asíntota B = 0.50
+          en: Log-linear regression relative to asymptote B = 0.50
+        equation: '\ln(F(m) - 0.50) = m\ln(p) + \ln(A)'
+        explanation:
+          es: Restar la asíntota 0.50 y ajustar una recta en m recupera exactamente el factor SPAM A = 0.4400 en la ordenada y p_ref = 0.992000 en la pendiente.
+          en: Subtracting the 0.50 asymptote and fitting a line vs. m cleanly separates SPAM amplitude A = 0.4400 from p_ref = 0.992000.
+      - label:
+          es: Conversión a Error Por Clifford (d = 2)
+          en: Conversion to Error Per Clifford (d = 2)
+        equation: 'r_{\text{EPC}} = \frac{2-1}{2}(1 - 0.992) = 0.004000\;(0.40\%)'
+        explanation:
+          es: Pese al sesgo SPAM de 12% en amplitud (0.44 frente a 0.50), la estimación EPC resulta exacta en 0.40%.
+          en: Despite a 12% SPAM amplitude loss (0.44 vs. 0.50), the extracted EPC remains exact at 0.40%.
+      - label:
+          es: Error específico por compuerta en Interleaved RB
+          en: Isolated target gate error via Interleaved RB
+        equation: 'r_{\text{IRB}} = \frac{1}{2}\left(1 - \frac{0.986}{0.992}\right) \approx 0.003024\;(0.3024\%)'
+        explanation:
+          es: Con decaimiento intercalado p_int = 0.986, dividir por p_ref = 0.992 arroja el error neto por puerta de 0.3024%.
+          en: With interleaved decay p_int = 0.986, normalizing by p_ref = 0.992 yields 0.3024% per-gate error.
+      - label:
+          es: Error promedio paralelo EPLG en cadena de 100 qubits
+          en: Geometric parallel EPLG across a 100-qubit chain
+        equation: '\text{EPLG} = 1 - 0.42^{1/99} \approx 0.8724\%'
+        explanation:
+          es: Una fidelidad conjunta de capa LF = 0.42 distribuida entre 99 pares entrelazantes equivale a 0.8724% de error promedio por par en operación simultánea.
+          en: A global Layer Fidelity LF = 0.42 across 99 entangling links corresponds to 0.8724% geometric error per layered 2Q gate.
+      result:
+        es: EPC = 0.40%, IRB = 0.3024% (inmunes al sesgo A = 0.44) y EPLG = 0.8724% para LF = 0.42 en 100 qubits.
+        en: EPC = 0.40%, IRB = 0.3024% (immune to SPAM A = 0.44), and EPLG = 0.8724% for LF = 0.42 across 100 qubits.
+      verification_code_file: verify/qcvv3_we.py
   - title:
       es: '4. Límites de RB/XEB: Ruido No Markoviano, Fugas y Escala Clásica'
       en: '4. Pitfalls of RB & XEB: Non-Markovian Drift, Leakage & Classical Cost'
-    body:
-      es: '* **Fugas (Leakage) rompen $F(m)=Ap^m+B$**: Si existe transición a $|2\rangle$, la asíntota ya no converge a $1/d = 0.5$ sino por debajo, sesgando el ajuste log-lineal de $p$. El ajuste debe dejar $B$ libre o emplear *Leakage RB* midiendo $P(|0\rangle) + P(|1\rangle)$ por separado.
-
-        * **Sesgo de IRB ante errores coherentes**: En Interleaved RB, los errores coherentes de $G$ pueden sumarse o cancelarse parcialmente con las puertas de twirling, dejando un intervalo de confianza amplio en $r_G$ cuando $p_{\text{int}} \approx p_{\text{ref}}$.
-
-        * **Límite de verificación en XEB**: Calcular $P_{\text{ideal}}(x_i)$ escala exponencialmente con $n$ en circuitos profundos 2D (esa es precisamente la base de la supremacía/utilidad en muestreo aleatorio); más allá de ~50–60 qubits profundos se reemplaza por **parches XEB** o **Layer Fidelity**.'
-      en: '* **Leakage breaks fixed asymptotes**: $|2\rangle$ leakage shifts the long-sequence asymptote below $1/d$, biasing fixed-$B$ log fits unless Leakage RB tracks computational-subspace population $P(0)+P(1)$.
-
-        * **IRB coherent uncertainty**: Coherent over-rotations in target gate $G$ can interfere constructively or destructively with Clifford twirls, widening rigorous error bounds around $r_G$.
-
-        * **Classical XEB wall**: Evaluating exact $P_{\text{ideal}}(x_i)$ scales exponentially in deep wide circuits, requiring local patch XEB or 1D-chain EPLG at 100+ qubit scale.
-
-
-        When benchmarking large-scale quantum processors, combining local Clifford Randomized Benchmarking, Interleaved RB, Cycle Benchmarking, and Cross-Entropy Benchmarking (XEB) provides a multi-resolution diagnostic profile. While RB isolates average gate depolarization from SPAM artifacts, Cycle Benchmarking and XEB capture correlated spectator crosstalk and multi-qubit coherent phase drifts that govern real algorithm execution.'
+    body_es_file: sections/qcvv3_s4_es.md
+    body_en_file: sections/qcvv3_s4_en.md
     checkpoint:
       id: chk-qcvv-xeb-noise
       prompt:
@@ -668,11 +991,12 @@ lessons:
       options:
       - es: Aproximadamente 0.0
         en: Approximately 0.0
-      - es: Aproximadamente 1.0
-        en: Approximately 1.0
-      - es: Aproximadamente −31.0
-        en: Approximately −31.0
+      - es: Aproximadamente 1.0, ya que el muestreo aleatorio reproduce exactamente los motes estadísticos de Porter–Thomas
+        en: Approximately 1.0, because random hardware sampling matches ideal Porter–Thomas speckle statistics
+      - es: Aproximadamente −31.0 al anularse el término cuadrático de entropía cruzada bajo ruido blanco uniforme
+        en: Approximately −31.0 when the second-moment cross-entropy term vanishes under white noise
       correct_index: 0
+      misconception_tag: shot-noise
       explanation:
         es: Cuando el muestreo es uniforme, el valor esperado de P_ideal(x_i) sobre cadenas uniformes es simplemente ∑ P_ideal(x)/2⁵ = 1/32, por lo que 32·(1/32) − 1 = 0.
         en: Under uniform noise, ⟨P_ideal(x_i)⟩ averages ∑ P_ideal(x)/2^n = 1/2^n, yielding 2^n(1/2^n) − 1 = 0.
@@ -706,8 +1030,10 @@ lessons:
       goal:
         es: Inspecciona el ajuste exponencial P(m) = A·p^m + B y verifica la relación entre el parámetro de despolarización p y la infidelidad r.
         en: Inspect the exponential fit P(m) = A·p^m + B and verify the relation between the depolarizing parameter p and infidelity r.
-      verify_kind: manual_poe
-      verify_target: {}
+      verify_kind: sandbox_run
+      verify_params:
+        stdout_contains: '1Q Clifford group size: 24'
+        require_chart: true
       explain_prompt:
         es: Al ajustar la pendiente logarítmica de p^m respecto a la longitud de secuencia m, los factores multiplicativos constantes de SPAM quedan desacoplados.
         en: By fitting the logarithmic slope of p^m against sequence length m, constant multiplicative SPAM factors are decoupled.
@@ -717,31 +1043,47 @@ lessons:
       es: ¿Por qué Randomized Benchmarking es insensible a los errores de preparación de estado y medición (SPAM)?
       en: Why is Randomized Benchmarking insensitive to State Preparation and Measurement (SPAM) errors?
     options:
-    - es: Porque RB no realiza ninguna medición al final (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-      en: Because RB performs no final measurements (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
-    - es: Porque SPAM afecta una sola vez al principio y al final (absorbido en las constantes A y B), mientras el EPC depende solo de la tasa exponencial p^m
+    - es: Porque el grupo de Clifford deshace las lecturas proyectivas antes de cerrar el circuito evitando toda medición de salida
+      en: Because the Clifford inverse undoes projective measurement operators so SPAM never enters sampled counts
+    - es: Porque SPAM afecta una sola vez al principio y al final (absorbido en A y B), mientras el EPC depende solo de la tasa exponencial p^m
       en: Because SPAM enters only once at state prep/readout (absorbed into prefactors A and B), whereas EPC depends solely on decay base p
-    - es: Porque las puertas Clifford tienen error cero
-      en: Because Clifford gates have zero error
+    - es: Porque los pulsos de Clifford se calibran con energía infinita anulando el ruido térmico del resonador de lectura
+      en: Because Clifford gates use short high-power pulses that eliminate resonator thermal readout noise altogether
     correct_index: 1
+    misconception_tag: purity-vs-trace
     explanation:
       es: Al variar la longitud m de la secuencia, la pendiente logarítmica log(F−B) = m log(p) + log(A) separa el ruido por puerta p de los offsets SPAM.
       en: Varying sequence depth m separates the per-gate exponential decay p^m from depth-independent SPAM factors A and B.
+    tier2_prompt:
+      es: '¿Cómo separa matemáticamente el ajuste P(m) = A·p^m + B los errores SPAM de la tasa de error por compuerta Clifford?'
+      en: 'How does the fit P(m) = A·p^m + B cleanly isolate SPAM errors from the per-Clifford gate error rate?'
+    tier2_options:
+    - es: SPAM altera las constantes A y B sin cambiar la base p del decaimiento exponencial con profundidad m
+      en: SPAM shifts the intercept constants A and B without changing the exponential decay base p across depth m
+    - es: El ruido de lectura solo aparece cuando m es par, cancelándose al promediar secuencias impares
+      en: Readout noise appears only at even depths m and cancels out over random odd sequences
+    - es: Cada compuerta de Clifford aplica un filtro clásico que corrige automáticamente la preparación inicial
+      en: Every Clifford gate embeds a classical readout calibration step erasing initial SPAM bias
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: Preparar y medir ocurren una sola vez (O(1) respecto a m), afectando A y B, mientras p^m depende estrictamente del canal promedio por compuerta.
+      en: State prep and readout occur once (independent of m), modifying A and B, whereas decay base p isolates per-gate depolarization.
   - id: q2-qcvv-epc
     prompt:
       es: Para un sistema de 2 qubits (dimensión d = 4), si el ajuste RB arroja p = 0.96, ¿cuál es el Error Por Clifford (EPC)?
       en: For a 2-qubit system (dimension d = 4), if an RB fit yields decay base p = 0.96, what is the Error Per Clifford (EPC)?
     options:
-    - es: 0.02 (2%)
-      en: 0.02 (2%)
-    - es: 0.04 (4%) (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
-      en: 0.04 (4%) (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: 0.02 (2%), dividiendo el déficit (1 − p) por 2 igual que en un único qubit
+      en: 0.02 (2%), dividing the depolarization gap (1 − p) by 2 as in 1-qubit RB
+    - es: 0.04 (4%), tomando la diferencia directa 1 − p sin el prefactor dimensional (d − 1)/d
+      en: 0.04 (4%), taking raw 1 − p without the dimensional (d − 1)/d prefactor
     - es: 0.03 (3%)
       en: 0.03 (3%)
     correct_index: 2
+    misconception_tag: tensor-dimension-2n
     explanation:
       es: Con d = 4, r_EPC = ((d−1)/d)(1 − p) = (3/4) × (1 − 0.96) = 0.75 × 0.04 = 0.03 (3%).
-      en: With d = 4, r_EPC = ((4−1)/4)(1 − 0.96) = 0.75 × 0.04 = 0.03 (3%).
+      en: With d = 4, r_EPC = ((4−1)/4)(1 − p) = 0.75 × 0.04 = 0.03 (3%).
   - id: q3-qcvv-irb
     prompt:
       es: ¿Qué parámetro adicional compara Interleaved RB frente al RB estándar?
@@ -749,11 +1091,12 @@ lessons:
     options:
     - es: La razón p_int / p_ref tras intercalar la compuerta Clifford objetivo G después de cada Clifford aleatorio
       en: The decay ratio p_int / p_ref obtained by interleaving the target Clifford gate G after each random Clifford
-    - es: El número de qubits físicos del chip (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: The total physical qubit count of the chip (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
-    - es: El consumo eléctrico del refrigerador de dilución
-      en: The dilution refrigerator power draw
+    - es: El número de qubits físicos aislados necesarios en el grafo 2D para evitar fugas hacia el estado excitado |2⟩
+      en: The count of physical spectator qubits required on the 2D lattice to eliminate leakage to |2⟩
+    - es: El consumo eléctrico de las líneas coaxiales criogénicas entre el banco de referencia y el banco intercalado
+      en: The thermal power dissipation along cryogenic coax cables between reference and interleaved runs
     correct_index: 0
+    misconception_tag: shot-noise
     explanation:
       es: Dividir p_int entre el decaimiento de referencia p_ref aísla la contribución depolarizante añadida por cada inserción de G.
       en: Taking the ratio p_int / p_ref isolates the additional depolarizing decay induced per execution of G.
@@ -762,31 +1105,141 @@ lessons:
       es: ¿Qué distribución estadística obedecen las probabilidades ideales P_ideal(x) en circuitos aleatorios caóticos bien mezclados evaluados con Linear XEB?
       en: What output probability distribution do well-scrambled chaotic random circuits exhibit under Linear XEB?
     options:
-    - es: Distribución uniforme P(x) = 1/2^n
-      en: Uniform distribution P(x) = 1/2^n
+    - es: Distribución uniforme plana P(x) = 1/2^n donde todas las cadenas tienen el mismo peso en la salida ideal
+      en: Flat uniform distribution P(x) = 1/2^n where every bitstring carries identical ideal output probability
     - es: Distribución exponencial de Porter–Thomas (motes cuánticos), donde ∑ P(x)² ≈ 2 / 2^n
       en: Porter–Thomas exponential speckle distribution, where ∑ P(x)² ≈ 2 / 2^n
-    - es: Una única delta en |00...0⟩ (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-      en: A single delta peak at |00...0⟩ (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+    - es: Una distribución determinista concentrada en una sola cadena |00...0⟩ independientemente de la profundidad D
+      en: A sharp deterministic peak concentrated solely at bitstring |00...0⟩ independent of depth D
     correct_index: 1
+    misconception_tag: parallelism-myth
     explanation:
       es: En el régimen Porter–Thomas, las probabilidades fluctuantes duplican el segundo momento ∑ P(x)² = 2/2^n respecto al uniforme 1/2^n, dando F_XEB = 1.
       en: Porter–Thomas fluctuations satisfy E[2^n P(x_i)] = 2^n ∑ P(x)² ≈ 2, producing F_XEB = 2 − 1 = 1.
+    tier2_prompt:
+      es: 'Explica por qué F_XEB = 2^n ⟨P_ideal(x_i)⟩ − 1 converge a 1 en un procesador sin ruido tras alcanzar mezcla caótica:'
+      en: 'Explain why F_XEB = 2^n ⟨P_ideal(x_i)⟩ − 1 converges to 1 on a noiseless processor once chaotic scrambling is reached:'
+    tier2_options:
+    - es: Porque al muestrear de P_ideal(x), el valor esperado vale ∑ P_ideal(x)² ≈ 2/2^n, resultando 2^n·(2/2^n) − 1 = 1
+      en: Because hardware sampling from P_ideal(x) produces E[P_ideal] = ∑ P_ideal(x)² ≈ 2/2^n, giving 2^n·(2/2^n) − 1 = 1
+    - es: Porque bajo la distribución uniforme 1/2^n la suma ∑ P_ideal(x) vale exactamente 2/2^n para cualquier circuito
+      en: Because uniform random noise 1/2^n forces the probability sum ∑ P_ideal(x) to equal 2/2^n for all circuits
+    - es: Porque Linear XEB invierte todo el circuito caótico con una última compuerta global C_{m+1} hacia |0...0⟩
+      en: Because Linear XEB applies a global inverse Clifford C_{m+1} returning full probability to |0...0⟩
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: La interferencia cuántica crea motes exponenciales (segundo momento doble que el uniforme); la decoherencia aplana esos motes reduciendo F_XEB hacia 0.
+      en: Coherent interference forms exponential speckles with doubled second moment 2/2^n; decoherence washes speckles down toward uniform F_XEB = 0.
   - id: q5-qcvv-qv-clops
     prompt:
       es: Si un procesador tiene fidelidades récord (alto QV) pero requiere segundos entre circuitos por compilación o reset lento, ¿qué benchmark revelará ese cuello de botella?
       en: If a processor achieves very high Quantum Volume (QV) but takes seconds between circuit runs due to classical overhead or slow resets, which metric exposes this bottleneck?
     options:
-    - es: La constante de Planck
-      en: Planck constant
-    - es: La distancia del Surface Code
-      en: Surface Code distance
+    - es: La longitud espectral del chevron de Rabi medida a potencia máxima sobre un qubit aislado
+      en: The spectral width of a single-qubit Rabi chevron swept at maximum microwave drive power
+    - es: La distancia máxima alcanzable en una red plana de Surface Code usando un solo ciclo sin reset activo
+      en: The maximum physical code distance of a planar Surface Code layout without active mid-circuit resets
     - es: CLOPS (Circuit Layer Operations Per Second)
       en: CLOPS (Circuit Layer Operations Per Second)
     correct_index: 2
+    misconception_tag: shot-noise
     explanation:
       es: CLOPS mide la velocidad de ejecución real en capas de circuito por segundo incluyendo latencias clásicas, compilación, reset y lectura.
       en: CLOPS benchmarks end-to-end throughput in circuit layers per second, capturing control latency, reset, and readout time.
+  problem_set:
+  - id: np-qcvv3-epc
+    prompt:
+      es: Un experimento de Randomized Benchmarking en {n} qubit(s) (dimensión d = {d}) arroja un parámetro de decaimiento p = {p}. Calcula el Error Por Clifford r_EPC = ((d−1)/d)(1 − p) expresado en porcentaje (%).
+      en: A Randomized Benchmarking experiment on {n} qubit(s) (dimension d = {d}) fits decay base p = {p}. Compute the Error Per Clifford r_EPC = ((d−1)/d)(1 − p) as a percentage (%).
+    unit: '%'
+    numeric_answer: 0.4
+    tolerance: 0.01
+    formula_hint:
+      es: r_EPC(%) = 100 × (({d} − 1) / {d}) × (1 − {p})
+      en: r_EPC(%) = 100 × (({d} − 1) / {d}) × (1 − {p})
+    explanation:
+      es: Con dimensión d = {d}, el prefactor ({d}−1)/{d} multiplica (1 − {p}) dando {ans}%.
+      en: With dimension d = {d}, the factor ({d}−1)/{d} scales (1 − {p}) to give {ans}%.
+    misconception_tag: purity-vs-trace
+    variants:
+    - params:
+        n: 1
+        d: 2
+        p: 0.992
+        ans: 0.4
+      numeric_answer: 0.4
+    - params:
+        n: 2
+        d: 4
+        p: 0.98
+        ans: 1.5
+      numeric_answer: 1.5
+    - params:
+        n: 2
+        d: 4
+        p: 0.996
+        ans: 0.3
+      numeric_answer: 0.3
+  - id: np-qcvv3-irb
+    prompt:
+      es: En Interleaved RB de 2 qubits (d = 4), la curva de referencia da p_ref = {p_ref} y al intercalar una compuerta CZ se mide p_int = {p_int}. Calcula la estimación de error de CZ, r_IRB = 0.75 · (1 − p_int/p_ref), en porcentaje (%).
+      en: In 2-qubit Interleaved RB (d = 4), the reference curve yields p_ref = {p_ref} and interleaving a CZ gate yields p_int = {p_int}. Compute the CZ error estimate r_IRB = 0.75 · (1 − p_int/p_ref) as a percentage (%).
+    unit: '%'
+    numeric_answer: 1.5
+    tolerance: 0.02
+    formula_hint:
+      es: r_IRB(%) = 100 × 0.75 × (1 − {p_int} / {p_ref})
+      en: r_IRB(%) = 100 × 0.75 × (1 − {p_int} / {p_ref})
+    explanation:
+      es: La razón p_int/p_ref = {p_int}/{p_ref} arroja una infidelidad de puerta r_IRB = {ans}%.
+      en: Dividing p_int by p_ref isolates the interleaved CZ error at r_IRB = {ans}%.
+    misconception_tag: purity-vs-trace
+    variants:
+    - params:
+        p_ref: 0.98
+        p_int: 0.9604
+        ans: 1.5
+      numeric_answer: 1.5
+    - params:
+        p_ref: 0.99
+        p_int: 0.9801
+        ans: 0.75
+      numeric_answer: 0.75
+    - params:
+        p_ref: 0.96
+        p_int: 0.9216
+        ans: 3.0
+      numeric_answer: 3.0
+  - id: np-qcvv3-eplg
+    prompt:
+      es: Una cadena unidimensional de n = {n} qubits en operación paralela obtiene una Layer Fidelity total LF = {lf}. Calcula el Error Per Layered Gate EPLG = (1 − LF^(1/(n−1))) × 100 en porcentaje (%).
+      en: A 1D chain of n = {n} qubits under parallel operation achieves total Layer Fidelity LF = {lf}. Compute the Error Per Layered Gate EPLG = (1 − LF^(1/(n−1))) × 100 as a percentage (%).
+    unit: '%'
+    numeric_answer: 0.8724
+    tolerance: 0.015
+    formula_hint:
+      es: EPLG(%) = 100 × (1 − {lf}^(1 / ({n} − 1)))
+      en: EPLG(%) = 100 × (1 − {lf}^(1 / ({n} − 1)))
+    explanation:
+      es: Promediando geométricamente sobre las {n} − 1 aristas activas de la cadena, EPLG = {ans}%.
+      en: Taking the geometric mean across all {n} − 1 chain edges gives EPLG = {ans}%.
+    misconception_tag: tensor-dimension-2n
+    variants:
+    - params:
+        n: 100
+        lf: 0.42
+        ans: 0.8724
+      numeric_answer: 0.8724
+    - params:
+        n: 50
+        lf: 0.6
+        ans: 1.0371
+      numeric_answer: 1.0371
+    - params:
+        n: 20
+        lf: 0.8
+        ans: 1.1676
+      numeric_answer: 1.1676
   references:
   - title: Scalable and Robust Randomized Benchmarking of Quantum Processes
     authors_or_org: E. Magesan, J. M. Gambetta, J. Emerson (PRL)
@@ -827,55 +1280,102 @@ lessons:
   - title:
       es: '1. Quantum State Tomography (QST): Lineal vs. MLE / Proyección Física'
       en: '1. Quantum State Tomography (QST): Linear Inversion vs. Physical MLE'
-    body:
-      es: 'Para reconstruir una matriz densidad $\rho$ de $n$ qubits ($4^n - 1$ parámetros reales) necesitamos un conjunto tomográficamente completo de mediciones (por ejemplo las $3^n$ bases de Pauli $\{X, Y, Z\}^{\otimes n}$). En 1 qubit, la **inversión lineal** es inmediata: $\rho_{\text{lin}} = \frac{1}{2}(I + r_x X + r_y Y + r_z Z)$ con $r_k = \langle \sigma_k \rangle$.
-
-
-        Sin embargo, por ruido de disparo finito (*shot noise*), si el estado real es puro ($\|\vec{r}\|=1$), la estimación muestral puede arrojar $\|\vec{r}\| > 1$, produciendo un **autovalor negativo** en $\rho_{\text{lin}}$ (¡violando positividad física!). La solución industrial es **Estimación de Máxima Verosimilitud (MLE)** o **proyección física semidefinida positiva (PSD)** en norma de Frobenius: diagonalizar $\rho_{\text{lin}}$, truncar autovalores negativos $\lambda_i \mapsto \max(\lambda_i, 0)$ (con desplazamiento tipo Smolin et al.) y renormalizar a $\operatorname{Tr}(\rho) = 1$.'
-      en: 'Reconstructing an $n$-qubit density matrix $\rho$ requires estimating $4^n - 1$ real parameters via informationally complete measurements such as the $3^n$ Pauli bases $\{X, Y, Z\}^{\otimes n}$. For 1 qubit, **linear inversion** yields $\rho_{\text{lin}} = \frac{1}{2}(I + r_x X + r_y Y + r_z Z)$.
-
-
-        Unfortunately, finite shot noise on nearly pure states can push $\|\vec{r}\| > 1$, causing **negative eigenvalues** that violate $\rho \succeq 0$. **Maximum Likelihood Estimation (MLE)** and **PSD Frobenius projection** fix this by projecting $\rho_{\text{lin}}$ onto the simplex of valid positive semidefinite unit-trace density operators ($\lambda_i \ge 0, \sum \lambda_i = 1$).
-
-
-        In practice, Gate Set Tomography (GST) and error-mitigation protocols such as Zero-Noise Extrapolation (ZNE) and Probabilistic Error Cancellation (PEC) operate in tandem: sparse Pauli-Lindblad noise models learned during characterization directly parameterize the quasi-probability inverse channel, while informs engineers of the exact sampling overhead γ^{2L} limiting the maximum circuit depth before fault-tolerant error correction becomes mandatory.'
+    body_es_file: sections/qcvv4_s1_es.md
+    body_en_file: sections/qcvv4_s1_en.md
     equations:
     - \rho = \frac{1}{2^n}\sum_{P \in \{I,X,Y,Z\}^{\otimes n}} \langle P \rangle\, P, \qquad \rho \succeq 0, \; \operatorname{Tr}(\rho)=1
+    derivation:
+      title:
+        es: 'Derivación Formal: Composición, Preservación de Traza y Unitalidad en la PTM'
+        en: 'Formal Derivation: Pauli Transfer Matrix Composition, Trace Preservation & Unitality'
+      summary:
+        es: Prueba directa de por qué los canales secuenciales se multiplican como matrices PTM y cómo se identifican TP y unitalidad en fila/columna cero.
+        en: Proving why sequential channels compose as PTM products and how TP and unitality appear directly in row 0 and column 0.
+      steps:
+      - label:
+          es: Expansión ortogonal de cualquier operador en base de Pauli
+          en: Orthogonal operator expansion in the Pauli basis
+        equation: '\rho = \frac{1}{d}\sum_{j=0}^{d^2-1} r_j P_j, \qquad r_j = \operatorname{Tr}(P_j \rho), \quad P_0 = I^{\otimes n}'
+        explanation:
+          es: Como Tr(P_i P_j) = d δ_ij, las coordenadas r_j determinan biunívocamente al operador ρ como vector real.
+          en: Using Hilbert-Schmidt orthogonality Tr(P_i P_j) = d δ_ij, real coordinates r_j uniquely specify ρ.
+      - label:
+          es: Acción matricial y composición secuencial
+          en: Linear action and sequential gate composition
+        equation: 'r''_i = \operatorname{Tr}\!\left(P_i\mathcal{E}(\rho)\right) = \sum_j \underbrace{\frac{1}{d}\operatorname{Tr}\!\left(P_i\mathcal{E}(P_j)\right)}_{R_{ij}} r_j \implies R(\mathcal{E}_2\circ\mathcal{E}_1) = R_2 R_1'
+        explanation:
+          es: La linealidad de ε convierte la evolución del superoperador en multiplicación ordinaria de matrices reales R_2 R_1.
+          en: Linearity of ε turns sequential channel composition into ordinary matrix multiplication R_2 R_1.
+      - label:
+          es: Condición de preservación de traza (TP)
+          en: Trace-preservation (TP) boundary row
+        equation: 'R_{0,j} = \frac{1}{d}\operatorname{Tr}\!\left(I\cdot\mathcal{E}(P_j)\right) = \frac{1}{d}\operatorname{Tr}(P_j) = \delta_{0,j}'
+        explanation:
+          es: Todo mapa TP preserva la traza de cada operador Pauli; como solo P_0 = I tiene traza d y el resto traza 0, la fila 0 vale [1, 0, ..., 0].
+          en: Every TP map preserves traces; since only P_0 = I has non-zero trace d, row 0 must equal [1, 0, ..., 0].
+      - label:
+          es: Criterio de unitalidad vs. decaimiento T₁
+          en: Unitality condition vs. T₁ amplitude damping
+        equation: 'R_{i,0} = \frac{1}{d}\operatorname{Tr}\!\left(P_i\mathcal{E}(I)\right) = \delta_{i,0} \iff \mathcal{E}(I) = I'
+        explanation:
+          es: Los canales unitales dejan I invariante (columna 0 = [1, 0, ...]^T), mientras que canales asimétricos como amplitude damping generan R_{3,0} = +γ.
+          en: Unital channels fix I (column 0 = [1, 0, ...]^T), whereas non-unital amplitude damping populates R_{3,0} = +γ.
+      takeaway:
+        es: La PTM unifica composición, preservación de traza (primera fila) y unitalidad (primera columna) en un álgebra real directa para QPT, GST y PEC.
+        en: The PTM turns channel composition, trace preservation (top row), and unitality (left column) into transparent real matrix algebra.
   - title:
       es: 2. Tomografía de Procesos (QPT) y Pauli Transfer Matrix (PTM)
       en: 2. Quantum Process Tomography (QPT) & Pauli Transfer Matrix (PTM)
-    body:
-      es: 'Si en vez de un estado queremos caracterizar una compuerta ruidosa completa $\mathcal{E}(\rho) = \sum_k K_k \rho K_k^\dagger$, existen dos representaciones centrales: la matriz proceso $\chi$ en base de Kraus y la **Pauli Transfer Matrix (PTM)** $R$, cuyas entradas son todas reales:
-
-        $$R_{ij} = \frac{1}{d}\operatorname{Tr}\!\left(P_i\,\mathcal{E}(P_j)\right), \quad d = 2^n$$
-
-        La PTM posee dos propiedades elegantes: primero, el bloque vectorial de $\rho$ se transforma por multiplicación lineal $\vec{r}'' = R \vec{r}$; segundo, una cadena secuencial de compuertas $\mathcal{E}_2 \circ \mathcal{E}_1$ se multiplica simplemente como $R_2 R_1$. Para canales que preservan la traza (**TP**), la primera fila cumple $R_{0,j} = \delta_{0,j}$, mientras que un canal **unital** ($\mathcal{E}(I)=I$) tiene primera columna $R_{i,0} = \delta_{i,0}$.'
-      en: 'To characterize a full noisy gate channel $\mathcal{E}(\rho) = \sum_k K_k \rho K_k^\dagger$, **Quantum Process Tomography (QPT)** reconstructs either the Kraus $\chi$-matrix or the real-valued **Pauli Transfer Matrix (PTM)** $R$:
-
-        $$R_{ij} = \frac{1}{d}\operatorname{Tr}\!\left(P_i\,\mathcal{E}(P_j)\right)$$
-
-        The PTM turns Bloch-vector evolution into linear multiplication ($\vec{r}_{\text{out}} = R\vec{r}_{\text{in}}$) and sequential circuit composition into ordinary matrix products ($R_{\text{total}} = R_2 R_1$). Trace preservation enforces $R_{0,j} = \delta_{0,j}$ (first row `[1, 0, 0, ...]`), while unitality enforces $R_{i,0} = \delta_{i,0}$.
-
-
-        In practice, Gate Set Tomography (GST) and error-mitigation protocols such as Zero-Noise Extrapolation (ZNE) and Probabilistic Error Cancellation (PEC) operate in tandem: sparse Pauli-Lindblad noise models learned during characterization directly parameterize the quasi-probability inverse channel, while informs engineers of the exact sampling overhead γ^{2L} limiting the maximum circuit depth before fault-tolerant error correction becomes mandatory.'
+    body_es_file: sections/qcvv4_s2_es.md
+    body_en_file: sections/qcvv4_s2_en.md
     equations:
     - R_{ij} = \frac{1}{d}\operatorname{Tr}\!\left(P_i\,\mathcal{E}(P_j)\right), \qquad R(\mathcal{E}_2 \circ \mathcal{E}_1) = R(\mathcal{E}_2) R(\mathcal{E}_1)
-    code_example: "import math\nimport numpy as np\n\n# Compute 1-qubit Pauli Transfer Matrix for amplitude damping (gamma=0.2)\nI2 = np.eye(2, dtype=complex)\nX = np.array([[0, 1], [1, 0]], dtype=complex)\nY = np.array([[0, -1j], [1j, 0]], dtype=complex)\nZ = np.array([[1, 0], [0, -1]], dtype=complex)\npaulis = [I2, X, Y, Z]\n\ngamma = 0.2\nK0 = np.array([[1.0, 0.0], [0.0, math.sqrt(1.0 - gamma)]], dtype=complex)\nK1 = np.array([[0.0, math.sqrt(gamma)], [0.0, 0.0]], dtype=complex)\n\nR = np.zeros((4, 4), dtype=float)\nfor j, pj in enumerate(paulis):\n    out = K0 @ pj @ K0.conj().T + K1 @ pj @ K1.conj().T\n    for i, pi in enumerate(paulis):\n        R[i, j] = float(np.real(np.trace(pi @ out)) / 2.0)\nprint('Amplitude Damping PTM (note non-unital R[3,0] = +gamma):')\nprint(np.round(R, 4))"
+    code_example: "import math\nimport numpy as np\n\nI2 = np.eye(2, dtype=complex)\nX = np.array([[0, 1], [1, 0]], dtype=complex)\nY = np.array([[0, -1j], [1j, 0]], dtype=complex)\nZ = np.array([[1, 0], [0, -1]], dtype=complex)\npaulis = [I2, X, Y, Z]\n\ngamma = 0.2\nK0 = np.array([[1.0, 0.0], [0.0, math.sqrt(1.0 - gamma)]], dtype=complex)\nK1 = np.array([[0.0, math.sqrt(gamma)], [0.0, 0.0]], dtype=complex)\n\nR = np.zeros((4, 4), dtype=float)\nfor j, pj in enumerate(paulis):\n    out = K0 @ pj @ K0.conj().T + K1 @ pj @ K1.conj().T\n    for i, pi in enumerate(paulis):\n        R[i, j] = float(np.real(np.trace(pi @ out)) / 2.0)\nprint('Amplitude Damping PTM (note non-unital R[3,0] = +gamma):')\nprint(np.round(R, 4))"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Proyección PSD de Tomografía Lineal e Inversa PTM en PEC'
+        en: 'Worked Example: Frobenius PSD Projection in QST & Exact PEC Channel Inversion'
+      problem:
+        es: Proyectar al cono físico un estado reconstruido fuera de la esfera de Bloch (r⃗ = [0.75, 0.70, 0.25]) y verificar la inversión exacta de cuasi-probabilidades PEC para ruido depolarizante p = 0.03 en L = 10 capas.
+        en: Project an unphysical linear QST estimate (r⃗ = [0.75, 0.70, 0.25]) onto the physical PSD simplex and verify exact PEC quasi-probability inversion for 1Q depolarizing noise p = 0.03 over L = 10 layers.
+      steps:
+      - label:
+          es: Aparición de autovalor negativo por ruido de disparos
+          en: Shot-noise emergence of a negative eigenvalue
+        equation: '\|\vec{r}\| = \sqrt{0.75^2 + 0.70^2 + 0.25^2} \approx 1.056 > 1 \implies \lambda_{\min} \approx -0.02797'
+        explanation:
+          es: Una norma muestral mayor a 1 produce λ_min = -0.0280 < 0 en ρ_lin, violando positividad física.
+          en: A reconstructed Bloch length > 1 yields λ_min = -0.0280 < 0 in ρ_lin, violating positivity.
+      - label:
+          es: Proyección euclidiana al simplex PSD (Smolin et al.)
+          en: Euclidean PSD simplex projection (Smolin et al.)
+        equation: '\lambda_{\text{lin}} = [-0.0280,\, 1.0280] \longrightarrow \lambda_{\text{PSD}} = [0.0,\, 1.0], \quad \operatorname{Tr}(\rho_{\text{PSD}}) = 1'
+        explanation:
+          es: Recortar el espectro negativo proyecta al estado puro físico más cercano sobre la frontera de la esfera manteniendo traza unitaria exacta.
+          en: Simplex truncation maps the noisy spectrum onto the closest valid density matrix [0, 1] with exact unit trace.
+      - label:
+          es: Inversión exacta de cuasi-probabilidades en PEC (p = 0.03)
+          en: Exact PEC quasi-probability channel inversion (p = 0.03)
+        equation: '\eta_0 = \frac{1 - p/3}{1 - 4p/3} = 1.03125, \qquad \eta_{x,y,z} = \frac{-p/3}{1 - 4p/3} = -0.010417'
+        explanation:
+          es: Verificamos por transformada Walsh-Hadamard que Σ η_i P_i compense exactamente el factor q = 1 - 4p/3 = 0.96 en los 4 ejes I, X, Y, Z.
+          en: Walsh-Hadamard transform confirms Σ η_i P_i cancels q = 1 - 4p/3 = 0.96 identically along I, X, Y, and Z.
+      - label:
+          es: Factor γ y costo exponencial γ^{2L} a profundidad L = 10
+          en: Overhead factor γ and exponential cost γ^{2L} at L = 10 layers
+        equation: '\gamma = |\eta_0| + 3|\eta_{x}| = 1.0625, \qquad \gamma^{20} \approx 3.362'
+        explanation:
+          es: A p = 0.03 en 10 capas de 1 qubit se requiere 3.362× la varianza de disparos para un estimador PEC insesgado.
+          en: At p = 0.03 across 10 single-qubit layers, unbiased PEC requires a 3.362× Monte Carlo shot multiplier.
+      result:
+        es: Proyección PSD corrige λ_min=-0.028 a 0.0; PEC logra inversa exacta con γ=1.0625 y sobrecosto γ^20=3.362.
+        en: PSD projection repairs λ_min=-0.028 to 0.0; exact PEC inversion gives γ=1.0625 and L=10 overhead 3.362.
+      verification_code_file: verify/qcvv4_we.py
   - title:
       es: '3. Gate Set Tomography (GST): Fiducials, Germs y Libertad de Gauge'
       en: '3. Gate Set Tomography (GST): Fiducials, Germs & Gauge Freedom'
-    body:
-      es: 'La QPT clásica tiene un defecto circular: para caracterizar una puerta, asume que ya sabes preparar y medir estados perfectos (lo cual requiere... ¡puertas perfectas!). **Gate Set Tomography (GST)** rompe ese círculo reconstruyendo simultáneamente el estado inicial $|\rho_0\rangle\rangle$, el operador de medición $\langle\langle E|$ y cada compuerta $\{G_k\}$ de un conjunto completo.
-
-
-        Para lograr precisión de Heisenberg ($1/L$) frente a errores sistemáticos pequeños, GST envuelve secuencias cortas llamadas **germs** repetidas $L = 1, 2, 4, 8, 16, \dots$ veces entre **fiducials** de preparación y medición tomográficamente completos. Un detalle sutil es la **libertad de gauge**: cualquier transformación invertible $M$ que redefina $G_k \mapsto M^{-1} G_k M$, $|\rho_0\rangle\rangle \mapsto M^{-1}|\rho_0\rangle\rangle$ y $\langle\langle E| \mapsto \langle\langle E| M$ deja **todas las probabilidades medibles idénticas**, por lo que GST fija el gauge optimizando cercanía a las compuertas ideales objetivo.'
-      en: 'Standard QPT suffers from circularity: characterizing a gate assumes known ideal state prep and readout (SPAM), which themselves require gates. **Gate Set Tomography (GST)** breaks this loop by jointly reconstructing initial state $|\rho_0\rangle\rangle$, measurement POVM $\langle\langle E|$, and the entire gate set $\{G_k\}$ self-consistently.
-
-
-        GST achieves $1/L$ Heisenberg-like amplification of tiny coherent errors (axis tilt, over-rotation) by sandwiching repeated short **germs** ($g^L$, $L=1, 2, 4, \dots$) between complete **fiducial** prep/readout sequences. Because transforming $G_k \mapsto M^{-1}G_k M$ leaves all observable probabilities invariant (**gauge freedom**), GST fixes a canonical gauge closest to target unitaries.
-
-
-        In practice, Gate Set Tomography (GST) and error-mitigation protocols such as Zero-Noise Extrapolation (ZNE) and Probabilistic Error Cancellation (PEC) operate in tandem: sparse Pauli-Lindblad noise models learned during characterization directly parameterize the quasi-probability inverse channel, while informs engineers of the exact sampling overhead γ^{2L} limiting the maximum circuit depth before fault-tolerant error correction becomes mandatory.'
+    body_es_file: sections/qcvv4_s3_es.md
+    body_en_file: sections/qcvv4_s3_en.md
     equations:
     - p_{i,j,k}(L) = \langle\langle E_j \,|\, G_{f_{\text{meas}}, j} \, G_{\text{germ}}^L \, G_{f_{\text{prep}}, i} \,|\, \rho_0 \rangle\rangle
     checkpoint:
@@ -886,35 +1386,20 @@ lessons:
       options:
       - es: Porque conjugar todas las matrices por una matriz invertible M (M⁻¹ G_k M, M⁻¹ ρ_0, E M) deja todas las probabilidades observables invariantes
         en: Because similarity transforms by an invertible matrix M (M⁻¹ G_k M, M⁻¹ ρ_0, E M) leave every measurable probability unchanged
-      - es: Porque las mediciones no devuelven probabilidades reales
-        en: Because measurements do not yield real probabilities
-      - es: Porque el número de qubits cambia durante el experimento (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-        en: Because qubit count varies during the run (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+      - es: Porque los estimadores frecuentistas en bases de Pauli generan números complejos fuera de la esfera de Bloch
+        en: Because Pauli-basis frequency counts yield complex off-diagonal entries outside the real Bloch sphere
+      - es: Porque cambiar la longitud L del germ altera el número efectivo de qubits acoplados al resonador
+        en: Because varying germ length L alters the effective Hilbert-space dimension coupled to the readout cavity
       correct_index: 0
+      misconception_tag: unitary-vs-hermitian
       explanation:
         es: Los factores M y M⁻¹ se cancelan en el producto interno ⟨⟨E M | M⁻¹ G_k M | M⁻¹ ρ_0⟩⟩, requiriendo fijar un gauge frente al conjunto ideal.
         en: Adjacent M and M⁻¹ cancel inside every trace ⟨⟨E M | M⁻¹ G_k M | M⁻¹ ρ_0⟩⟩, requiring gauge fixing against target gates.
   - title:
       es: '4. De QCVV a Mitigación de Escala: Pauli Twirling, TREX y PEC'
       en: '4. From QCVV to Utility-Scale Mitigation: Pauli Twirling, TREX & PEC'
-    body:
-      es: '¿Cómo conectamos esta caracterización precisa con la mitigación en 100+ qubits?
-
-        1. **Pauli Twirling / Randomized Compiling (RC)**: intercalando Paulis aleatorios $P_a \in \{I,X,Y,Z\}^{\otimes n}$ antes de cada capa de puertas Clifford `CNOT`/`CZ` (y su corrección conjugada después), convertimos errores coherentes peligrosos (ej. crosstalk $ZZ$ y sobre-rotaciones) en un **canal estocástico diagonal de Pauli** puro cuyo error crece linealmente en profundidad en lugar de cuadráticamente!
-
-        2. **TREX (Twirled Readout Extinction)**: aplica un *twirl* aleatorio con puertas `X` justo antes de medir para diagonalizar la matriz de confusión de lectura en escala exponencial sin invertir matrices de tamaño $2^n \times 2^n$.
-
-        3. **PEC (Probabilistic Error Cancellation)**: habiendo aprendido el canal de Pauli disperso (por *Sparse Pauli-Lindblad tomography*) de una capa `CZ`, expresamos su inversa $\mathcal{E}^{-1} = \sum_i \eta_i \mathcal{P}_i$ como cuasi-probabilidad y muestreamos circuitos aleatorios pagando un factor de varianza $\gamma^{2L}$ ($\gamma = \sum_i |\eta_i| \ge 1$).'
-      en: 'At 100+ qubits, precision QCVV feeds directly into scalable error mitigation:
-
-        1. **Pauli Twirling / Randomized Compiling (RC)**: conjugating entangling layers (`CNOT`/`CZ`) with random Pauli frames suppresses coherent $ZZ$ and over-rotation accumulation into a clean **stochastic Pauli noise channel**.
-
-        2. **TREX (Twirled Readout Extinction)**: inserts random bit-flips prior to measurement to diagonalize $2^n \times 2^n$ readout confusion efficiently.
-
-        3. **Probabilistic Error Cancellation (PEC)**: characterizes sparse Pauli–Lindblad noise parameters per entangling layer and cancels them in expectation via quasi-probability sampling at shot overhead $\gamma^{2L}$, where $\gamma = \sum |\eta_i|$.
-
-
-        In practice, Gate Set Tomography (GST) and error-mitigation protocols such as Zero-Noise Extrapolation (ZNE) and Probabilistic Error Cancellation (PEC) operate in tandem: sparse Pauli-Lindblad noise models learned during characterization directly parameterize the quasi-probability inverse channel, while informs engineers of the exact sampling overhead γ^{2L} limiting the maximum circuit depth before fault-tolerant error correction becomes mandatory.'
+    body_es_file: sections/qcvv4_s4_es.md
+    body_en_file: sections/qcvv4_s4_en.md
     equations:
     - \mathcal{E}^{-1} = \sum_i \eta_i \mathcal{P}_i, \qquad \text{Shots}_{\text{PEC}} \propto \gamma^{2L} = \left(\sum_i |\eta_i|\right)^{2L}
     checkpoint:
@@ -923,13 +1408,14 @@ lessons:
         es: Si una capa entrelazante en 50 qubits tiene factor de mitigación PEC γ = 1.15 por capa y ejecutas L = 10 capas, ¿cómo escala el factor de varianza de disparos?
         en: If a 50-qubit entangling layer has PEC sampling overhead γ = 1.15 per layer across L = 10 layers, how does the shot variance multiplier scale?
       options:
-      - es: Como 1.15 × 10 = 11.5× menos disparos (asumiendo erróneamente que el canal cuántico conmuta con todas las bases de medición locales sin introducir varianza estadística adicional).
-        en: As 1.15 × 10 = 11.5× fewer shots (erroneously assuming that the quantum channel commutes with all local measurement bases without introducing additional statistical variance).
+      - es: Linealmente como γ · L = 1.15 × 10 = 11.5× respecto a la varianza de un circuito sin mitigar
+        en: Linearly as γ · L = 1.15 × 10 = 11.5× relative to unmitigated shot variance
       - es: Como γ^{2L} = 1.15^{20} ≈ 16.4× más disparos
         en: As γ^{2L} = 1.15^{20} ≈ 16.4× more shots
-      - es: No aumenta con la profundidad L
-        en: Independent of circuit depth L
+      - es: Se mantiene constante en γ = 1.15× sin crecer con la profundidad del circuito L
+        en: It stays flat at γ = 1.15× regardless of circuit depth L
       correct_index: 1
+      misconception_tag: shot-noise
       explanation:
         es: Los coeficientes de cuasi-probabilidad de L capas independientes se multiplican dando Γ = γ^L, y la varianza del estimador crece cuadráticamente como Γ² = γ^{2L}.
         en: Quasi-probability norms multiply across layers (Γ = γ^L), inflating Monte Carlo variance as Γ² = γ^{2L}.
@@ -966,7 +1452,7 @@ lessons:
         es: Con el modo Ruido (ρ) activo en el preset bell_noisy, simula el circuito y observa la matriz de densidad resultante.
         en: With Noise (ρ) mode enabled on the bell_noisy preset, simulate the circuit and observe the resulting density matrix.
       verify_kind: circuit_noisy
-      verify_target: {}
+      verify_params: {}
       explain_prompt:
         es: El canal despolarizante mezcla |Φ+⟩⟨Φ+| con I/4, amortiguando las coherencias cuánticas y elevando la entropía de von Neumann.
         en: The depolarizing channel mixes |Φ+⟩⟨Φ+| with I/4, damping quantum coherences and raising the von Neumann entropy.
@@ -976,28 +1462,44 @@ lessons:
       es: ¿Qué condición física viola con frecuencia la tomografía lineal ingenua debido al ruido finito de disparos (shot noise)?
       en: Which physical requirement does naive linear-inversion state tomography frequently violate under finite shot noise?
     options:
-    - es: Linealidad de la traza
-      en: Linearity of the trace
-    - es: Dimensionalidad finita del espacio de Hilbert (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
-      en: Finite Hilbert space dimension (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
+    - es: La hermeticidad matricial ρ† = ρ, generando siempre entradas diagonales con parte imaginaria no nula
+      en: Matrix Hermiticity ρ† = ρ, producing complex-valued diagonal population estimates
+    - es: La linealidad estadística en las bases de Pauli cuando se combinan más de tres ángulos de rotación locales
+      en: Statistical linearity across Pauli observables whenever more than three local measurement bases combine
     - es: Semidefinida positividad (ρ ⪰ 0, pudiendo aparecer autovalores negativos)
       en: Positive semidefiniteness (ρ ⪰ 0, allowing spurious negative eigenvalues)
     correct_index: 2
+    misconception_tag: purity-vs-trace
     explanation:
       es: El ruido estadístico puede proyectar el vector de Bloch reconstruido fuera de la esfera unidad (||r|| > 1), produciendo autovalores negativos hasta aplicar MLE o proyección PSD.
       en: Statistical fluctuations can push the linear Bloch vector outside the unit ball (||r|| > 1), yielding negative eigenvalues until MLE or PSD projection is applied.
+    tier2_prompt:
+      es: '¿Por qué una matriz ρ_est con autovalor negativo rompe la física y qué técnica la corrige en QST?'
+      en: 'Why is an eigenvalue < 0 unphysical in reconstructed ρ_est and how does MLE / PSD projection repair it?'
+    tier2_options:
+    - es: Porque viola Tr(ρ)=1 al multiplicar probabilidades negativas y se corrige descartando los shots impares
+      en: Because negative eigenvalues break Tr(ρ)=1 unless odd-parity shots are discarded first
+    - es: Porque implica probabilidad negativa ⟨ψ|ρ|ψ⟩ < 0 para algún estado; proyectar al cono PSD o usar MLE garantiza λ_i ≥ 0
+      en: Because it predicts negative probability ⟨ψ|ρ|ψ⟩ < 0; projecting onto the PSD cone or running MLE enforces λ_i ≥ 0
+    - es: Porque toda matriz hermítica es unitaria únicamente cuando sus autovalores valen exactamente +1 o -1
+      en: Because Hermitian density operators remain unitary only when eigenvalues equal +1 or -1
+    tier2_correct_index: 1
+    tier2_explanation:
+      es: Las fluctuaciones estadísticas empujan frecuencias fuera del simplex físico; proyectar en norma L2 al conjunto {ρ ⪰ 0, Tr(ρ)=1} o optimizar verosimilitud restaura positividad.
+      en: Shot noise pushes naive linear inversion outside physical states; Euclidean PSD projection or MLE restores ρ ⪰ 0 with Tr(ρ)=1.
   - id: q2-qcvv-ptm
     prompt:
       es: Si un canal cuántico ε preserva la traza (TP) y además es unital (ε(I) = I), ¿cómo luce la primera columna R_{i,0} de su Pauli Transfer Matrix?
       en: If a quantum channel ε is trace-preserving and unital (ε(I) = I), what does the first column R_{i,0} of its Pauli Transfer Matrix look like?
     options:
-    - es: '[1, 0, 0, ...]^T (no genera desplazamiento neto de Bloch desde el estado máximamente mezclado)'
+    - es: '[1, 0, 0, ...]^T (cero deriva neta de Bloch desde el estado mezcla)'
       en: '[1, 0, 0, ...]^T (zero net Bloch drift from the maximally mixed state)'
-    - es: Todos sus elementos son +1 (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: All entries equal +1 (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
-    - es: Tiene determinante negativo
-      en: It has negative determinant
+    - es: Todos sus coeficientes R_{i,0} toman valor constante +1/d porque cualquier canal unital maximiza la entropía
+      en: All coefficients R_{i,0} equal +1/d because unital maps drive every Bloch axis equally toward purity
+    - es: Sus componentes en X, Y, Z igualan la tasa térmica γ mientras R_{0,0} cae por debajo de la unidad
+      en: Its X, Y, Z entries equal thermal relaxation γ while the top-left element R_{0,0} drops below unity
     correct_index: 0
+    misconception_tag: t1-t2-decoherence
     explanation:
       es: Como R_{i,0} = (1/d) Tr(P_i ε(I)) = (1/d) Tr(P_i I) = δ_{i,0}, los canales unitales (como depolarización o bit-flip) tienen ceros en R_{1:,0}, a diferencia del decaimiento de amplitud.
       en: Since R_{i,0} = (1/d) Tr(P_i ε(I)) = δ_{i,0}, unital channels have zero Bloch shift, unlike non-unital amplitude damping.
@@ -1006,13 +1508,14 @@ lessons:
       es: ¿Qué rol cumplen los "germs" repetidos L veces en Gate Set Tomography (GST)?
       en: What role do L-times repeated "germs" play in Gate Set Tomography (GST)?
     options:
-    - es: Reemplazan los qubits superconductores por fotones
-      en: They replace superconducting qubits with photons
+    - es: Sustituyen el muestreo por bases fiduciales realizando una única medición proyectiva global al inicio del circuito
+      en: They replace fiducial preparation sets by performing a single global projective readout at circuit start
     - es: Amplifican errores coherentes minúsculos proporcionalmente a L (precisión tipo Heisenberg) por encima del ruido SPAM
       en: They coherently amplify tiny gate imperfections proportionally to L (Heisenberg-like precision) above SPAM noise
-    - es: Eliminan la necesidad de compuertas fiduciales
-      en: They remove the need for fiducial preparations
+    - es: Desacoplan la matriz densidad inicial convirtiendo cualquier puerta ruidosa en una operación puramente unitaria
+      en: They isolate the initial state and project every noisy hardware pulse onto an exact unitary operator
     correct_index: 1
+    misconception_tag: shot-noise
     explanation:
       es: Repetir secuencias cortas seleccionadas (germs) amplifica sistemáticamente desviaciones de eje y ángulo de rotación con precisión 1/L.
       en: Repeating carefully selected short germ sequences coherently amplifies axis/angle errors with 1/L sensitivity.
@@ -1021,13 +1524,14 @@ lessons:
       es: ¿Qué logra el Pauli Twirling (Randomized Compiling) aplicado alrededor de capas de compuertas Clifford como CNOT o CZ?
       en: What does Pauli Twirling (Randomized Compiling) achieve when applied around Clifford layers such as CNOT or CZ?
     options:
-    - es: Aumenta la profundidad física a exponencial (confundiendo el escalamiento asintótico en el límite termodinámico con el comportamiento perturbativo de primer orden a profundidad constante).
-      en: It causes exponential physical depth (confusing asymptotic scaling in the thermodynamic limit with first-order perturbative behavior at constant circuit depth).
-    - es: Reduce la distancia del código a 1
-      en: It reduces code distance to 1
+    - es: Reemplaza la capa de 2 qubits por puertas de 1 qubit evitando la propagación física de señales entre acopladores
+      en: It replaces two-qubit layers with purely local single-qubit drives avoiding inter-qubit coupler interactions
+    - es: Elimina las tasas de error de lectura SPAM sin necesidad de calibrar la matriz de confusión clásica
+      en: It eliminates SPAM readout errors directly without measuring or inverting classical confusion matrices
     - es: Convierte errores coherentes arbitrarios (sobre-rotaciones, crosstalk ZZ) en un canal estocástico diagonal de Pauli
       en: It converts arbitrary coherent errors (over-rotations, ZZ crosstalk) into a diagonal stochastic Pauli channel
     correct_index: 2
+    misconception_tag: unitary-vs-hermitian
     explanation:
       es: Al conjugar la puerta con Paulis aleatorios cuyo efecto ideal se cancela, los términos fuera de la diagonal de la PTM en base de Pauli se promedian a cero.
       en: Conjugating entangling gates by random Pauli frames cancels off-diagonal PTM coherences in expectation, leaving a stochastic Pauli channel.
@@ -1036,16 +1540,116 @@ lessons:
       es: ¿Qué ocurre en PEC cuando aumentan la profundidad L del circuito y el nivel de ruido por capa γ?
       en: What happens in Probabilistic Error Cancellation (PEC) as circuit depth L and per-layer noise factor γ grow?
     options:
-    - es: El número de disparos necesarios para mantener constante la varianza crece exponencialmente como γ^{2L}
-      en: The required number of circuit shots to maintain constant variance grows exponentially as γ^{2L}
-    - es: El costo de muestreo permanece O(1) para cualquier profundidad
-      en: Sampling overhead stays O(1) for all depths
-    - es: PEC no requiere calibración previa del ruido (lo cual contradice directamente la conservación de la traza y la unitariedad del subespacio computacional bajo evolución de Kraus).
-      en: PEC needs no prior noise characterization (which directly contradicts trace preservation and computational-subspace unitarity under general Kraus channel evolution).
+    - es: Los disparos necesarios para mantener constante la varianza crecen como γ^{2L}
+      en: The circuit shots needed for fixed variance grow exponentially as γ^{2L}
+    - es: El costo de muestreo permanece constante O(1) para cualquier profundidad al cancelar cada error localmente
+      en: Sampling overhead remains constant O(1) at arbitrary depth by canceling errors layer by layer
+    - es: Los coeficientes negativos η_i desaparecen haciendo que la inversa del canal se vuelva completamente positiva
+      en: Negative coefficients η_i vanish so the inverse channel becomes physically completely positive
     correct_index: 0
+    misconception_tag: shot-noise
     explanation:
       es: La mitigación por cuasi-probabilidades es no sesgada pero enfrenta inevitablemente un muro exponencial de varianza γ^{2L}, marcando el límite hacia FTQC.
       en: Quasi-probability error cancellation delivers unbiased expectation values at the cost of an exponential γ^{2L} sampling wall, motivating FTQC.
+    tier2_prompt:
+      es: 'Explica por qué el muestreo PEC exige pesos negativos η_i y produce un factor de varianza creciente γ^{2L}:'
+      en: 'Explain why PEC quasi-probability sampling requires negative weights η_i and incurs a γ^{2L} variance overhead:'
+    tier2_options:
+    - es: Porque la inversa de un canal ruidoso no es completamente positiva; normalizar Σ|η_i|=γ en L capas multiplica los signos por Γ=γ^L y la varianza por Γ²=γ^{2L}
+      en: Because the inverse of a noisy CPTP channel is non-CP; normalizing by γ=Σ|η_i| over L layers scales estimator signs by γ^L and variance by γ^{2L}
+    - es: Porque PEC ejecuta exactamente 2L repeticiones de Pauli Twirling antes de calcular la proyección semidefinida positiva en la salida
+      en: Because PEC runs 2L extra Pauli Twirling circuits prior to projecting the output density matrix onto the PSD cone
+    - es: Porque los coeficientes η_i crecen cuadráticamente con el tiempo de relajación T₁ de cada qubit físico del procesador
+      en: Because weights η_i scale quadratically with single-qubit thermal relaxation time T₁ across all processor links
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: Multiplicar cada muestra por ±Γ mantiene el estimador insesgado, pero la varianza Var(±Γ) crece como Γ² = (γ^L)² = γ^{2L}.
+      en: Reweighting each Monte Carlo shot by ±Γ restores unbiasedness while inflating variance quadratically as Γ² = (γ^L)² = γ^{2L}.
+  problem_set:
+  - id: np-qcvv4-qst-params
+    prompt:
+      es: ¿Cuántos parámetros reales independientes (4^n − 1) determinan una matriz densidad general normalizada en n = {n} qubits mediante Tomografía de Estados Cuánticos (QST)?
+      en: How many independent real parameters (4^n − 1) define an arbitrary normalized density matrix on n = {n} qubits in Quantum State Tomography (QST)?
+    unit: parametros
+    numeric_answer: 15.0
+    tolerance: 0.1
+    formula_hint:
+      es: N_params = 4^{n} − 1
+      en: N_params = 4^{n} − 1
+    explanation:
+      es: Una matriz hermítica d×d con d = 2^{n} tiene d² = 4^{n} parámetros reales menos 1 restricción de traza unitaria, dando {ans}.
+      en: A d×d Hermitian matrix with d = 2^{n} has 4^{n} real parameters minus 1 unit-trace constraint, giving {ans}.
+    misconception_tag: tensor-dimension-2n
+    variants:
+    - params:
+        n: 2
+        ans: 15.0
+      numeric_answer: 15.0
+    - params:
+        n: 3
+        ans: 63.0
+      numeric_answer: 63.0
+    - params:
+        n: 4
+        ans: 255.0
+      numeric_answer: 255.0
+  - id: np-qcvv4-pec-overhead
+    prompt:
+      es: Un circuito ejecuta L = {L} capas ruidosas idénticas cuyo factor de cuasi-probabilidad en PEC es γ = {gamma} por capa. Calcula el multiplicador de varianza de disparos γ^{{2L}} (redondeado a 3 decimales).
+      en: A quantum circuit runs L = {L} identical noisy layers each with PEC quasi-probability overhead γ = {gamma}. Compute the shot variance multiplier γ^{{2L}} (rounded to 3 decimals).
+    unit: x
+    numeric_answer: 1.4641
+    tolerance: 0.005
+    formula_hint:
+      es: Multiplicador = {gamma}^(2 × {L})
+      en: Multiplier = {gamma}^(2 × {L})
+    explanation:
+      es: Los factores por capa multiplican las normas (γ^{L}) y la varianza escala al cuadrado como {gamma}^(2×{L}) = {ans}.
+      en: Layer factors multiply to Γ = γ^{L} and Monte Carlo variance scales quadratically as {gamma}^(2×{L}) = {ans}.
+    misconception_tag: shot-noise
+    variants:
+    - params:
+        gamma: 1.1
+        L: 2
+        ans: 1.4641
+      numeric_answer: 1.4641
+    - params:
+        gamma: 1.2
+        L: 3
+        ans: 2.986
+      numeric_answer: 2.986
+    - params:
+        gamma: 1.0625
+        L: 10
+        ans: 3.362
+      numeric_answer: 3.362
+  - id: np-qcvv4-ptm-damp
+    prompt:
+      es: Una tomografía lineal ingenua de 1 qubit sufre ruido de disparos obteniendo un vector de Bloch de módulo ||r⃗|| = {r_norm} > 1. Calcula el autovalor negativo espurio λ_min = (1 − ||r⃗||) / 2 de ρ_lin.
+      en: Naive 1-qubit linear state tomography suffers shot noise yielding a Bloch vector magnitude ||r⃗|| = {r_norm} > 1. Compute the unphysical negative eigenvalue λ_min = (1 − ||r⃗||) / 2 of ρ_lin.
+    unit: ''
+    numeric_answer: -0.04
+    tolerance: 0.002
+    formula_hint:
+      es: λ_min = (1 − {r_norm}) / 2
+      en: λ_min = (1 − {r_norm}) / 2
+    explanation:
+      es: Para 1 qubit los autovalores valen (1 ± ||r⃗||)/2; al exceder la esfera unidad se obtiene (1 − {r_norm})/2 = {ans} < 0.
+      en: Single-qubit density eigenvalues equal (1 ± ||r⃗||)/2; exceeding the unit Bloch ball produces (1 − {r_norm})/2 = {ans} < 0.
+    misconception_tag: purity-vs-trace
+    variants:
+    - params:
+        r_norm: 1.08
+        ans: -0.04
+      numeric_answer: -0.04
+    - params:
+        r_norm: 1.056
+        ans: -0.028
+      numeric_answer: -0.028
+    - params:
+        r_norm: 1.14
+        ans: -0.07
+      numeric_answer: -0.07
   references:
   - title: Gate Set Tomography
     authors_or_org: E. Nielsen, J. K. Gamble, K. Rudinger, T. Scholten, K. Young, R. Blume-Kohout (Quantum)

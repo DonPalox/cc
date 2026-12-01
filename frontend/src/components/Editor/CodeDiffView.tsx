@@ -4,6 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 interface CodeDiffViewProps {
   currentCode: string;
   referenceCode: string;
+  headerLabel?: string;
 }
 
 interface DiffLine {
@@ -57,6 +58,7 @@ function computeLineDiff(leftText: string, rightText: string): DiffLine[] {
 export const CodeDiffView: React.FC<CodeDiffViewProps> = ({
   currentCode,
   referenceCode,
+  headerLabel,
 }) => {
   const { lang } = useLanguage();
   const lines = useMemo(
@@ -71,7 +73,8 @@ export const CodeDiffView: React.FC<CodeDiffViewProps> = ({
     <div className="diff-container">
       <div className="diff-header">
         <span style={{ fontWeight: 700, fontSize: '0.82rem' }}>
-          {lang === 'es' ? 'Tu código (−) vs. Referencia (+)' : 'Your code (−) vs. Reference (+)'}
+          {headerLabel ||
+            (lang === 'es' ? 'Tu código (−) vs. Referencia (+)' : 'Your code (−) vs. Reference (+)')}
         </span>
         <div style={{ display: 'flex', gap: '0.4rem' }}>
           <span className="mini-tag" style={{ color: 'var(--emerald)', borderColor: 'var(--emerald)' }}>

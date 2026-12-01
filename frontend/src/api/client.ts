@@ -12,6 +12,7 @@ import type {
   FlashcardItem,
   FlashcardReviewState,
   GateSpec,
+  GlobalSearchResponse,
   GradeResponse,
   HardwarePlatform,
   InstructorLearnerDetailResponse,
@@ -22,12 +23,15 @@ import type {
   ProgressSummary,
   QaoaLandscapeResponse,
   QaoaPointResponse,
+  QmigratePreset,
+  QmigrateResponse,
   RadarAlertsResponse,
   RadarItem,
   RadarStatus,
   SandboxChartData,
   SandboxTemplate,
   SimulationResponse,
+  SkipQuestion,
   StimSampleResponse,
   StimThresholdResponse,
   TrackExamGradeResponse,
@@ -236,6 +240,13 @@ export const api = {
     }),
 
   getProgressSummary: () => request<ProgressSummary>('/api/progress/summary'),
+
+  skipExam: (id: string, signal?: AbortSignal) =>
+    request<{ questions: SkipQuestion[] }>(`/api/progress/lessons/${encodeURIComponent(id)}/skip-exam`, { signal }),
+  gradeSkipExam: (id: string, answers: Record<string, number>) =>
+    request<{ passed: boolean; correct: number; total: number }>(`/api/progress/lessons/${encodeURIComponent(id)}/skip-exam`, {
+      method: 'POST', body: JSON.stringify({ answers }),
+    }),
 
   updateLessonProgress: (
     lessonId: string,
@@ -477,4 +488,22 @@ export const api = {
         body: JSON.stringify(payload),
       },
     ),
+
+  searchCurriculum: (q: string, limit = 24, signal?: AbortSignal) => {
+    const qs = new URLSearchParams({ q, limit: String(limit) });
+    return request<GlobalSearchResponse>(`/api/curriculum/search?${qs.toString()}`, { signal });
+  },
+
+  getQmigratePresets: (signal?: AbortSignal) =>
+    request<{ presets: QmigratePreset[] }>('/api/quantum/qmigrate/presets', { signal }),
+
+  runQmigrate: (payload: {
+    code: string;
+    mode: 'python' | 'notebook';
+    run_migrated_in_sandbox?: boolean;
+  }) =>
+    request<QmigrateResponse>('/api/quantum/qmigrate/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

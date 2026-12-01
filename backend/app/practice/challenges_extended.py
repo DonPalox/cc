@@ -1020,4 +1020,194 @@ EXTENDED_EXERCISES: list[CodingChallenge] = [
             "check('Incremento significativo de errores lógicos a p=0.02', 'Significant logical error rise at p=0.02', lambda: r_high > r_low + 0.05)\n"
         ),
     ),
+    CodingChallenge(
+        id="ex-pre0-complex-euler",
+        kind="exercise",
+        track_id="core-pre0",
+        lesson_id="pre0-complex-argand",
+        difficulty="beginner",
+        estimated_minutes=10,
+        title=BiText(
+            es="Ejercicio Pre-0.1 · Fasores de Euler e Interferencia Compleja",
+            en="Exercise Pre-0.1 · Euler Phasors & Complex Interference",
+        ),
+        prompt=BiText(
+            es=(
+                "Implementa dos funciones fundamentales de amplitudes complejas: "
+                "(1) `euler_phasor(theta: float) -> complex` devolviendo $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$; y "
+                "(2) `interference_prob(z1: complex, z2: complex) -> float` devolviendo el módulo al cuadrado $|z_1 + z_2|^2$ "
+                "(asegúrate de usar el módulo conjugado real, nunca la parte real de $(z_1+z_2)^2$)."
+            ),
+            en=(
+                "Implement two core complex-amplitude helpers: "
+                "(1) `euler_phasor(theta: float) -> complex` returning $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$; and "
+                "(2) `interference_prob(z1: complex, z2: complex) -> float` returning the squared modulus $|z_1 + z_2|^2$ "
+                "(ensure you compute conjugated modulus squared, never the real part of $(z_1+z_2)^2$)."
+            ),
+        ),
+        milestones=[
+            BiText(es="Calcular e^{i theta} usando trigonometría o cmath.exp.", en="Compute e^{i theta} via trigonometry or cmath.exp."),
+            BiText(es="Sumar amplitudes complejas antes de elevar |z1 + z2| al cuadrado.", en="Sum complex amplitudes first before squaring |z1 + z2|."),
+        ],
+        hints=[
+            BiText(es="Usa `complex(math.cos(theta), math.sin(theta))` o `cmath.exp(1j * theta)`.", en="Use `complex(math.cos(theta), math.sin(theta))` or `cmath.exp(1j * theta)`."),
+            BiText(es="Calcula `float(abs(complex(z1) + complex(z2)) ** 2)`.", en="Return `float(abs(complex(z1) + complex(z2)) ** 2)`."),
+        ],
+        starter_code=(
+            "import cmath\n"
+            "import math\n\n"
+            "def euler_phasor(theta: float) -> complex:\n"
+            "    # TODO: return e^(i * theta)\n"
+            "    return 0j\n\n"
+            "def interference_prob(z1: complex, z2: complex) -> float:\n"
+            "    # TODO: return |z1 + z2|^2\n"
+            "    return -1.0\n"
+        ),
+        reference_solution=(
+            "import cmath\n"
+            "import math\n\n"
+            "def euler_phasor(theta: float) -> complex:\n"
+            "    return complex(math.cos(theta), math.sin(theta))\n\n"
+            "def interference_prob(z1: complex, z2: complex) -> float:\n"
+            "    total = complex(z1) + complex(z2)\n"
+            "    return float(abs(total) ** 2)\n"
+        ),
+        grader_script=(
+            "import math\n"
+            "ep = ns.get('euler_phasor'); ip = ns.get('interference_prob')\n"
+            "check('euler_phasor(pi) == -1', 'euler_phasor(pi) == -1', lambda: abs(ep(math.pi) - (-1.0 + 0j)) < 1e-6)\n"
+            "check('euler_phasor(pi/2) == i', 'euler_phasor(pi/2) == i', lambda: abs(ep(math.pi / 2.0) - 1j) < 1e-6)\n"
+            "check('Interferencia destructiva a 180 deg', 'Destructive interference at 180 deg', lambda: abs(ip(0.5 + 0.5j, -0.5 - 0.5j)) < 1e-9)\n"
+            "check('Módulo al cuadrado sobre imaginario puro |i/sqrt(2)|^2 = 0.5', 'Squared modulus on pure imaginary |i/sqrt(2)|^2 = 0.5', lambda: abs(ip(1j / math.sqrt(2.0), 0.0) - 0.5) < 1e-6)\n"
+        ),
+    ),
+    CodingChallenge(
+        id="ex-pre0-matrix-columns",
+        kind="exercise",
+        track_id="core-pre0",
+        lesson_id="pre0-vectors-matrices",
+        difficulty="beginner",
+        estimated_minutes=12,
+        title=BiText(
+            es="Ejercicio Pre-0.2 · Construcción de Operadores por Columnas y Cambio de Base X",
+            en="Exercise Pre-0.2 · Column-Wise Operator Assembly & X-Basis Change",
+        ),
+        prompt=BiText(
+            es=(
+                "Toda matriz 2×2 queda definida por las imágenes de $|0\\rangle$ (columna 0) y $|1\\rangle$ (columna 1). "
+                "Implementa: (1) `operator_from_basis_images(col0, col1)` devolviendo la matriz `np.ndarray` de forma `(2, 2)` cuyas columnas son `col0` y `col1`; y "
+                "(2) `change_to_x_basis(v)` aplicando la compuerta Hadamard $H$ sobre el vector 2D `v` para expresar sus amplitudes en la base $\\{|+\\rangle, |-\\rangle\\}$."
+            ),
+            en=(
+                "Any 2×2 operator is uniquely determined by the images of $|0\\rangle$ (column 0) and $|1\\rangle$ (column 1). "
+                "Implement: (1) `operator_from_basis_images(col0, col1)` returning the `(2, 2)` complex `np.ndarray` with columns `col0` and `col1`; and "
+                "(2) `change_to_x_basis(v)` applying the Hadamard gate $H$ to 2D vector `v` to express its coordinates in the $\\{|+\\rangle, |-\\rangle\\}$ basis."
+            ),
+        ),
+        milestones=[
+            BiText(es="Ensamblar matriz 2x2 colocando col0 y col1 como vectores columna.", en="Stack col0 and col1 vertically as columns of a (2, 2) matrix."),
+            BiText(es="Transformar coordenadas de base Z a base X mediante H @ v.", en="Transform Z-basis coordinates to X-basis coordinates via H @ v."),
+        ],
+        hints=[
+            BiText(es="Usa `np.column_stack([np.asarray(col0, dtype=complex), np.asarray(col1, dtype=complex)])`.", en="Use `np.column_stack([np.asarray(col0, dtype=complex), np.asarray(col1, dtype=complex)])`."),
+            BiText(es="La matriz Hadamard es `H = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2.0)` y multiplicas con `H @ v`.", en="Hadamard is `H = np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2.0)` and you return `H @ np.asarray(v, dtype=complex)`."),
+        ],
+        starter_code=(
+            "import numpy as np\n\n"
+            "def operator_from_basis_images(col0, col1) -> np.ndarray:\n"
+            "    # TODO: assemble (2, 2) complex matrix with columns col0, col1\n"
+            "    return np.zeros((2, 2), dtype=complex)\n\n"
+            "def change_to_x_basis(v) -> np.ndarray:\n"
+            "    # TODO: return coordinates H @ v in {|+>, |->}\n"
+            "    return np.zeros(2, dtype=complex)\n"
+        ),
+        reference_solution=(
+            "import math\n"
+            "import numpy as np\n\n"
+            "def operator_from_basis_images(col0, col1) -> np.ndarray:\n"
+            "    c0 = np.asarray(col0, dtype=complex).reshape(2)\n"
+            "    c1 = np.asarray(col1, dtype=complex).reshape(2)\n"
+            "    return np.column_stack([c0, c1])\n\n"
+            "def change_to_x_basis(v) -> np.ndarray:\n"
+            "    H = np.array([[1.0, 1.0], [1.0, -1.0]], dtype=complex) / math.sqrt(2.0)\n"
+            "    vec = np.asarray(v, dtype=complex).reshape(2)\n"
+            "    return H @ vec\n"
+        ),
+        grader_script=(
+            "import math, numpy as np\n"
+            "fn_op = ns.get('operator_from_basis_images')\n"
+            "fn_xb = ns.get('change_to_x_basis')\n"
+            "X_mat = fn_op([0, 1], [1, 0])\n"
+            "check('Columnas [0,1] y [1,0] producen matriz Pauli-X', 'Columns [0,1] & [1,0] produce Pauli-X', lambda: X_mat.shape == (2, 2) and np.allclose(X_mat @ [1, 0], [0, 1]) and np.allclose(X_mat @ [0, 1], [1, 0]))\n"
+            "plus = np.array([1.0, 1.0]) / math.sqrt(2.0)\n"
+            "minus = np.array([1.0, -1.0]) / math.sqrt(2.0)\n"
+            "check('|+> en base X es [1, 0]', '|+> in X-basis maps to [1, 0]', lambda: np.allclose(fn_xb(plus), [1.0, 0.0]))\n"
+            "check('|-> en base X es [0, 1]', '|-> in X-basis maps to [0, 1]', lambda: np.allclose(fn_xb(minus), [0.0, 1.0]))\n"
+        ),
+    ),
+    CodingChallenge(
+        id="ex-pre0-numpy-toolkit",
+        kind="exercise",
+        track_id="core-pre0",
+        lesson_id="pre0-python-numpy-lab",
+        difficulty="beginner",
+        estimated_minutes=12,
+        title=BiText(
+            es="Ejercicio Pre-0.3 · Producto Interno Conjugado y Producto Tensorial en NumPy",
+            en="Exercise Pre-0.3 · Conjugated Inner Product & Tensor Product in NumPy",
+        ),
+        prompt=BiText(
+            es=(
+                "Construye tus dos utilidades cuánticas en NumPy puro: "
+                "(1) `dirac_inner(phi, psi) -> complex` calculando $\\langle\\phi|\\psi\\rangle$ con conjugación compleja correcta del bra izquierdo; y "
+                "(2) `two_qubit_product(a, b) -> np.ndarray` normalizando cada vector de 1 qubit y devolviendo el estado compuesto $|a\\rangle \\otimes |b\\rangle$ de dimensión 4."
+            ),
+            en=(
+                "Build two foundational quantum NumPy helpers: "
+                "(1) `dirac_inner(phi, psi) -> complex` computing $\\langle\\phi|\\psi\\rangle$ with proper complex conjugation on the left bra; and "
+                "(2) `two_qubit_product(a, b) -> np.ndarray` normalizing each 1-qubit vector and returning the normalized 4D composite vector $|a\\rangle \\otimes |b\\rangle$."
+            ),
+        ),
+        milestones=[
+            BiText(es="Usar np.vdot (no np.dot) para conjugar <phi| correctamente.", en="Use np.vdot (never np.dot) to conjugate <phi| properly."),
+            BiText(es="Normalizar a y b antes de aplicar np.kron para devolver un estado de 4 amplitudes.", en="Normalize a and b before np.kron to output a unit 4-amplitude ket."),
+        ],
+        hints=[
+            BiText(es="`complex(np.vdot(np.asarray(phi, dtype=complex), np.asarray(psi, dtype=complex)))`.", en="`complex(np.vdot(np.asarray(phi, dtype=complex), np.asarray(psi, dtype=complex)))`."),
+            BiText(es="Divide cada vector por `np.linalg.norm(...)` y luego retorna `np.kron(a_norm, b_norm)`.", en="Divide each vector by `np.linalg.norm(...)` then return `np.kron(a_norm, b_norm)`."),
+        ],
+        starter_code=(
+            "import numpy as np\n\n"
+            "def dirac_inner(phi, psi) -> complex:\n"
+            "    # TODO: return <phi|psi> conjugating phi\n"
+            "    return 0j\n\n"
+            "def two_qubit_product(a, b) -> np.ndarray:\n"
+            "    # TODO: normalize a and b, return np.kron(a_norm, b_norm)\n"
+            "    return np.zeros(4, dtype=complex)\n"
+        ),
+        reference_solution=(
+            "import numpy as np\n\n"
+            "def dirac_inner(phi, psi) -> complex:\n"
+            "    v_phi = np.asarray(phi, dtype=complex).reshape(-1)\n"
+            "    v_psi = np.asarray(psi, dtype=complex).reshape(-1)\n"
+            "    return complex(np.vdot(v_phi, v_psi))\n\n"
+            "def two_qubit_product(a, b) -> np.ndarray:\n"
+            "    va = np.asarray(a, dtype=complex).reshape(2)\n"
+            "    vb = np.asarray(b, dtype=complex).reshape(2)\n"
+            "    va = va / np.linalg.norm(va)\n"
+            "    vb = vb / np.linalg.norm(vb)\n"
+            "    return np.kron(va, vb)\n"
+        ),
+        grader_script=(
+            "import math, numpy as np\n"
+            "fn_in = ns.get('dirac_inner'); fn_pr = ns.get('two_qubit_product')\n"
+            "plus_i = np.array([1.0, 1j]) / math.sqrt(2.0)\n"
+            "minus_i = np.array([1.0, -1j]) / math.sqrt(2.0)\n"
+            "check('|<+i|+i>| == 1 (conjuga bra)', '<+i|+i> == 1 (bra conjugated)', lambda: abs(fn_in(plus_i, plus_i) - 1.0) < 1e-6)\n"
+            "check('<+i|-i> == 0 (ortogonales)', '<+i|-i> == 0 (orthogonal)', lambda: abs(fn_in(plus_i, minus_i)) < 1e-6)\n"
+            "st = fn_pr([1, 1], [0, 1j])\n"
+            "expected = np.array([0.0, 1j, 0.0, 1j]) / math.sqrt(2.0)\n"
+            "check('Producto tensorial normalizado de 4 amplitudes', 'Normalized 4D Kronecker product', lambda: st.shape == (4,) and np.allclose(st, expected))\n"
+        ),
+    ),
 ]

@@ -1,0 +1,15 @@
+En algoritmos cuánticos con ventaja práctica como la factorización de Shor, la búsqueda de Grover o la química vía qubitización, más del noventa por ciento de las compuertas no-Clifford no provienen de rotaciones variacionales, sino de **subrutinas aritméticas reversibles**: sumadores, multiplicadores modulares, comparadores y tablas de búsqueda. Al contrario que un procesador clásico CMOS (donde una puerta NAND destruye dos bits de entrada para emitir un único bit de salida disipando calor según el principio de Landauer), todo circuito cuántico unitario $U_f$ debe ser estrictamente **biyectivo y reversible**.
+
+Cuando evaluamos una función booleana clásica $f(x)$ mediante una red de compuertas reversibles (`X`, `CNOT`, `CCX`/Toffoli), inevitablemente generamos acarreos y señales intermedias alojadas en registros auxiliares (*ancillas*). Si dejamos esas ancillas en un estado $|g(x)\rangle$ dependiente de la entrada $x$ sin restaurarlas, la transformación real aplicada sobre una superposición arbitraria es:
+
+$$\sum_x \alpha_x |x\rangle |0\rangle_{\text{anc}} |0\rangle_{\text{out}} \;\longmapsto\; \sum_x \alpha_x |x\rangle |g(x)\rangle_{\text{anc}} |f(x)\rangle_{\text{out}}$$
+
+Ese registro $|g(x)\rangle$ constituye **basura cuántica (*garbage*)**. Al entrelazarse con el registro de cómputo $|x\rangle$, diferentes ramas computacionales $x_1 \neq x_2$ con $g(x_1) \neq g(x_2)$ quedan marcadas por estados ortogonales del entorno ancilla. Si trazamos las ancillas (o simplemente aplicamos un difusor de Grover o una QFT inversa sobre $|x\rangle$), la interferencia cuántica destructiva y constructiva entre ramas queda completamente destruida!
+
+La solución canónica descubierta por **Charles Bennett (1973)** para computación reversible libre de basura sigue el patrón universal de tres pasos **Compute–Copy–Uncompute**:
+
+1. **Compute ($U_f$)**: Se calcula $f(x)$ junto con las ancillas intermedias $|g(x)\rangle$.
+2. **Copy**: Se copia únicamente la respuesta deseada en un registro limpio objetivo mediante puertas `CNOT` bit a bit ($|0\rangle_{\text{out}} \mapsto |f(x)\rangle_{\text{out}}$), sin tocar las ancillas intermedias.
+3. **Uncompute ($U_f^\dagger$)**: Se aplica exactamente el circuito inverso de $U_f$ (todas las compuertas en orden inverso y conjugadas hermíticas) sobre el registro de entrada y las ancillas de trabajo, devolviendo todas las ancillas limpiamente al estado $|0\rangle_{\text{anc}}$ factorizado del sistema.
+
+En términos del conjunto universal FTQC **Clifford+$T$**, la pieza atómica de casi toda la aritmética reversible es la compuerta de **Toffoli (`CCX`)** $|a, b, c\rangle \mapsto |a, b, c \oplus (a \land b)\rangle$. Una descomposición unitaria exacta sin ancillas requiere **7 puertas $T$** distribuidas en **$T$-depth = 3** (o **4 puertas $T$** en $T$-depth 2 si toleramos fase relativa, como en el *Margolus Toffoli* antes de descomputar!). Como veremos a continuación, el patrón de Bennett duplicaría en principio el coste ($7+7=14$ $T$ por AND), pero técnicas basadas en medición y estados mágicos reducen ese par compute+uncompute a apenas **4 puertas $T$**.

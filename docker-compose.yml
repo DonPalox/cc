@@ -3,8 +3,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    # Local desktop binds to loopback by default. For classroom/LAN use, explicitly set:
+    #   BIND_HOST=0.0.0.0 AUTH_MODE=profiles SESSION_SECRET=<random-secret>
     ports:
-      - "8000:8000"
+      - "${BIND_HOST:-127.0.0.1}:8000:8000"
     environment:
       - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:///./data/academy.db}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}

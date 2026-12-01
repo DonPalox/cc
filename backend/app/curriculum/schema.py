@@ -186,7 +186,7 @@ class Track(BaseModel):
 
     id: str = Field(min_length=1)
     category: Literal["core", "specialization"]
-    phase_order: int = Field(ge=0)
+    phase_order: int = Field(ge=-1)
     title: BiText
     subtitle: BiText
     description: BiText

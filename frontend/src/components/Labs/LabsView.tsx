@@ -25,6 +25,9 @@ const VariationalLandscapeLab = React.lazy(() =>
     default: m.VariationalLandscapeLab,
   })),
 );
+const QmigrateLab = React.lazy(() =>
+  import('../Visualizers/QmigrateLab').then((m) => ({ default: m.QmigrateLab })),
+);
 
 export type LabTabId =
   | 'linear'
@@ -33,7 +36,8 @@ export type LabTabId =
   | 'surface_code'
   | 'bb84'
   | 'variational'
-  | 'sandbox';
+  | 'sandbox'
+  | 'qmigrate';
 
 interface LabsViewProps {
   initialLab?: LabTabId;
@@ -85,6 +89,7 @@ export const LabsView: React.FC<LabsViewProps> = ({
     { id: 'bb84', label: t('labBb84') },
     { id: 'variational', label: t('labVariational') },
     { id: 'sandbox', label: t('labSandbox') },
+    { id: 'qmigrate', label: t('labQmigrate') },
   ] as const;
 
   const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
@@ -186,6 +191,14 @@ export const LabsView: React.FC<LabsViewProps> = ({
                 initialCode={sandboxInitialCode}
                 initialCodeSource={sandboxCodeSource}
               />
+            </div>
+          )}
+        </div>
+
+        <div role="tabpanel" aria-labelledby="lab-hub-tab-qmigrate" hidden={activeLab !== 'qmigrate'}>
+          {visitedLabs.has('qmigrate') && (
+            <div className="tab-panel-body">
+              <QmigrateLab />
             </div>
           )}
         </div>

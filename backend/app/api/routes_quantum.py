@@ -12,9 +12,12 @@ from app.db import UserProfile
 from app.quantum import (
     CIRCUIT_PRESETS,
     LINEAR_ALGEBRA_PRESETS,
+    QMIGRATE_PRESETS,
     SANDBOX_TEMPLATES,
     LinearAlgebraRequest,
     QaoaPointRequest,
+    QmigrateRequest,
+    QmigrateUnavailableError,
     SandboxRequest,
     SimulationRequest,
     StimSampleRequest,
@@ -24,6 +27,7 @@ from app.quantum import (
     get_code_runner,
     get_qaoa_k3_landscape,
     get_vqe_h2_landscape,
+    run_qmigrate,
     step_vqe_h2,
 )
 
@@ -129,3 +133,27 @@ async def post_stim_sample(
         return await get_code_runner().run_stim_sample(req)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/qmigrate/presets")
+async def get_qmigrate_presets() -> dict[str, Any]:
+    """Return curated legacy Qiskit 0.x/1.x -> 2.x migration examples."""
+    return {"presets": list(QMIGRATE_PRESETS.values())}
+
+
+@router.post("/qmigrate/run")
+async def post_qmigrate_run(
+    req: QmigrateRequest,
+    _current_user: UserProfile = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Migrate legacy Qiskit Python or .ipynb code to Qiskit 2.x and optionally run in Sandbox."""
+    try:
+        res = await asyncio.to_thread(run_qmigrate, req)
+    except QmigrateUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if req.run_migrated_in_sandbox and req.mode == "python":
+        res.sandbox_result = await get_code_runner().run_sandbox(SandboxRequest(code=res.migrated))
+    return res.model_dump()

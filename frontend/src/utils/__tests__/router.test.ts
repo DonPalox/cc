@@ -16,6 +16,7 @@ describe('SPA router parseLocation / buildPath / routeFromNav', () => {
       lessonId: 'math-complex-braket',
     });
     expect(parseLocation('/labs/bloch')).toEqual({ route: 'labs', labId: 'bloch' });
+    expect(parseLocation('/labs/qmigrate')).toEqual({ route: 'labs', labId: 'qmigrate' });
     expect(parseLocation('/labs/nonexistent')).toEqual({ route: 'labs', labId: 'circuit' });
   });
 

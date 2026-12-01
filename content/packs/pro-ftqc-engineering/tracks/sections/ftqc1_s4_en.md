@@ -1,0 +1,12 @@
+Even algebraically sound QRE spreadsheets yield misleading feasibility claims if engineers overlook two systemic architectural constraints: magic-state supply synchronization and physical cycle-time multipliers.
+
+The first common pitfall is **Magic State Factory Starvation**. Suppose an arithmetic adder or SelectSwap QROAM unit is compiled to consume $10$ $T$-gates per logical clock tick, yet the chip layout allocates only a single 15-to-1 factory emitting one $|T\rangle$ every $10$ logical cycles. Algorithmic patches then sit idle waiting for states, slowing wall-clock execution by **100×**. Worse still, that prolonged idling inflates memory spacetime volume $N_{\text{algo}} \cdot C_L$, forcing a higher code distance $d$ just to stop stored qubits from decohering while waiting on the factory! Balanced FTQC floorplans size parallel factory count $N_{\text{fac}}$ to match circuit consumption rate $R_T$:
+
+$$N_{\text{fac}} \cdot \text{Throughput}_{\text{factory}} \ge R_T, \qquad Q_{\text{total}} = Q_{\text{algo}} + N_{\text{fac}} \cdot Q_{\text{factory}}$$
+
+The second pitfall is comparing quantum modalities purely by physical two-qubit gate error $p_{\text{phys}}$ while ignoring syndrome extraction duration $t_{\text{cycle}}$. Consider two architectures boasting identical $p_{\text{phys}} = 10^{-3}$ and identical required distance $d = 25$ executing a sequential $10^{10}$-logical-cycle workload:
+
+* **Platform A (Fast Superconducting / Silicon Spin Chips)**: $t_{\text{cycle}} = 1\,\mu\text{s} \implies t_{\text{logical}} = 25\,\mu\text{s}$. Wall-clock execution is $10^{10} \times 25\,\mu\text{s} = 2.5 \times 10^5\,\text{s} \approx \mathbf{2.9\text{ days}}$.
+* **Platform B (Slow Ion/Atom Shuttling Without Extreme Parallelism)**: $t_{\text{cycle}} = 1\,\text{ms} \implies t_{\text{logical}} = 25\,\text{ms}$. Wall-clock runtime inflates $1{,}000\times$ to $2.5 \times 10^8\,\text{s} \approx \mathbf{7.9\text{ years}}$!
+
+Conversely, reconfigurable platforms with non-local connectivity partially offset slower clocks by slashing Lattice Surgery routing waste, supporting compact qLDPC codes directly, and leveraging **correlated transversal decoding** where certain transversal logical steps do not wait a full $d$ syndrome rounds before continuing. Consequently, serious industrial benchmarks never publish a single isolated physical qubit count; they report complete **space-time Pareto frontiers** over `(Physical Qubits, Wall-Clock Runtime)` parameterized by factory count, routing strategy, and code distance $d$.

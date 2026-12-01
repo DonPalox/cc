@@ -13,7 +13,7 @@ def test_phase0_and_phase1_deepened_examples_and_quizzes() -> None:
     from app.quantum.sandbox import validate_sandbox_ast
 
     lessons = get_all_lessons()
-    assert len(lessons) == 43
+    assert len(lessons) == 46
     for lesson in lessons:
         assert len(lesson.sections) >= 4, f"{lesson.id} should have >= 4 deepened sections"
         assert len(lesson.quiz) >= 5, f"{lesson.id} should have >= 5 quiz questions"
@@ -34,9 +34,9 @@ def test_all_64_challenges_reference_pass_and_starter_fail() -> None:
 
     exercises = [c for c in ALL_CHALLENGES if c.kind == "exercise"]
     capstones = [c for c in ALL_CHALLENGES if c.kind == "capstone"]
-    assert len(exercises) == 45
+    assert len(exercises) == 48
     assert len(capstones) == 22
-    assert len(ALL_CHALLENGES) == 67
+    assert len(ALL_CHALLENGES) == 70
 
     all_lesson_ids = {lesson.id for lesson in get_all_lessons()}
     covered_lessons = {c.lesson_id for c in ALL_CHALLENGES if c.lesson_id}
@@ -70,7 +70,7 @@ def test_grader_blocks_unsafe_ast_imports() -> None:
 
 
 def test_flashcards_catalog_complete() -> None:
-    assert len(ALL_FLASHCARDS) == 88
+    assert len(ALL_FLASHCARDS) == 94
     for fc in ALL_FLASHCARDS:
         assert fc.front.es and fc.front.en
         assert fc.back.es and fc.back.en
@@ -82,7 +82,7 @@ async def test_practice_api_grading_sm2_and_export_roundtrip(api_client: AsyncCl
     ch_res = await api_client.get("/api/practice/challenges")
     assert ch_res.status_code == 200
     items = ch_res.json()["challenges"]
-    assert len(items) == 67
+    assert len(items) == 70
     assert "grader_script" not in items[0]
     assert "reference_solution" not in items[0]
 
@@ -104,8 +104,8 @@ async def test_practice_api_grading_sm2_and_export_roundtrip(api_client: AsyncCl
     # SM-2 Flashcard scheduling across ratings 1..4
     fc_list = await api_client.get("/api/practice/flashcards")
     assert fc_list.status_code == 200
-    assert fc_list.json()["summary"]["total"] == 88
-    assert fc_list.json()["summary"]["due"] == 88
+    assert fc_list.json()["summary"]["total"] == 94
+    assert fc_list.json()["summary"]["due"] == 94
 
     card_id = fc_list.json()["flashcards"][0]["id"]
     r3 = await api_client.post(f"/api/practice/flashcards/{card_id}/review", json={"rating": 3})
@@ -123,10 +123,10 @@ async def test_practice_api_grading_sm2_and_export_roundtrip(api_client: AsyncCl
     assert prog.status_code == 200
     p_stats = prog.json()["practice"]
     assert p_stats["exercises_passed"] == 1
-    assert p_stats["exercises_total"] == 45
+    assert p_stats["exercises_total"] == 48
     assert p_stats["capstones_total"] == 22
     assert p_stats["flashcards_mastered"] == 1
-    assert p_stats["flashcards_due"] == 87
+    assert p_stats["flashcards_due"] == 93
 
     # Export -> Import (replace) preserves practice tables
     exported = await api_client.get("/api/progress/export")

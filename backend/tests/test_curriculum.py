@@ -1,5 +1,7 @@
 """Tests for curriculum completeness, bilingual consistency, prerequisites, and hardware dataset."""
 
+import pytest
+
 from app.curriculum import (
     ALL_TRACKS,
     get_all_lessons,
@@ -13,15 +15,15 @@ from app.quantum.simulator import CIRCUIT_PRESETS
 
 def test_curriculum_tracks_and_lessons_complete() -> None:
     validate_curriculum_integrity()
-    assert len(ALL_TRACKS) == 13
+    assert len(ALL_TRACKS) == 14
     core_tracks = [t for t in ALL_TRACKS if t.category == "core"]
     spec_tracks = [t for t in ALL_TRACKS if t.category == "specialization"]
-    assert len(core_tracks) == 3
+    assert len(core_tracks) == 4
     assert len(spec_tracks) == 10
-    assert [t.phase_order for t in ALL_TRACKS] == list(range(13))
+    assert [t.phase_order for t in ALL_TRACKS] == list(range(-1, 13))
 
     lessons = get_all_lessons()
-    assert len(lessons) == 43
+    assert len(lessons) == 46
 
     for track in ALL_TRACKS:
         assert track.title.es.strip()
@@ -73,7 +75,7 @@ def test_pedagogical_psychometric_quality() -> None:
     from collections import Counter
 
     lessons = get_all_lessons()
-    assert len(lessons) == 43
+    assert len(lessons) == 46
 
     all_questions = []
     es_words = 0
@@ -125,7 +127,9 @@ def test_pedagogical_psychometric_quality() -> None:
     assert g_long / len(all_questions) <= 0.35
     assert (en_words / es_words) >= 0.72
     tier2_count = sum(1 for q in all_questions if q.tier2_prompt is not None)
-    assert tier2_count >= 14
+    assert tier2_count >= 60
+    assert sum(1 for lesson in lessons if any(q.tier2_prompt is not None for q in lesson.quiz)) == 46
+    assert all(m.verify_kind != "manual_poe" for lesson in lessons for m in lesson.lab.missions)
 
 
 def test_frontend_curriculum_and_misconception_references_valid() -> None:
@@ -152,6 +156,12 @@ def test_frontend_curriculum_and_misconception_references_valid() -> None:
         for lid in re.findall(r"(?:lessonId|recommendedLessonId)\s*:\s*['\"]([a-z0-9-]+)['\"]", txt):
             assert lid in lesson_ids, f"{fname} references unknown lessonId '{lid}'"
 
+    parsons_track_ids = set(re.findall(r"trackId\s*:\s*'([a-z0-9-]+)'", parsons_txt))
+    expected_track_ids = {t.id for t in ALL_TRACKS}
+    assert parsons_track_ids == expected_track_ids, (
+        f"Parsons track coverage mismatch: missing={expected_track_ids - parsons_track_ids}"
+    )
+
     rec_blocks = re.findall(r"(?:let\s+)?recommendedLessonId\s*=\s*([^;]+);", onboarding_txt)
     assert rec_blocks, "Expected recommendedLessonId assignments in OnboardingDiagnosticModal.tsx"
     for rhs in rec_blocks:
@@ -177,4 +187,23 @@ def test_frontend_curriculum_and_misconception_references_valid() -> None:
                     f"Lesson '{lesson.id}' question '{q.id}' uses misconception_tag "
                     f"'{q.misconception_tag}' missing from MISCONCEPTION_CATALOG"
                 )
+
+
+@pytest.mark.asyncio
+async def test_global_curriculum_search_api(api_client) -> None:
+    res_empty = await api_client.get("/api/curriculum/search?q=")
+    assert res_empty.status_code == 200
+    assert len(res_empty.json()["results"]) >= 5
+
+    res_h = await api_client.get("/api/curriculum/search?q=Hadamard")
+    assert res_h.status_code == 200
+    items_h = res_h.json()["results"]
+    assert len(items_h) >= 1
+    assert all(item["kind"] != "flashcard" for item in items_h)
+
+    res_surf = await api_client.get("/api/curriculum/search?q=Surface")
+    assert res_surf.status_code == 200
+    items_surf = res_surf.json()["results"]
+    assert any(item["kind"] in {"lesson", "exercise", "capstone", "exam"} for item in items_surf)
+    assert all(item["kind"] != "flashcard" for item in items_surf)
 

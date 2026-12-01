@@ -94,6 +94,8 @@ export interface QuizQuestion {
   tier2_explanation?: BiText | null;
 }
 
+export type SkipQuestion = Pick<QuizQuestion, 'id' | 'prompt' | 'options' | 'tier2_prompt' | 'tier2_options'>;
+
 export interface LabMission {
   id: string;
   title: BiText;
@@ -755,4 +757,61 @@ export interface InstructorLearnerDetailResponse {
     completed_at: string | null;
     updated_at: string;
   }>;
+}
+
+export interface GlobalSearchResultItem {
+  id: string;
+  kind: 'lesson' | 'exercise' | 'capstone' | 'exam' | 'radar' | 'misconception' | 'parsons';
+  track_id: string;
+  lesson_id?: string | null;
+  title: BiText;
+  subtitle: BiText;
+  match_in?: string;
+  equation?: string;
+  score: number;
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  results: GlobalSearchResultItem[];
+}
+
+export interface QmigratePreset {
+  id: string;
+  mode: 'python' | 'notebook';
+  title: BiText;
+  description: BiText;
+  tags: string[];
+  code: string;
+}
+
+export interface QmigrateFinding {
+  kind: 'change' | 'manual' | 'info' | string;
+  rule: string;
+  message: string;
+  line: number | null;
+  cell: number | null;
+  location: string;
+}
+
+export interface QmigrateSandboxResult {
+  success: boolean;
+  stdout: string;
+  stderr: string;
+  execution_ms: number;
+  circuit_summary?: GradeResponse['circuit_summary'];
+  chart_data?: Record<string, unknown> | null;
+}
+
+export interface QmigrateResponse {
+  mode: 'python' | 'notebook';
+  changed: boolean;
+  original: string;
+  migrated: string;
+  findings: QmigrateFinding[];
+  changes_count: number;
+  manual_count: number;
+  requires: string[];
+  unified_diff: string;
+  sandbox_result?: QmigrateSandboxResult | null;
 }

@@ -18,9 +18,10 @@ const NODE_W = 192;
 const NODE_H = 52;
 
 const LAYOUT: Record<string, NodePos> = {
-  'core-math': { x: 20, y: 36 },
-  'core-qm': { x: 20, y: 124 },
-  'core-programming': { x: 20, y: 212 },
+  'core-pre0': { x: 20, y: 20 },
+  'core-math': { x: 20, y: 92 },
+  'core-qm': { x: 20, y: 164 },
+  'core-programming': { x: 20, y: 236 },
   'spec-algorithms': { x: 266, y: 20 },
   'spec-hardware': { x: 266, y: 92 },
   'spec-qec': { x: 266, y: 164 },
@@ -145,7 +146,7 @@ export const PrerequisiteGraph: React.FC<PrerequisiteGraphProps> = ({
           };
           const alerts = trackAlertCounts[track.id] || 0;
           const isComplete = stats.total > 0 && stats.completed === stats.total;
-          const shortTitle = pick(track.title).replace(/^(Fase|Phase|\d+)\s*·\s*/, '');
+          const shortTitle = pick(track.title).replace(/^(Pre-Fase|Pre-Phase|Fase|Phase|\d+)\s*\d*\s*·\s*/, '');
 
           return (
             <g

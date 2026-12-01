@@ -62,6 +62,36 @@ test('multi-role golden path: instructor cohort -> learner onboarding/lesson/pra
 
   await expect(page.locator('#main-content')).toBeVisible();
 
+  // Verify Phase 4 Daily Study Queue ("Hoy en QuantaAtlas") renders with zero Flashcards
+  const dailyQueueSection = page.locator('[aria-labelledby="daily-queue-heading"]');
+  await expect(dailyQueueSection).toBeVisible();
+  await expect(dailyQueueSection).not.toContainText(/flashcards/i);
+
+  // Verify Phase 4 Verifiable Portfolio & Certificate dialog with SHA-256/FNV digest
+  await page.getByRole('button', { name: /Portafolio y Certificado|Portfolio & Certificate/i }).click();
+  const certDialog = page.locator('dialog.certificate-dialog[open]');
+  await expect(certDialog).toBeVisible();
+  await expect(certDialog.locator('[data-testid="portfolio-digest"]')).toHaveText(
+    /^(sha256|fnv1a):[0-9a-f]+$/,
+  );
+  await page.keyboard.press('Escape');
+  await expect(certDialog).toHaveCount(0);
+
+  // Verify Phase 4 Ctrl+K Global Search (no Flashcards) & direct navigation
+  await page.keyboard.press('ControlOrMeta+k');
+  const searchDialog = page.locator('dialog.search-dialog[open]');
+  await expect(searchDialog).toBeVisible();
+  await searchDialog.locator('#global-search-input').fill('Surface');
+  const searchOptions = searchDialog.locator('[role="option"]');
+  await expect(searchOptions.first()).toBeVisible({ timeout: 10_000 });
+  await expect(searchDialog).not.toContainText(/flashcards/i);
+  await searchOptions.first().click();
+  await expect(searchDialog).toHaveCount(0);
+
+  // Return to Curriculum Map to run the onboarding diagnostic & lesson walkthrough
+  await nav.getByRole('button', { name: /Mapa Curricular|Curriculum Map/i }).click();
+  await expect(dailyQueueSection).toBeVisible();
+
   // Open Onboarding Diagnostic modal, answer all 8 diagnostic items, and open recommended lesson
   await page
     .getByRole('button', {
@@ -94,6 +124,14 @@ test('multi-role golden path: instructor cohort -> learner onboarding/lesson/pra
   await diagDialog
     .getByRole('button', { name: /Ir a mi lección recomendada|Open Recommended Lesson/i })
     .click();
+
+  const studyPrereqBtn = page.getByRole('button', {
+    name: /Estudiar esta lección|Study this lesson/i,
+  });
+  await expect(studyPrereqBtn.or(page.locator('#lesson-tab-theory'))).toBeVisible();
+  if (await studyPrereqBtn.isVisible()) {
+    await studyPrereqBtn.click();
+  }
 
   // Verify Lesson view: Theory (KaTeX), Lab tab, and Quiz tab
   await expect(page.locator('#lesson-tab-theory')).toBeVisible();

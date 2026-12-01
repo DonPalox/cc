@@ -234,4 +234,82 @@ describe('pedagogyStore merge, mastery, sync & shuffle', () => {
     vi.advanceTimersByTime(1000);
     expect(putSpy).not.toHaveBeenCalled();
   });
+
+  it('isolates pedagogy state across alternating students and never syncs default bucket', async () => {
+    const getSpy = vi.spyOn(api, 'getPedagogyState');
+    const putSpy = vi.spyOn(api, 'savePedagogyState').mockResolvedValue({
+      state: {
+        checkpoints: {},
+        missions: {},
+        challengeMeta: {},
+        parsonsProgress: {},
+        misconceptions: {},
+      },
+      updated_at: '2026-11-24T00:00:00Z',
+    });
+
+    vi.useFakeTimers();
+    savePedagogyState(undefined, {
+      checkpoints: {
+        'default-lesson:cp0': {
+          selectedOrigIdx: 0,
+          correct: true,
+          answeredAt: '2026-11-24T00:00:00Z',
+        },
+      },
+      missions: {},
+      challengeMeta: {},
+      parsonsProgress: {},
+      misconceptions: {},
+    });
+    vi.advanceTimersByTime(1000);
+    expect(putSpy).not.toHaveBeenCalled();
+
+    const emptyHydrated = await hydratePedagogyFromServer('' as unknown as string);
+    expect(getSpy).not.toHaveBeenCalled();
+    expect(emptyHydrated.checkpoints).toEqual({});
+
+    // Student A logs in and saves progress
+    getSpy.mockResolvedValueOnce({
+      state: {
+        checkpoints: {
+          'lesson-a:cp1': { selectedOrigIdx: 1, correct: true, answeredAt: '2026-11-24T01:00:00Z' },
+        },
+        missions: {},
+        challengeMeta: {},
+        parsonsProgress: {},
+        misconceptions: {},
+      },
+      updated_at: '2026-11-24T01:00:00Z',
+    });
+    await hydratePedagogyFromServer('stu-a', 'merge');
+    savePedagogyState('stu-a', {
+      ...loadPedagogyState('stu-a'),
+      checkpoints: {
+        ...loadPedagogyState('stu-a').checkpoints,
+        'lesson-a:cp2': { selectedOrigIdx: 2, correct: true, answeredAt: '2026-11-24T01:05:00Z' },
+      },
+    });
+    cancelPendingPedagogySync();
+
+    // Student B logs in on the same browser
+    getSpy.mockResolvedValueOnce({
+      state: {
+        checkpoints: {
+          'lesson-b:cp1': { selectedOrigIdx: 0, correct: true, answeredAt: '2026-11-24T02:00:00Z' },
+        },
+        missions: {},
+        challengeMeta: {},
+        parsonsProgress: {},
+        misconceptions: {},
+      },
+      updated_at: '2026-11-24T02:00:00Z',
+    });
+    const stuB = await hydratePedagogyFromServer('stu-b', 'merge');
+    expect(Object.keys(stuB.checkpoints)).toEqual(['lesson-b:cp1']);
+    expect(stuB.checkpoints['lesson-a:cp1']).toBeUndefined();
+    expect(stuB.checkpoints['default-lesson:cp0']).toBeUndefined();
+    expect(Object.keys(loadPedagogyState('stu-b').checkpoints)).toEqual(['lesson-b:cp1']);
+    expect(putSpy).not.toHaveBeenCalled();
+  });
 });

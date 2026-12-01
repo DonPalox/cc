@@ -232,6 +232,76 @@ def test_alembic_upgrade_creates_all_schema_tables(tmp_path: Path) -> None:
     assert "cohort_id" in cols
 
 
+@pytest.mark.asyncio
+async def test_init_db_fresh_and_legacy_db_upgrade_with_alembic(tmp_path: Path) -> None:
+    from sqlalchemy import create_engine
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from app.db.database import init_db
+    from app.db.models import Base
+
+    backend_dir = BASE_DIR
+
+    # 1. Fresh DB initialized via init_db(), then upgraded via Alembic CLI
+    fresh_db = tmp_path / "fresh.db"
+    fresh_engine = create_async_engine(f"sqlite+aiosqlite:///{fresh_db.as_posix()}")
+    await init_db(fresh_engine)
+    await fresh_engine.dispose()
+
+    fresh_cfg = Config(str(backend_dir / "alembic.ini"))
+    fresh_cfg.set_main_option("script_location", str(backend_dir / "alembic"))
+    fresh_cfg.set_main_option("sqlalchemy.url", f"sqlite:///{fresh_db.as_posix()}")
+    command.upgrade(fresh_cfg, "head")
+
+    with sqlite3.connect(fresh_db) as conn:
+        ver = conn.execute("SELECT version_num FROM alembic_version").fetchone()
+    assert ver == ("0003_pedagogy_and_cohorts",)
+
+    # 2. Legacy pre-Alembic DB with existing data -> init_db() -> alembic upgrade head
+    legacy_db = tmp_path / "legacy_with_data.db"
+    sync_engine = create_engine(f"sqlite:///{legacy_db.as_posix()}")
+    Base.metadata.create_all(sync_engine)
+    sync_engine.dispose()
+
+    with sqlite3.connect(legacy_db) as conn:
+        conn.execute(
+            "INSERT INTO user_profiles (id, username, display_name, role, password_hash, created_at, last_active_at) "
+            "VALUES ('local-default', 'local', 'Local Learner', 'learner', '', '2026-11-20T00:00:00Z', '2026-11-20T00:00:00Z')"
+        )
+        conn.execute(
+            "INSERT INTO lesson_progress (user_id, lesson_id, completed, best_quiz_score, attempts, updated_at) "
+            "VALUES ('local-default', 'math-complex-braket', 1, 95, 2, '2026-11-20T00:00:00Z')"
+        )
+        conn.execute(
+            "INSERT INTO user_notes (user_id, lesson_id, content, updated_at) "
+            "VALUES ('local-default', 'math-complex-braket', 'Keep my note', '2026-11-20T00:00:00Z')"
+        )
+        conn.commit()
+
+    legacy_engine = create_async_engine(f"sqlite+aiosqlite:///{legacy_db.as_posix()}")
+    await init_db(legacy_engine)
+    await legacy_engine.dispose()
+
+    legacy_cfg = Config(str(backend_dir / "alembic.ini"))
+    legacy_cfg.set_main_option("script_location", str(backend_dir / "alembic"))
+    legacy_cfg.set_main_option("sqlalchemy.url", f"sqlite:///{legacy_db.as_posix()}")
+    command.upgrade(legacy_cfg, "head")
+
+    with sqlite3.connect(legacy_db) as conn:
+        ver = conn.execute("SELECT version_num FROM alembic_version").fetchone()
+        lp = conn.execute(
+            "SELECT completed, best_quiz_score FROM lesson_progress "
+            "WHERE user_id = 'local-default' AND lesson_id = 'math-complex-braket'"
+        ).fetchone()
+        note = conn.execute(
+            "SELECT content FROM user_notes "
+            "WHERE user_id = 'local-default' AND lesson_id = 'math-complex-braket'"
+        ).fetchone()
+    assert ver == ("0003_pedagogy_and_cohorts",)
+    assert lp == (1, 95)
+    assert note == ("Keep my note",)
+
+
 def test_bundled_pro2_content_packs_loading_and_filtering() -> None:
     all_loaded = load_content_packs(enabled_packs="*")
     assert all_loaded.pack_ids == [

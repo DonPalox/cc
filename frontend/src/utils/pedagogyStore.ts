@@ -101,6 +101,28 @@ export const MISCONCEPTION_CATALOG: Record<
   string,
   { title: BiText; summary: BiText; lessonId: string }
 > = {
+  'complex-modulus-square': {
+    title: {
+      es: 'Confundir el cuadrado complejo z² con el módulo al cuadrado |z|² = z*·z',
+      en: 'Confusing Complex Square z² with Squared Modulus |z|² = z*·z',
+    },
+    summary: {
+      es: 'El cuadrado ordinario (a + bi)² = (a² − b²) + 2abi puede ser negativo o complejo. La regla de Born usa |z|² = z*·z = a² + b², siempre real no negativo.',
+      en: 'Ordinary squaring (a + bi)² = (a² − b²) + 2abi can turn negative or complex. Born probability always takes |z|² = z*·z = a² + b² ≥ 0.',
+    },
+    lessonId: 'pre0-complex-argand',
+  },
+  'matrix-elementwise-vs-matmul': {
+    title: {
+      es: 'Confundir producto elemento a elemento (A * B) con multiplicación matricial (A @ B)',
+      en: 'Confusing Elementwise Product (A * B) with Matrix Multiplication (A @ B)',
+    },
+    summary: {
+      es: 'En NumPy, A * B multiplica entrada por entrada; aplicar una puerta cuántica U a |ψ⟩ requiere U @ psi, mientras combinar registros requiere np.kron(A, B).',
+      en: 'In NumPy, A * B multiplies entrywise; applying gate U to |ψ⟩ requires U @ psi, while composite registers require np.kron(A, B).',
+    },
+    lessonId: 'pre0-python-numpy-lab',
+  },
   'parallelism-myth': {
     title: {
       es: 'Mito del paralelismo cuántico gratuito ("probar todas las respuestas a la vez")',
@@ -497,6 +519,10 @@ export function mergePedagogyStates(
 
 const syncTimers = new Map<string, number>();
 
+function hasExplicitUserId(userId?: number | string): userId is number | string {
+  return userId !== undefined && userId !== null && String(userId).trim() !== '';
+}
+
 export function cancelPendingPedagogySync(): void {
   if (typeof window === 'undefined') return;
   for (const timer of syncTimers.values()) {
@@ -531,8 +557,8 @@ export function savePedagogyState(
     // ignore storage quota errors
   }
 
-  if (options?.skipRemote) return;
-  const key = String(userId ?? 'default');
+  if (options?.skipRemote || !hasExplicitUserId(userId)) return;
+  const key = String(userId);
   const existingTimer = syncTimers.get(key);
   if (existingTimer !== undefined) {
     window.clearTimeout(existingTimer);
@@ -557,9 +583,12 @@ export function savePedagogyState(
 }
 
 export async function hydratePedagogyFromServer(
-  userId?: number | string,
+  userId: number | string,
   mode: 'merge' | 'replace' = 'merge',
 ): Promise<PedagogyState> {
+  if (!hasExplicitUserId(userId)) {
+    return EMPTY_STATE;
+  }
   const local = loadPedagogyState(userId);
   try {
     const { state: serverRaw } = await api.getPedagogyState();

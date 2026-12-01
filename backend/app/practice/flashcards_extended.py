@@ -482,4 +482,95 @@ EXTENDED_FLASHCARDS: list[FlashcardItem] = [
         ),
         back_tex=r"H_{\text{pen}} = \lambda \left(\sum_{i=1}^n x_i - 1\right)^2, \quad x_i = \frac{1 - Z_i}{2}",
     ),
+    # --- Core Pre-Phase 0 (Ramp) ---
+    FlashcardItem(
+        id="fc-pre0-modulus-conjugate",
+        track_id="core-pre0",
+        lesson_id="pre0-complex-argand",
+        tags=["pre0", "complex", "born-rule"],
+        front=BiText(
+            es="Para una amplitud compleja z = a + bi, ¿por qué usamos |z|² = z*·z en vez de z² para calcular probabilidades?",
+            en="For a complex amplitude z = a + bi, why do we use |z|² = z*·z instead of z² for Born probabilities?",
+        ),
+        back=BiText(
+            es="z² = (a² − b²) + 2abi puede ser negativo o imaginario. Al multiplicar por el conjugado z* = a − bi obtenemos |z|² = a² + b², siempre real y mayor o igual a cero.",
+            en="z² = (a² − b²) + 2abi can be negative or imaginary. Multiplying by the conjugate z* = a − bi yields |z|² = a² + b², always real and non-negative.",
+        ),
+        back_tex=r"|z|^2 = z^* z = (a - bi)(a + bi) = a^2 + b^2 \ge 0",
+    ),
+    FlashcardItem(
+        id="fc-pre0-euler-formula",
+        track_id="core-pre0",
+        lesson_id="pre0-complex-argand",
+        tags=["pre0", "euler", "phase"],
+        front=BiText(
+            es="Escribe la fórmula de Euler e^{iθ} y cuánto vale el módulo |e^{iθ}| para cualquier θ real.",
+            en="State Euler's formula for e^{iθ} and the modulus |e^{iθ}| for any real angle θ.",
+        ),
+        back=BiText(
+            es="e^{iθ} = cos(θ) + i·sin(θ). Como cos²(θ) + sin²(θ) = 1, todo número e^{iθ} vive sobre el círculo unitario (|e^{iθ}| = 1) y representa un giro puro de fase θ.",
+            en="e^{iθ} = cos(θ) + i·sin(θ). Since cos²(θ) + sin²(θ) = 1, every e^{iθ} lies on the unit circle (|e^{iθ}| = 1) representing a pure phase rotation by angle θ.",
+        ),
+        back_tex=r"e^{i\theta} = \cos\theta + i\sin\theta, \qquad |e^{i\theta}| = 1",
+    ),
+    FlashcardItem(
+        id="fc-pre0-matrix-columns",
+        track_id="core-pre0",
+        lesson_id="pre0-vectors-matrices",
+        tags=["pre0", "matrices", "linear-algebra"],
+        front=BiText(
+            es="¿Cómo lees directamente en qué convierte una matriz 2×2 M a los estados base |0⟩ y |1⟩?",
+            en="How can you directly read off what a 2×2 matrix M does to basis states |0⟩ and |1⟩?",
+        ),
+        back=BiText(
+            es="La columna 0 de M es exactamente M|0⟩ (a dónde viaja |0⟩) y la columna 1 de M es M|1⟩ (a dónde viaja |1⟩). Todo estado α|0⟩ + β|1⟩ resulta α(col₀) + β(col₁).",
+            en="Column 0 of M is M|0⟩ (where |0⟩ lands) and column 1 of M is M|1⟩ (where |1⟩ lands). Any superposition α|0⟩ + β|1⟩ maps linearly to α(col₀) + β(col₁).",
+        ),
+        back_tex=r"M = \begin{pmatrix} M|0\rangle & M|1\rangle \end{pmatrix}",
+    ),
+    FlashcardItem(
+        id="fc-pre0-hadamard-basis",
+        track_id="core-pre0",
+        lesson_id="pre0-vectors-matrices",
+        tags=["pre0", "hadamard", "basis-change"],
+        front=BiText(
+            es="¿A qué estados mapea la matriz Hadamard H los kets |0⟩, |1⟩, |+⟩ y |−⟩?",
+            en="Where does the Hadamard matrix H map kets |0⟩, |1⟩, |+⟩, and |−⟩?",
+        ),
+        back=BiText(
+            es="H intercambia ambas bases mutuamente: H|0⟩ = |+⟩, H|1⟩ = |−⟩, y como H² = I, también se cumple H|+⟩ = |0⟩ y H|−⟩ = |1⟩.",
+            en="H mutually swaps Z and X bases: H|0⟩ = |+⟩, H|1⟩ = |−⟩, and because H² = I, H|+⟩ = |0⟩ and H|−⟩ = |1⟩.",
+        ),
+        back_tex=r"H = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad H^2 = I",
+    ),
+    FlashcardItem(
+        id="fc-pre0-vdot-vs-dot",
+        track_id="core-pre0",
+        lesson_id="pre0-python-numpy-lab",
+        tags=["pre0", "numpy", "dirac"],
+        front=BiText(
+            es="En NumPy, ¿qué diferencia crítica existe entre `np.dot(phi, psi)` y `np.vdot(phi, psi)` sobre vectores complejos?",
+            en="In NumPy, what critical difference separates `np.dot(phi, psi)` from `np.vdot(phi, psi)` on complex vectors?",
+        ),
+        back=BiText(
+            es="`np.dot` multiplica sin conjugar, rompiendo normas complejas como ⟨+i|+i⟩. `np.vdot(phi, psi)` sí conjuga el primer vector formando el bra ⟨phi| correctamente.",
+            en="`np.dot` sums products without conjugation, breaking complex norms like ⟨+i|+i⟩. `np.vdot(phi, psi)` conjugates its first argument to form bra ⟨phi|.",
+        ),
+        back_tex=r"\langle \phi | \psi \rangle = \sum_k \phi_k^* \psi_k = \texttt{np.vdot(phi, psi)}",
+    ),
+    FlashcardItem(
+        id="fc-pre0-kron-shape",
+        track_id="core-pre0",
+        lesson_id="pre0-python-numpy-lab",
+        tags=["pre0", "numpy", "kronecker"],
+        front=BiText(
+            es="Si `a` y `b` son vectores NumPy de 1 qubit (longitud 2), ¿qué devuelve `np.kron(a, b)` en la posición índice `k`?",
+            en="Given two 1-qubit NumPy vectors `a` and `b` of length 2, what sits at index `k` of `np.kron(a, b)`?",
+        ),
+        back=BiText(
+            es="Devuelve el vector compuesto de longitud 4 con amplitudes [a₀b₀, a₀b₁, a₁b₀, a₁b₁], donde índice binario (i, j) = 2i + j corresponde a a[i]·b[j].",
+            en="It outputs a 4-element array [a₀b₀, a₀b₁, a₁b₀, a₁b₁] where binary index 2i + j holds amplitude a[i]·b[j].",
+        ),
+        back_tex=r"(\mathbf{a} \otimes \mathbf{b})_{2i + j} = a_i b_j, \qquad i, j \in \{0, 1\}",
+    ),
 ]

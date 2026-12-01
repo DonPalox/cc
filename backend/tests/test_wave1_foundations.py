@@ -50,8 +50,8 @@ def test_scipy_rustworkx_quanta_hw_allowed_and_io_blocked() -> None:
         estimated_minutes=5,
         title=BiText(es="Test SciPy/HW", en="Test SciPy/HW"),
         prompt=BiText(es="Test", en="Test"),
-        milestones=[BiText(es="M1", en="M1")],
-        hints=[BiText(es="H1", en="H1")],
+        milestones=[BiText(es="M1", en="M1"), BiText(es="M2", en="M2")],
+        hints=[BiText(es="H1", en="H1"), BiText(es="H2", en="H2")],
         starter_code="val = 0",
         reference_solution=(
             "import numpy as np\n"
@@ -168,7 +168,7 @@ async def test_track_exams_api_no_leaks_and_grading(api_client: AsyncClient) -> 
     list_res = await api_client.get("/api/curriculum/exams")
     assert list_res.status_code == 200
     exams = list_res.json()["exams"]
-    assert len(exams) == 13
+    assert len(exams) == 14
 
     paper_res = await api_client.get("/api/curriculum/exams/core-math?variant_seed=1")
     assert paper_res.status_code == 200

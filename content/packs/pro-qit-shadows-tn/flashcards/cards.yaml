@@ -58,7 +58,7 @@ flashcards:
     front_tex: '\hat{\rho}_i = \bigotimes_{j=1}^n \left(3 U_j^\dagger |b_j\rangle\langle b_j| U_j - I\right)'
     back:
       es: 'Cada qubit invierte el canal depolarizante local $\mathcal{M}_1^{-1}(X) = 3X - \operatorname{Tr}(X)I$. Para predecir $M$ observables $k$-locales con precisión $\epsilon$ basta $N = O(4^k \log M / \epsilon^2)$ muestras (¡independiente del número total de qubits $n$!).'
-      en: 'Each qubit inverts the local depolarizing channel via $\mathcal{M}_1^{-1}(X) = 3X - \operatorname{Tr}(X)I$. Estimating $M$ weight-$k$ observables to precision $\epsilon$ requires $N = O(4^k \log M / \epsilon^2)$ shots—completely independent of system size $n$!'
+      en: 'Each qubit inverts the local depolarizing channel via $\mathcal{M}_1^{-1}(X) = 3X - \operatorname{Tr}(X)I$. Estimating $M$ weight-$k$ observables to precision $\epsilon$ requires $N = O(4^k \log M / \epsilon^2)$ shots, completely independent of system size $n$!'
 
   - id: fc-qit-06
     track_id: spec-qit-tn

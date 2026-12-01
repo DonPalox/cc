@@ -1,0 +1,16 @@
+Reconstruir la matriz densidad completa $\rho$ de $n$ qubits mediante tomografía tradicional de estados (QST) exige determinar $4^n - 1$ parámetros reales midiendo al menos en $3^n$ bases locales de Pauli. Para $n = 20$ qubits ya supera un billón de parámetros, y en procesadores de $100$ qubits la QST densa resulta físicamente imposible incluso si el universo entero actuara como memoria de almacenamiento. Sin embargo, en química cuántica, optimización variacional y verificación de chips casi nunca necesitamos conocer la matriz entera de $2^n \times 2^n$: lo que realmente necesitamos son $M$ valores esperados específicos $\{\operatorname{Tr}(O_1 \rho), \dots, \operatorname{Tr}(O_M \rho)\}$ (tales como términos moleculares del Hamiltoniano, funciones de correlación de dos puntos o fidelidades contra un estado objetivo).
+
+En **Classical Shadows** (Huang, Kueng y Preskill, *Nature Physics* 2020), este cuello de botella se resuelve cambiando radicalmente el orden experimental bajo el lema **"medir primero, preguntar después"** (*measure first, ask questions later*). En lugar de fijar los observables de antemano, ejecutamos $N$ rondas independientes del protocolo siguiente:
+
+1. Preparar $\rho$ y aplicar una compuerta unitaria aleatoria $U_i$ extraída uniformemente de un conjunto fijo $\mathcal{U}$ (tomográficamente completo).
+2. Medir los $n$ qubits en la base computacional $\{|b\rangle\}_{b\in\{0,1\}^n}$ obteniendo una cadena clásica de bits $|\hat{b}_i\rangle$.
+3. Almacenar en computador clásico únicamente la descripción compacta de $(U_i, \hat{b}_i)$.
+
+Promediando sobre la elección aleatoria de $U \sim \mathcal{U}$ y sobre la regla de Born del resultado $\hat{b}$, la pareja medida-y-proyección induce un **canal lineal efectivo** $\mathcal{M}(\rho) = \mathbb{E}_{U,\hat{b}}\!\left[U^\dagger |\hat{b}\rangle\langle\hat{b}| U\right]$. Siempre que $\mathcal{U}$ forme un conjunto tomográficamente completo (basta un 2-diseño unitario o rotaciones aleatorias por qubit en $X, Y, Z$), el mapa $\mathcal{M}$ es **estrictamente invertible clásicamente**! Aplicando su inversa lineal $\mathcal{M}^{-1}$ sobre cada resultado individual obtenemos una **sombra clásica de un disparo** (*single-shot shadow*):
+
+$$\hat{\rho}_i = \mathcal{M}^{-1}\!\left(U_i^\dagger |\hat{b}_i\rangle\langle \hat{b}_i| U_i\right), \qquad \mathbb{E}[\hat{\rho}_i] = \rho$$
+
+Es crucial notar una propiedad matemática sutil: una sombra suelta $\hat{\rho}_i$ **no es un estado densidad físico**, pues resta múltiplos de la identidad y suele presentar autovalores negativos ($\hat{\rho}_i \not\succeq 0$). Sin embargo, conserva $\operatorname{Tr}(\hat{\rho}_i) = 1$ y es **rigurosamente insesgada en esperanza**, permitiendo predecir $M$ observables arbitrarios elegidos *a posteriori* en posprocesamiento clásico clásico sin volver a encender el procesador cuántico.
+
+
+En la práctica experimental de laboratorio, una gran ventaja operativa consiste en almacenar en disco los millones de tuplas compactas $(U_i, \hat{b}_i)$ como si fueran una copia digital comprimida del estado cuántico: meses después, un químico o físico teórico puede definir nuevas funciones de correlación, parámetros de orden topológico o términos moleculares sin reservar nuevo tiempo de cómputo en el procesador criogénico.

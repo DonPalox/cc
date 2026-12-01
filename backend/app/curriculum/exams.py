@@ -27,6 +27,56 @@ class TrackExam(BaseModel):
 
 
 _QUANTITATIVE_BANK: dict[str, list[NumericQuestion]] = {
+    "core-pre0": [
+        NumericQuestion(
+            id="num-exam-core-pre0-modulus",
+            prompt=BiText(
+                es="Dado el número complejo $z = {a} - {b}i$, calcula su módulo al cuadrado exacto $|z|^2 = z^* z$.",
+                en="Given the complex number $z = {a} - {b}i$, compute its exact squared modulus $|z|^2 = z^* z$.",
+            ),
+            unit="",
+            numeric_answer=25.0,
+            tolerance=0.01,
+            formula_hint=BiText(
+                es="$|a - bi|^2 = a^2 + b^2$",
+                en="$|a - bi|^2 = a^2 + b^2$",
+            ),
+            explanation=BiText(
+                es="El producto por el conjugado $(a - bi)(a + bi)$ es $a^2 + b^2$, siempre real y no negativo.",
+                en="Multiplying by the complex conjugate $(a - bi)(a + bi)$ yields $a^2 + b^2 \\ge 0$.",
+            ),
+            misconception_tag="complex-modulus-square",
+            variants=[
+                NumericVariant(params={"a": 3, "b": 4}, numeric_answer=25.0),
+                NumericVariant(params={"a": 6, "b": 8}, numeric_answer=100.0),
+                NumericVariant(params={"a": 5, "b": 12}, numeric_answer=169.0),
+            ],
+        ),
+        NumericQuestion(
+            id="num-exam-core-pre0-kron-dim",
+            prompt=BiText(
+                es="Si combinas un vector $u$ de longitud $d_1 = {d1}$ con un vector $v$ de longitud $d_2 = {d2}$ mediante `np.kron(u, v)`, ¿cuántas componentes tiene el vector compuesto resultante?",
+                en="Combining vector $u$ of length $d_1 = {d1}$ with vector $v$ of length $d_2 = {d2}$ via `np.kron(u, v)` returns a composite vector of how many components?",
+            ),
+            unit="components",
+            numeric_answer=8.0,
+            tolerance=0.01,
+            formula_hint=BiText(
+                es="$\\dim(u \\otimes v) = d_1 \\cdot d_2$",
+                en="$\\dim(u \\otimes v) = d_1 \\cdot d_2$",
+            ),
+            explanation=BiText(
+                es="El producto de Kronecker multiplica dimensiones ($d_1 \\cdot d_2$), nunca las suma.",
+                en="The Kronecker product multiplies vector dimensions ($d_1 \\cdot d_2$), never adds them.",
+            ),
+            misconception_tag="tensor-dimension-2n",
+            variants=[
+                NumericVariant(params={"d1": 2, "d2": 4}, numeric_answer=8.0),
+                NumericVariant(params={"d1": 4, "d2": 4}, numeric_answer=16.0),
+                NumericVariant(params={"d1": 4, "d2": 8}, numeric_answer=32.0),
+            ],
+        ),
+    ],
     "core-math": [
         NumericQuestion(
             id="num-exam-core-math-norm",
@@ -515,8 +565,8 @@ _QUANTITATIVE_BANK: dict[str, list[NumericQuestion]] = {
         NumericQuestion(
             id="num-exam-qcvv-rabi-angle",
             prompt=BiText(
-                es="Un pulso resonante cuadrado tiene frecuencia de Rabi $f_R = {fr}\\,\\text{{MHz}}$ ($\Omega = 2\\pi f_R$) durante un tiempo $t = {tns}\\,\\text{{ns}}$. ¿Cuál es el ángulo de rotación en Bloch $\\theta / \\pi$ (en múltiplos de $\\pi$)?",
-                en="A resonant rectangular pulse has Rabi frequency $f_R = {fr}\\,\\text{{MHz}}$ ($\Omega = 2\\pi f_R$) for duration $t = {tns}\\,\\text{{ns}}$. What is the Bloch rotation angle $\\theta / \\pi$ (in multiples of $\\pi$)?",
+                es="Un pulso resonante cuadrado tiene frecuencia de Rabi $f_R = {fr}\\,\\text{{MHz}}$ ($\\Omega = 2\\pi f_R$) durante un tiempo $t = {tns}\\,\\text{{ns}}$. ¿Cuál es el ángulo de rotación en Bloch $\\theta / \\pi$ (en múltiplos de $\\pi$)?",
+                en="A resonant rectangular pulse has Rabi frequency $f_R = {fr}\\,\\text{{MHz}}$ ($\\Omega = 2\\pi f_R$) for duration $t = {tns}\\,\\text{{ns}}$. What is the Bloch rotation angle $\\theta / \\pi$ (in multiples of $\\pi$)?",
             ),
             unit="pi rad",
             numeric_answer=1.0,

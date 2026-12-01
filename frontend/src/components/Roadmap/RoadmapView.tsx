@@ -1,3 +1,4 @@
+import { pilotKey, pilotLesson, reviewDue } from '../Lesson/interferenceSchedule';
 import React, { Suspense, useMemo, useState } from 'react';
 import {
   Award,
@@ -12,9 +13,16 @@ import {
 } from 'lucide-react';
 import { PARSONS_ACTIVITIES } from '../../data/parsonsActivities';
 import { useLanguage } from '../../i18n/LanguageContext';
-import type { ProgressRecord, ProgressSummary, RadarAlertsResponse, TrackSummary } from '../../types';
+import type {
+  AuthUser,
+  ProgressRecord,
+  ProgressSummary,
+  RadarAlertsResponse,
+  TrackSummary,
+} from '../../types';
 import { computeLessonMastery, usePedagogyState } from '../../utils/pedagogyStore';
 import type { PracticeTab } from '../Practice/PracticeView';
+import { DailyStudyQueue } from './DailyStudyQueue';
 import { MisconceptionsPanel } from './MisconceptionsPanel';
 import { PrerequisiteGraph } from './PrerequisiteGraph';
 
@@ -23,12 +31,18 @@ const OnboardingDiagnosticModal = React.lazy(() =>
     default: m.OnboardingDiagnosticModal,
   })),
 );
+const PortfolioCertificateDialog = React.lazy(() =>
+  import('../Portfolio/PortfolioCertificateDialog').then((m) => ({
+    default: m.PortfolioCertificateDialog,
+  })),
+);
 
 interface RoadmapViewProps {
   tracks: TrackSummary[];
   progress: ProgressSummary | null;
   alerts?: RadarAlertsResponse | null;
   userId?: number | string;
+  authUser?: AuthUser | null;
   onSelectLesson: (lessonId: string) => void;
   onOpenSimulator: () => void;
   onOpenPractice: (tab: PracticeTab) => void;
@@ -40,6 +54,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
   progress,
   alerts = null,
   userId,
+  authUser = null,
   onSelectLesson,
   onOpenSimulator,
   onOpenPractice,
@@ -47,10 +62,13 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
 }) => {
   const { lang, pick, t } = useLanguage();
   const { state: pedagogy, saveOnboarding, recordMisconception } = usePedagogyState(userId);
+  const dueForPilotReview = reviewDue(pedagogy.checkpoints);
+  const offerPilot = dueForPilotReview || !pedagogy.checkpoints[pilotKey('transfer')]?.correct;
   const [search, setSearch] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'core' | 'specialization'>('all');
   const [showGraph, setShowGraph] = useState<boolean>(true);
   const [diagnosticOpen, setDiagnosticOpen] = useState<boolean>(false);
+  const [portfolioOpen, setPortfolioOpen] = useState<boolean>(false);
 
   const completedMap = useMemo(() => {
     const map = new Map<string, ProgressRecord>();
@@ -137,8 +155,8 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
       pedagogy.onboarding?.recommendedTracks?.includes(track.id),
     );
 
-    const phaseNum = String(track.phase_order);
-    const phasePad = phaseNum.padStart(2, '0');
+    const phaseNum = track.phase_order < 0 ? '00' : String(track.phase_order);
+    const phasePad = track.phase_order < 0 ? '00' : phaseNum.padStart(2, '0');
 
     return (
       <article
@@ -245,12 +263,19 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
         <div className="hero-body">
           <p>{t('heroLead')}</p>
           <div className="hero-actions">
+            {offerPilot && <button type="button" className="btn-primary" onClick={() => onSelectLesson(pilotLesson)}>
+              {dueForPilotReview
+                ? (lang === 'es' ? 'Repasar interferencia' : 'Review interference')
+                : (lang === 'es' ? 'Probar interferencia · 5 min' : 'Try interference · 5 min')}
+            </button>}
             <button
               type="button"
-              className="btn-primary"
+              className={offerPilot ? "btn-secondary" : "btn-primary"}
               onClick={() =>
                 onSelectLesson(
-                  pedagogy.onboarding?.recommendedLessonId || 'math-visual-intuition',
+                  pedagogy.onboarding?.recommendedLessonId ||
+                    recommendedLesson?.lesson.id ||
+                    'pre0-complex-argand',
                 )
               }
             >
@@ -273,6 +298,14 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
             <button type="button" className="btn-secondary" onClick={onOpenSimulator}>
               <FlaskConical size={16} aria-hidden="true" />
               {t('heroLabsBtn')}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setPortfolioOpen(true)}
+            >
+              <Award size={16} aria-hidden="true" />
+              {t('portfolioOpenBtn')}
             </button>
           </div>
         </div>
@@ -330,6 +363,17 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
           </button>
         </section>
       )}
+
+      <DailyStudyQueue
+        tracks={tracks}
+        progress={progress}
+        pedagogy={pedagogy}
+        alerts={alerts}
+        recommendedLesson={recommendedLesson}
+        onSelectLesson={onSelectLesson}
+        onOpenPractice={onOpenPractice}
+        onOpenRadar={onOpenRadar}
+      />
 
       <MisconceptionsPanel
         misconceptions={pedagogy.misconceptions}
@@ -450,7 +494,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
           {[
             { id: 'all', label: t('allFilter') },
-            { id: 'core', label: lang === 'es' ? 'Tronco Común (0–2)' : 'Core (0–2)' },
+            { id: 'core', label: lang === 'es' ? 'Tronco Común (Pre-0 a 2)' : 'Core (Pre-0 to 2)' },
             {
               id: 'specialization',
               label: `${totalSpecCount} ${lang === 'es' ? 'Especializaciones' : 'Specializations'}`,
@@ -500,6 +544,16 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
             onSaveOnboarding={saveOnboarding}
             onRecordMisconception={recordMisconception}
             onStartLesson={onSelectLesson}
+          />
+        )}
+        {portfolioOpen && (
+          <PortfolioCertificateDialog
+            open={portfolioOpen}
+            onClose={() => setPortfolioOpen(false)}
+            tracks={tracks}
+            progress={progress}
+            pedagogy={pedagogy}
+            authUser={authUser}
           />
         )}
       </Suspense>

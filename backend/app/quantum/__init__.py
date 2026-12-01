@@ -19,6 +19,13 @@ from app.quantum.qec_stim import (
     run_stim_decode_sample,
     run_stim_threshold_sweep,
 )
+from app.quantum.qmigrate_service import (
+    QMIGRATE_PRESETS,
+    QmigrateRequest,
+    QmigrateResponse,
+    QmigrateUnavailableError,
+    run_qmigrate,
+)
 from app.quantum.qpu_profiles import (
     QPU_PROFILES,
     build_qpu_coupling_map,
@@ -45,9 +52,13 @@ __all__ = [
     "CodeRunner",
     "LINEAR_ALGEBRA_PRESETS",
     "LocalSubprocessRunner",
+    "QMIGRATE_PRESETS",
     "SANDBOX_TEMPLATES",
     "LinearAlgebraRequest",
     "QaoaPointRequest",
+    "QmigrateRequest",
+    "QmigrateResponse",
+    "QmigrateUnavailableError",
     "QPU_PROFILES",
     "SandboxRequest",
     "SandboxResponse",
@@ -65,6 +76,7 @@ __all__ = [
     "get_qpu_profile",
     "get_vqe_h2_landscape",
     "list_qpu_profiles",
+    "run_qmigrate",
     "run_sandbox",
     "run_stim_decode_sample",
     "run_stim_threshold_sweep",

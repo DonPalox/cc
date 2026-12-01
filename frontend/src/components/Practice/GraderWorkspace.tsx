@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
   GitCompare,
@@ -14,6 +15,7 @@ import {
 import { api } from '../../api/client';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { CodingChallenge, GradeResponse } from '../../types';
+import { buildChallengeNotebook, downloadNotebookFile } from '../../utils/notebookExport';
 import { usePedagogyState } from '../../utils/pedagogyStore';
 import { CodeDiffView } from '../Editor/CodeDiffView';
 import { QuantumCodeEditor } from '../Editor/QuantumCodeEditor';
@@ -236,6 +238,27 @@ export const GraderWorkspace: React.FC<GraderWorkspaceProps> = ({
             >
               <RotateCcw size={14} />
               {t('resetStarterBtn')}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                const nb = buildChallengeNotebook({
+                  challenge,
+                  code,
+                  lang,
+                  gradeResult: result,
+                });
+                downloadNotebookFile(nb, `${challenge.id}.ipynb`);
+              }}
+              title={
+                lang === 'es'
+                  ? 'Descargar como Jupyter Notebook (.ipynb) con el reporte del grader'
+                  : 'Download as Jupyter Notebook (.ipynb) with grader report'
+              }
+            >
+              <Download size={14} />
+              {lang === 'es' ? 'Exportar .ipynb' : 'Export .ipynb'}
             </button>
             {revealedHints < challenge.hints.length && (
               <button

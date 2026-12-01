@@ -489,6 +489,39 @@ def run_sandbox(req: SandboxRequest, timeout_seconds: int = 10) -> SandboxRespon
 
 
 SANDBOX_TEMPLATES: dict[str, dict[str, Any]] = {
+    "pre0_numpy_quantum_kit": {
+        "id": "pre0_numpy_quantum_kit",
+        "title": {
+            "es": "Pre-Fase 0: Toolkit Cuántico Puro en NumPy (Euler, Adjunto y Kronecker)",
+            "en": "Pre-Phase 0: Pure NumPy Quantum Toolkit (Euler, Adjoint & Kronecker)",
+        },
+        "code": (
+            "import math\n"
+            "import numpy as np\n\n"
+            "ket0 = np.array([1.0, 0.0], dtype=complex)\n"
+            "ket1 = np.array([0.0, 1.0], dtype=complex)\n"
+            "H = np.array([[1.0, 1.0], [1.0, -1.0]], dtype=complex) / math.sqrt(2.0)\n"
+            "phase = np.exp(1j * math.pi / 3.0)\n"
+            "psi = (ket0 + phase * ket1) / math.sqrt(2.0)\n"
+            "print('Norm check <psi|psi>:', round(float(abs(np.vdot(psi, psi))), 6))\n\n"
+            "CNOT = np.array([\n"
+            "    [1, 0, 0, 0],\n"
+            "    [0, 1, 0, 0],\n"
+            "    [0, 0, 0, 1],\n"
+            "    [0, 0, 1, 0],\n"
+            "], dtype=complex)\n"
+            "prod = np.kron(H @ ket0, ket0)\n"
+            "bell = CNOT @ prod\n"
+            "probs = {\n"
+            "    '00': round(float(abs(bell[0]) ** 2), 4),\n"
+            "    '01': round(float(abs(bell[1]) ** 2), 4),\n"
+            "    '10': round(float(abs(bell[2]) ** 2), 4),\n"
+            "    '11': round(float(abs(bell[3]) ** 2), 4),\n"
+            "}\n"
+            "print('KRON_BELL_OK probs:', probs)\n"
+            "chart = {'title': 'Bell |Phi+> Probabilities in Pure NumPy', 'labels': list(probs.keys()), 'values': list(probs.values())}\n"
+        ),
+    },
     "bell_aer": {
         "id": "bell_aer",
         "title": {"es": "Qiskit 2.x: Par de Bell con AerSimulator", "en": "Qiskit 2.x: Bell Pair with AerSimulator"},

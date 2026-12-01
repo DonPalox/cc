@@ -5,6 +5,11 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import type { AiConfigStatus, ThemePreference } from '../../types';
 import { hydratePedagogyFromServer } from '../../utils/pedagogyStore';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 interface SettingsDialogProps {
   open: boolean;
   onClose: () => void;
@@ -45,6 +50,15 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
   const [systemDark, setSystemDark] = useState<boolean>(() =>
     window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
+  const supportsWebInstall =
+    typeof window !== 'undefined' &&
+    typeof (Navigator.prototype as unknown as { install?: () => Promise<void> }).install ===
+      'function';
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [installDone, setInstallDone] = useState<boolean>(false);
+  const [installBusy, setInstallBusy] = useState<boolean>(false);
+  const [installStatus, setInstallStatus] = useState<string>('');
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -52,6 +66,50 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const showInstallControl = !installDone && (supportsWebInstall || deferredInstallPrompt !== null);
+
+  const handleInstallApp = async () => {
+    if (installBusy) return;
+    setInstallBusy(true);
+    setInstallStatus('');
+    try {
+      if (supportsWebInstall) {
+        const navInstall = (navigator as unknown as { install: () => Promise<void> }).install;
+        await navInstall.call(navigator);
+        setInstallStatus(t('pwaInstallSuccess'));
+        setInstallDone(true);
+      } else if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        setDeferredInstallPrompt(null);
+        await promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
+        if (outcome === 'accepted') {
+          setInstallStatus(t('pwaInstallSuccess'));
+          setInstallDone(true);
+        } else {
+          setInstallStatus(t('pwaInstallAborted'));
+        }
+      }
+    } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError') {
+        setInstallStatus(t('pwaInstallAborted'));
+      } else {
+        setInstallStatus(t('pwaInstallError'));
+      }
+    } finally {
+      setInstallBusy(false);
+    }
+  };
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -168,7 +226,9 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
     try {
       const raw = JSON.parse(await file.text());
       const res = await api.importSnapshot(raw, 'merge');
-      await hydratePedagogyFromServer(userId, 'merge');
+      if (userId !== undefined && String(userId).trim() !== '') {
+        await hydratePedagogyFromServer(userId, 'merge');
+      }
       setStatusMsg({
         ok: true,
         msg:
@@ -532,6 +592,29 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
             </button>
           )}
         </section>
+
+        {(showInstallControl || installStatus) && (
+          <section className="callout-box" style={{ margin: 0 }}>
+            <strong style={{ display: 'block', marginBottom: '0.35rem' }}>
+              {t('pwaInstallTitle')}
+            </strong>
+            {showInstallControl && (
+              <button
+                type="button"
+                className="btn-primary"
+                aria-disabled={installBusy ? 'true' : undefined}
+                onClick={() => void handleInstallApp()}
+              >
+                {t('pwaInstallBtn')}
+              </button>
+            )}
+            {installStatus && (
+              <p role="status" style={{ margin: '0.5rem 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                {installStatus}
+              </p>
+            )}
+          </section>
+        )}
       </div>
 
       <div className="dialog-footer">

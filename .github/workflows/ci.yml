@@ -24,6 +24,18 @@ jobs:
         run: uv run alembic heads
       - name: Run pytest suite
         run: uv run pytest -v
+      - name: Verify standalone app boot and qmigrate response
+        run: |
+          uv run python -c "
+          from pathlib import Path
+          import sys, qmigrate
+          from app.main import app
+          from app.quantum.qmigrate_service import QmigrateRequest, run_qmigrate
+          assert Path(qmigrate.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()), qmigrate.__file__
+          res = run_qmigrate(QmigrateRequest(code='from qiskit import QuantumCircuit\nqc = QuantumCircuit(2)\nqc.cnot(0, 1)\n'))
+          assert res.changed and '.cx(' in res.migrated
+          assert app.title
+          "
 
   frontend:
     runs-on: ubuntu-latest

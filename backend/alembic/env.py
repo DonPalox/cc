@@ -14,7 +14,7 @@ from app.db.models import Base
 
 config = context.config
 
-if config.config_file_name is not None:
+if config.config_file_name is not None and not config.attributes.get("skip_logging_config", False):
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
@@ -55,6 +55,17 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    provided_connection = config.attributes.get("connection")
+    if provided_connection is not None:
+        context.configure(
+            connection=provided_connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+        )
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     cfg_section = config.get_section(config.config_ini_section, {})
     cfg_section["sqlalchemy.url"] = _resolve_url()
     connectable = engine_from_config(

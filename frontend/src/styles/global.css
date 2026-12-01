@@ -13,6 +13,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size-adjust: from-font;
   line-height: 1.6;
   min-height: 100vh;
 }
@@ -23,6 +24,7 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: var(--heading-weight);
+  font-size-adjust: from-font;
   line-height: 1.2;
   margin-top: 0;
   text-wrap: balance;
@@ -45,6 +47,7 @@ kbd,
 samp,
 pre {
   font-family: var(--font-mono);
+  font-size-adjust: from-font;
 }
 
 a {
@@ -861,6 +864,52 @@ dialog::backdrop {
   gap: 0.75rem;
 }
 
+.kbd-shortcut {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
+.search-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 46dvh;
+  overflow-y: auto;
+}
+
+.search-result-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search-result-btn:hover,
+.search-result-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.search-eq-preview {
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
 /* Quiz & Radar Cards */
 .quiz-option {
   display: flex;
@@ -1542,4 +1591,63 @@ dialog::backdrop {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.daily-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.85rem;
+}
+
+.daily-queue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+
+.certificate-sheet {
+  padding: 1.15rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+@media print {
+  body:has(dialog.certificate-dialog[open]) .topbar,
+  body:has(dialog.certificate-dialog[open]) .app-footer,
+  body:has(dialog.certificate-dialog[open]) .skip-link,
+  .no-print {
+    display: none !important;
+  }
+
+  body:has(dialog.certificate-dialog[open]) * {
+    visibility: hidden;
+  }
+
+  body:has(dialog.certificate-dialog[open]) dialog.certificate-dialog,
+  body:has(dialog.certificate-dialog[open]) dialog.certificate-dialog * {
+    visibility: visible;
+  }
+
+  body:has(dialog.certificate-dialog[open]) dialog.certificate-dialog {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
+    color: #1d1b17;
+  }
+
+  body:has(dialog.certificate-dialog[open]) .certificate-dialog .dialog-body {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
 }

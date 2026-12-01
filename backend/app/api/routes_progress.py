@@ -179,6 +179,47 @@ async def get_progress_summary(
     return await compute_learner_summary(session, current_user.id)
 
 
+class SkipAnswers(BaseModel):
+    answers: dict[str, int]
+
+
+def _skip_questions(lesson_id: str):
+    lesson = get_lesson(lesson_id)
+    if lesson is None:
+        raise HTTPException(status_code=404, detail="Unknown lesson")
+    # Include a reasoning item and sample across the lesson quiz.
+    reasoning = next((q for q in lesson.quiz if q.tier2_options), lesson.quiz[0])
+    others = [q for q in lesson.quiz if q.id != reasoning.id]
+    return [reasoning, others[0], *([others[-1]] if len(others) > 1 else [])]
+
+
+@router.get("/lessons/{lesson_id}/skip-exam")
+async def skip_exam(lesson_id: str, current_user: UserProfile = Depends(get_current_user)):
+    questions = _skip_questions(lesson_id)
+    return {"questions": [q.model_dump(include={
+        "id", "prompt", "options", "tier2_prompt", "tier2_options",
+    }) for q in questions]}
+
+
+@router.post("/lessons/{lesson_id}/skip-exam")
+async def grade_skip_exam(
+    lesson_id: str, payload: SkipAnswers, session: AsyncSession = Depends(get_session),
+    current_user: UserProfile = Depends(get_current_user),
+):
+    questions = _skip_questions(lesson_id)
+    correct = [
+        payload.answers.get(q.id) == q.correct_index and (
+            not q.tier2_options or payload.answers.get(q.id + ":reason") == q.tier2_correct_index
+        )
+        for q in questions
+    ]
+    passed = all(correct)
+    if passed:
+        repo = AcademyRepository(session, user_id=current_user.id)
+        await repo.upsert_progress(lesson_id=lesson_id, completed=True)
+    return {"passed": passed, "correct": sum(correct), "total": len(questions)}
+
+
 @router.put("/lessons/{lesson_id}")
 async def update_lesson_progress(
     lesson_id: str,

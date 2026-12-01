@@ -45,6 +45,9 @@ const SettingsDialog = React.lazy(() =>
 const InstructorView = React.lazy(() =>
   import('./components/Instructor/InstructorView').then((m) => ({ default: m.InstructorView })),
 );
+const GlobalSearchDialog = React.lazy(() =>
+  import('./components/Search/GlobalSearchDialog').then((m) => ({ default: m.GlobalSearchDialog })),
+);
 
 interface ErrorBoundaryState {
   error: Error | null;
@@ -148,8 +151,10 @@ export const App: React.FC = () => {
   const [authSession, setAuthSession] = useState<AuthSessionResponse | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [offlineMode, setOfflineMode] = useState<boolean>(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [theme, setTheme] = useState<ThemePreference>(readStoredTheme);
 
   const applyLocation = useCallback((loc: AppLocation) => {
@@ -198,7 +203,7 @@ export const App: React.FC = () => {
       setTracks(trRes.tracks);
       setProgress(prRes);
       if (alertRes) setRadarAlerts(alertRes);
-      if (!skipPedagogyHydrate) {
+      if (!skipPedagogyHydrate && pedagogyUserId) {
         void hydratePedagogyFromServer(pedagogyUserId);
       }
     } catch (err) {
@@ -206,15 +211,34 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  const refreshProgress = useCallback(() => {
+    void loadData(authSession?.user?.id, true);
+  }, [loadData, authSession?.user?.id]);
+
   const bootstrapSession = useCallback(async () => {
     setSessionError(null);
     try {
       const sess = await api.getAuthSession();
+      setOfflineMode(false);
       setAuthSession(sess);
       if (sess.authenticated) {
         await loadData(sess.user?.id);
       }
     } catch (err) {
+      try {
+        const cachedTracks = await api.getTracks();
+        if (cachedTracks.tracks.length > 0) {
+          setTracks(cachedTracks.tracks);
+          setAuthSession(null);
+          setProgress(null);
+          setOfflineMode(true);
+          setSessionError(null);
+          return;
+        }
+      } catch {
+        // No cached curriculum available; surface unreachable error below.
+      }
+      setOfflineMode(false);
       setAuthSession(null);
       setSessionError(err instanceof Error ? err.message : String(err));
     }
@@ -246,26 +270,8 @@ export const App: React.FC = () => {
   }, [route, selectedLessonId, t]);
 
   useEffect(() => {
-    let active = true;
-    setSessionError(null);
-    api
-      .getAuthSession()
-      .then(async (sess) => {
-        if (!active) return;
-        setAuthSession(sess);
-        if (sess.authenticated) {
-          await loadData(sess.user?.id);
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        setAuthSession(null);
-        setSessionError(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      active = false;
-    };
-  }, [loadData]);
+    void bootstrapSession();
+  }, [bootstrapSession]);
 
   useEffect(() => {
     applyColorSchemeMeta(theme);
@@ -345,6 +351,18 @@ export const App: React.FC = () => {
     authSession?.user?.id === 'local-default' || authSession?.user?.role === 'instructor',
   );
 
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (blockedByAuth) return;
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [blockedByAuth]);
+
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link visually-hidden">
@@ -358,7 +376,8 @@ export const App: React.FC = () => {
         }}
         overallPercent={progress?.overall.percent ?? 0}
         completedCount={progress?.overall.completed ?? 0}
-        totalCount={progress?.overall.total ?? 43}
+        totalCount={progress?.overall.total ?? 46}
+        onOpenSearch={() => setSearchOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
         authSession={authSession}
         onLogout={handleLogout}
@@ -379,18 +398,19 @@ export const App: React.FC = () => {
               {t('retryBtn')}
             </button>
           </div>
-        ) : !authSession ? (
+        ) : !authSession && !offlineMode ? (
           <div className="card-panel">
             <p style={{ color: 'var(--text-muted)', margin: 0 }}>{t('loadingApp')}</p>
           </div>
         ) : blockedByAuth ? (
           <AuthGate
-            sessionInfo={authSession}
+            sessionInfo={authSession!}
             notice={authNotice}
             onAuthenticated={async (user) => {
               setAuthNotice(null);
+              setOfflineMode(false);
               setAuthSession({
-                ...authSession,
+                ...authSession!,
                 authenticated: true,
                 has_any_profiles: true,
                 user,
@@ -400,10 +420,32 @@ export const App: React.FC = () => {
           />
         ) : (
           <>
+            {offlineMode && (
+              <div
+                className="card-panel"
+                role="status"
+                style={{
+                  marginBottom: '1rem',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  flexWrap: 'wrap',
+                  borderColor: 'var(--amber)',
+                }}
+              >
+                <span style={{ color: 'var(--amber)', fontSize: '0.88rem', fontWeight: 600 }}>
+                  {t('offlineReadOnlyBanner')}
+                </span>
+                <button type="button" className="btn-secondary" onClick={() => void bootstrapSession()}>
+                  {t('reconnectBtn')}
+                </button>
+              </div>
+            )}
             {dataError && (
               <div className="card-panel" role="alert" style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                 <span style={{ color: 'var(--rose)', fontSize: '0.88rem' }}>{dataError}</span>
-                <button type="button" className="btn-secondary" onClick={() => void loadData()}>
+                <button type="button" className="btn-secondary" onClick={() => void loadData(authSession?.user?.id)}>
                   {t('retryBtn')}
                 </button>
               </div>
@@ -415,6 +457,7 @@ export const App: React.FC = () => {
                 progress={progress}
                 alerts={radarAlerts}
                 userId={authSession?.user?.id}
+                authUser={authSession?.user ?? null}
                 onSelectLesson={openLesson}
                 onOpenSimulator={() => navigateTo({ route: 'labs', labId: 'circuit' })}
                 onOpenPractice={(tab) => openPractice(tab, null)}
@@ -436,46 +479,91 @@ export const App: React.FC = () => {
                 }
               >
                 {route === 'lesson' && (
-                  <LessonView
+                  <LessonView key={`${authSession?.user?.id}:${selectedLessonId}`}
                     lessonId={selectedLessonId}
                     progress={progress}
                     tracks={tracks}
                     userId={authSession?.user?.id}
+                    offlineMode={offlineMode}
                     onBack={() => navigateTo({ route: 'roadmap' })}
-                    onProgressUpdated={loadData}
+                    onProgressUpdated={refreshProgress}
                     onSelectLesson={openLesson}
                     onOpenChallengeInPractice={(cid) => openPractice('grader', cid)}
                     onOpenCodeInSandbox={openCodeInSandbox}
                   />
                 )}
 
-                {route === 'practice' && (
-                  <PracticeView
-                    tracks={tracks}
-                    initialTab={practiceTab}
-                    initialChallengeId={practiceChallengeId}
-                    userId={authSession?.user?.id}
-                    onPracticeUpdated={loadData}
-                    onLocationChange={(tab, cid) =>
-                      navigateTo({ route: 'practice', practiceTab: tab, challengeId: cid }, true)
-                    }
-                  />
-                )}
+                {route === 'practice' &&
+                  (offlineMode ? (
+                    <div className="card-panel" role="status">
+                      <p style={{ color: 'var(--text-muted)', marginTop: 0 }}>
+                        {t('offlineViewUnavailable')}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => navigateTo({ route: 'roadmap' })}
+                      >
+                        {t('backToRoadmap')}
+                      </button>
+                    </div>
+                  ) : (
+                    <PracticeView
+                      tracks={tracks}
+                      initialTab={practiceTab}
+                      initialChallengeId={practiceChallengeId}
+                      userId={authSession?.user?.id}
+                      onPracticeUpdated={refreshProgress}
+                      onLocationChange={(tab, cid) =>
+                        navigateTo({ route: 'practice', practiceTab: tab, challengeId: cid }, true)
+                      }
+                    />
+                  ))}
 
-                {route === 'labs' && (
-                  <LabsView
-                    initialLab={labTab}
-                    onLabChange={(nextLab) => navigateTo({ route: 'labs', labId: nextLab }, true)}
-                    sandboxInitialCode={sandboxInitialCode}
-                    sandboxCodeSource={sandboxCodeSource}
-                    savedCircuits={progress?.circuits || []}
-                    onSavedCircuitsChanged={loadData}
-                  />
-                )}
+                {route === 'labs' &&
+                  (offlineMode ? (
+                    <div className="card-panel" role="status">
+                      <p style={{ color: 'var(--text-muted)', marginTop: 0 }}>
+                        {t('offlineViewUnavailable')}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => navigateTo({ route: 'roadmap' })}
+                      >
+                        {t('backToRoadmap')}
+                      </button>
+                    </div>
+                  ) : (
+                    <LabsView
+                      initialLab={labTab}
+                      onLabChange={(nextLab) => navigateTo({ route: 'labs', labId: nextLab }, true)}
+                      sandboxInitialCode={sandboxInitialCode}
+                      sandboxCodeSource={sandboxCodeSource}
+                      savedCircuits={progress?.circuits || []}
+                      onSavedCircuitsChanged={refreshProgress}
+                    />
+                  ))}
 
                 {route === 'hardware' && <HardwareTable />}
 
-                {route === 'radar' && <RadarView tracks={tracks} isInstructor={isInstructor} />}
+                {route === 'radar' &&
+                  (offlineMode ? (
+                    <div className="card-panel" role="status">
+                      <p style={{ color: 'var(--text-muted)', marginTop: 0 }}>
+                        {t('offlineViewUnavailable')}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => navigateTo({ route: 'roadmap' })}
+                      >
+                        {t('backToRoadmap')}
+                      </button>
+                    </div>
+                  ) : (
+                    <RadarView tracks={tracks} isInstructor={isInstructor} />
+                  ))}
 
                 {route === 'instructor' &&
                   (isInstructor ? (
@@ -545,6 +633,22 @@ export const App: React.FC = () => {
             }
             isInstructor={isInstructor}
             onOpenInstructor={() => navigateTo({ route: 'instructor' })}
+          />
+        )}
+        {searchOpen && (
+          <GlobalSearchDialog
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelectLesson={openLesson}
+            onSelectChallenge={(kind, cid) =>
+              openPractice(kind === 'capstone' ? 'capstones' : 'grader', cid)
+            }
+            onSelectParsons={() => openPractice('parsons', null)}
+            onSelectExam={() => openPractice('exams', null)}
+            onSelectRadar={() => {
+              navigateTo({ route: 'radar' });
+              scrollToTop();
+            }}
           />
         )}
       </Suspense>

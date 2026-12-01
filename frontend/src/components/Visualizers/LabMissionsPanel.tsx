@@ -82,7 +82,12 @@ function checkAutoVerified(mission: LabMission, liveState: LiveLabState): boolea
         const combined = sim.statevector
           .filter((a) => expectedOutcomes.includes(a.bitstring))
           .reduce((acc, a) => acc + a.prob, 0);
-        return combined >= minCombined;
+        if (combined < minCombined) return false;
+        if (params.min_nonzero_states !== undefined) {
+          const nonzeroCount = sim.statevector.filter((a) => a.prob > 0.05).length;
+          if (nonzeroCount < Number(params.min_nonzero_states)) return false;
+        }
+        return true;
       }
 
       if (!targetBs && !targetBs2) {
@@ -177,14 +182,13 @@ function checkAutoVerified(mission: LabMission, liveState: LiveLabState): boolea
       const res = liveState.linalg?.result;
       if (!res) return false;
       const ma = res.matrix_analysis as { is_unitary?: boolean; is_hermitian?: boolean } | undefined;
-      const ip = res.inner_product as { re?: number; im?: number; overlap_prob?: number } | undefined;
       if (params.require_unitary && !ma?.is_unitary) return false;
       if (params.require_non_unitary && ma?.is_unitary) return false;
       if (params.require_hermitian && !ma?.is_hermitian) return false;
       if (params.require_non_hermitian && ma?.is_hermitian) return false;
       if (params.require_orthogonal) {
-        if (!ip) return false;
-        const overlap = Number(ip.overlap_prob ?? Math.hypot(ip.re ?? 1, ip.im ?? 1));
+        if (res.is_orthogonal === false) return false;
+        const overlap = Number(res.overlap_probability ?? 1);
         if (overlap > Number(params.max_overlap ?? 1e-4)) return false;
       }
       return true;

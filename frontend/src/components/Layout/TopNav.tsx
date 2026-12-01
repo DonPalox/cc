@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LogOut, Moon, Settings, Sun } from 'lucide-react';
+import { LogOut, Moon, Search, Settings, Sun } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import type { AuthSessionResponse, ThemePreference } from '../../types';
 
@@ -11,6 +11,7 @@ interface TopNavProps {
   overallPercent: number;
   completedCount: number;
   totalCount: number;
+  onOpenSearch: () => void;
   onOpenSettings: () => void;
   authSession?: AuthSessionResponse | null;
   onLogout?: () => void;
@@ -24,6 +25,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   overallPercent,
   completedCount,
   totalCount,
+  onOpenSearch,
   onOpenSettings,
   authSession,
   onLogout,
@@ -192,6 +194,18 @@ export const TopNav: React.FC<TopNavProps> = ({
               EN
             </button>
           </div>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onOpenSearch}
+            aria-label={`${t('searchBtn')} (${t('searchShortcut')})`}
+            title={`${t('searchBtn')} (${t('searchShortcut')})`}
+          >
+            <Search size={15} aria-hidden="true" />
+            <span>{t('searchBtn')}</span>
+            <kbd className="kbd-shortcut">{t('searchShortcut')}</kbd>
+          </button>
 
           <button
             type="button"

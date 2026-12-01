@@ -146,7 +146,7 @@ const PROFILES: Array<{
       es: 'Empieza por intuición visual de interferencia y relojes de fase antes de pasar a matrices y Qiskit.',
       en: 'Start with visual interference intuition and phase clocks before diving into matrices and Qiskit.',
     },
-    tracks: ['core-math', 'core-qm', 'core-programming'],
+    tracks: ['core-pre0', 'core-math', 'core-qm', 'core-programming'],
   },
   {
     id: 'software-engineer',
@@ -226,7 +226,7 @@ export const OnboardingDiagnosticModal: React.FC<OnboardingDiagnosticModalProps>
       onRecordMisconception(item.misconceptionTag, targetLesson, ok);
     }
 
-    let recommendedLessonId = 'math-visual-intuition';
+    let recommendedLessonId = 'pre0-complex-argand';
     if (score >= 7) {
       recommendedLessonId =
         profileId === 'security-crypto'
@@ -237,8 +237,11 @@ export const OnboardingDiagnosticModal: React.FC<OnboardingDiagnosticModalProps>
     } else if (score >= 4) {
       recommendedLessonId =
         answers['diag-6-kickback'] === 0 ? 'qm-entanglement-teleport' : 'qm-postulates-bloch';
-    } else if (answers['diag-1-interference'] === 0) {
-      recommendedLessonId = 'math-complex-braket';
+    } else if (score >= 2) {
+      recommendedLessonId =
+        answers['diag-1-interference'] === 0 ? 'math-complex-braket' : 'math-visual-intuition';
+    } else if (answers['diag-2-bra'] === 0) {
+      recommendedLessonId = 'pre0-vectors-matrices';
     }
 
     const prof = PROFILES.find((p) => p.id === profileId) ?? PROFILES[0];
