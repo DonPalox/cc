@@ -36,14 +36,24 @@ class VerificationReport:
     migrated_check: ExecutionCheck
     legacy_check: ExecutionCheck | None = None
     original_failed_on_modern: bool | None = None
+    circuit_equivalent: bool | None = None
     notes: list[str] | None = None
 
     @property
     def is_fixed(self) -> bool:
-        """True if the code was broken on modern Qiskit before, and is now working."""
-        if self.original_failed_on_modern is True and self.migrated_success:
-            return True
-        return self.migrated_success
+        """True only if the original code failed on modern Qiskit and migrated code now succeeds."""
+        return self.original_failed_on_modern is True and self.migrated_success
+
+    @property
+    def status(self) -> str:
+        """Unambiguous outcome: 'fixed' | 'already_working' | 'executed' | 'failed'."""
+        if not self.migrated_success:
+            return "failed"
+        if self.original_failed_on_modern is True:
+            return "fixed"
+        if self.original_failed_on_modern is False:
+            return "already_working"
+        return "executed"
 
 
 def run_code_in_python(

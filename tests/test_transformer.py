@@ -106,3 +106,81 @@ from qiskit.pulse import Play
     assert len(res.manual) >= 2
     rule_names = {f.rule for f in res.manual}
     assert "removed-api" in rule_names
+
+
+def test_diagonal_on_known_circuit_rewrites():
+    code = """from qiskit import QuantumCircuit
+qc = QuantumCircuit(2)
+qc.diagonal([1, 1], [0])
+"""
+    res = migrate_source(code)
+    assert res.changed
+    assert "from qiskit.circuit.library import DiagonalGate" in res.migrated
+    assert "qc.append(DiagonalGate([1, 1]), [0])" in res.migrated
+    assert len(res.manual) == 0
+
+
+def test_diagonal_on_typed_param_rewrites():
+    code = """from qiskit import QuantumCircuit
+def build(qc: QuantumCircuit):
+    qc.diagonal([1, 1], [0])
+"""
+    res = migrate_source(code)
+    assert res.changed
+    assert "qc.append(DiagonalGate([1, 1]), [0])" in res.migrated
+
+
+def test_diagonal_on_local_class_not_rewritten():
+    code = """from qiskit import QuantumCircuit
+class Report:
+    def diagonal(self, a, b):
+        return []
+Report().diagonal([], [])
+"""
+    res = migrate_source(code)
+    assert not res.changed
+    assert len(res.manual) == 0
+
+
+def test_diagonal_on_unknown_call_preserved_and_flagged():
+    code = """from qiskit import QuantumCircuit
+Report().diagonal([], [])
+"""
+    res = migrate_source(code)
+    assert not res.changed
+    assert "Report().diagonal([], [])" in res.migrated
+    assert len(res.manual) == 1
+    assert res.manual[0].rule == "circuit-method"
+
+
+def test_diagonal_on_numpy_not_rewritten():
+    code = """import numpy as np
+from qiskit import QuantumCircuit
+np.diagonal([[1, 0], [0, 1]], 0)
+"""
+    res = migrate_source(code)
+    assert not res.changed
+    assert len(res.manual) == 0
+
+
+def test_ambiguous_i_and_hamiltonian_on_unknown_var_flagged_not_rewritten():
+    code = """from qiskit import QuantumCircuit
+def f(obj):
+    obj.i(0)
+    obj.hamiltonian(h, t, [0])
+"""
+    res = migrate_source(code)
+    assert not res.changed
+    assert len(res.manual) == 2
+
+
+def test_helper_function_qiskit_specific_method_still_rewrites():
+    code = """from qiskit import QuantumCircuit
+def build(qc):
+    qc.cnot(0, 1)
+    qc.u1(1.5, 0)
+"""
+    res = migrate_source(code)
+    assert res.changed
+    assert "qc.cx(0, 1)" in res.migrated
+    assert "qc.p(1.5, 0)" in res.migrated

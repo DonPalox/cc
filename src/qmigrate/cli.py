@@ -84,16 +84,25 @@ def collect_target_files(paths: Sequence[str | Path]) -> list[Path]:
 # Subcommand handlers
 # --------------------------------------------------------------------------------------
 
+EXIT_OK = 0
+EXIT_FINDINGS = 1
+EXIT_ERROR = 2
+
+
+def _has_file_parse_error(res: MigrationResult) -> bool:
+    return any(f.kind == "manual" and f.rule == "parse-error" and f.cell is None for f in res.findings)
+
 
 def cmd_scan(args: argparse.Namespace) -> int:
     files = collect_target_files(args.paths)
     if not files:
         print("No Python (.py) or Jupyter notebook (.ipynb) files found to scan.")
-        return 0
+        return EXIT_OK
 
     print(bold(f"\n[SCAN] Scanning {len(files)} file(s) for legacy Qiskit patterns...\n"))
     changed_count = 0
     manual_count = 0
+    error_count = 0
     all_requires: set[str] = set()
 
     for path in files:
@@ -101,8 +110,12 @@ def cmd_scan(args: argparse.Namespace) -> int:
         try:
             res = migrate_path(path)
         except Exception as e:
+            error_count += 1
             print(f"[{red('ERROR')}] {rel}: failed to parse ({e})")
             continue
+
+        if _has_file_parse_error(res):
+            error_count += 1
 
         all_requires.update(res.requires)
 
@@ -130,24 +143,38 @@ def cmd_scan(args: argparse.Namespace) -> int:
     print(f"  • Total files scanned: {len(files)}")
     print(f"  • Files auto-migratable: {yellow(str(changed_count))}")
     print(f"  • Files needing manual attention: {red(str(manual_count))}")
+    if error_count:
+        print(f"  • Files with read/parse errors: {red(str(error_count))}")
 
     if all_requires:
         print("\n" + bold("Required packages to install for modern Qiskit:"))
         print(f"  {cyan('pip install ' + ' '.join(sorted(all_requires)))}")
 
-    return 1 if (changed_count > 0 or manual_count > 0) else 0
+    if error_count > 0:
+        return EXIT_ERROR
+    return EXIT_FINDINGS if (changed_count > 0 or manual_count > 0) else EXIT_OK
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
     files = collect_target_files(args.paths)
     if not files:
         print("No files found.")
-        return 0
+        return EXIT_OK
 
     has_diff = False
+    error_count = 0
     for path in files:
         rel = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
-        res = migrate_path(path)
+        try:
+            res = migrate_path(path)
+        except Exception as e:
+            error_count += 1
+            print(f"[{red('ERROR')}] {rel}: failed to parse ({e})")
+            continue
+        if _has_file_parse_error(res):
+            error_count += 1
+            print(f"[{red('ERROR')}] {rel}: failed to parse")
+            continue
         if not res.changed:
             continue
 
@@ -167,19 +194,31 @@ def cmd_diff(args: argparse.Namespace) -> int:
             else:
                 sys.stdout.write(line)
 
-    return 1 if has_diff else 0
+    if error_count > 0:
+        return EXIT_ERROR
+    return EXIT_FINDINGS if has_diff else EXIT_OK
 
 
 def cmd_apply(args: argparse.Namespace) -> int:
     files = collect_target_files(args.paths)
     if not files:
         print("No files found.")
-        return 0
+        return EXIT_OK
 
     applied_count = 0
+    error_count = 0
     for path in files:
         rel = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
-        res = migrate_path(path)
+        try:
+            res = migrate_path(path)
+        except Exception as e:
+            error_count += 1
+            print(f"[{red('ERROR')}] {rel}: failed to parse ({e})")
+            continue
+        if _has_file_parse_error(res):
+            error_count += 1
+            print(f"[{red('ERROR')}] {rel}: failed to parse; skipped")
+            continue
         if not res.changed:
             continue
 
@@ -193,14 +232,14 @@ def cmd_apply(args: argparse.Namespace) -> int:
         print(f"[{green('UPDATED')}] {rel}")
 
     print(bold(f"\nSuccessfully migrated {applied_count} file(s)."))
-    return 0
+    return EXIT_ERROR if error_count > 0 else EXIT_OK
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
     files = collect_target_files(args.paths)
     if not files:
         print("No files found.")
-        return 0
+        return EXIT_OK
 
     leg_py = args.legacy_python or find_legacy_python()
     print(bold(f"\n[VERIFY] Verifying {len(files)} file(s) under installed Qiskit runtime..."))
@@ -209,14 +248,25 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
     success_count = 0
     failed_count = 0
+    error_count = 0
 
     for path in files:
         rel = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
-        report = verify_file(path, legacy_python=leg_py, timeout=args.timeout)
+        try:
+            report = verify_file(path, legacy_python=leg_py, timeout=args.timeout)
+        except Exception as e:
+            error_count += 1
+            print(f"\n[{red('ERROR')}] {bold(str(rel))}: failed to read/parse ({e})")
+            continue
 
         if report.migrated_success:
             success_count += 1
-            status = green("PASS (FIXED)") if report.original_failed_on_modern else green("PASS")
+            if report.is_fixed:
+                status = green("PASS (FIXED)")
+            elif report.status == "already_working":
+                status = green("PASS (ALREADY WORKING)")
+            else:
+                status = green("PASS")
             print(f"\n[{status}] {bold(str(rel))} ({report.migrated_check.duration_s:.2f}s)")
             for note in report.notes or []:
                 print(f"  [ok] {note}")
@@ -232,8 +282,12 @@ def cmd_verify(args: argparse.Namespace) -> int:
     print(bold("Verification Summary:"))
     print(f"  * Passed: {green(str(success_count))}")
     print(f"  * Failed: {red(str(failed_count)) if failed_count else '0'}")
+    if error_count:
+        print(f"  * Errors: {red(str(error_count))}")
 
-    return 1 if failed_count > 0 else 0
+    if error_count > 0:
+        return EXIT_ERROR
+    return EXIT_FINDINGS if failed_count > 0 else EXIT_OK
 
 
 # --------------------------------------------------------------------------------------

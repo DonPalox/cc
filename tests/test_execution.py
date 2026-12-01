@@ -100,5 +100,27 @@ assert counts == {'1': 50}
         assert report.original_failed_on_modern is True
         assert report.migrated_success is True
         assert report.is_fixed is True
+        assert report.status == "fixed"
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
+def test_verify_file_already_working_is_not_fixed():
+    modern_code = """from qiskit import QuantumCircuit
+qc = QuantumCircuit(1)
+qc.x(0)
+assert qc.num_qubits == 1
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
+        f.write(modern_code)
+        temp_path = Path(f.name)
+
+    try:
+        report = verify_file(temp_path)
+        assert report.migrated_success is True
+        assert report.original_failed_on_modern is False
+        assert report.is_fixed is False
+        assert report.status == "already_working"
+        assert report.circuit_equivalent is None
     finally:
         temp_path.unlink(missing_ok=True)

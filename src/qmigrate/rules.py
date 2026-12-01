@@ -210,6 +210,21 @@ METHOD_MANUAL: dict[str, str] = {
     "add_calibration": "QuantumCircuit.add_calibration was removed in Qiskit 2.0 (pulse removal).",
 }
 
+# Methods whose names frequently collide with non-Qiskit APIs (e.g., numpy, custom classes).
+# Only auto-rewritten when the receiver is identified as a QuantumCircuit; otherwise preserved
+# and flagged for manual review (unless the receiver is a known non-circuit object).
+AMBIGUOUS_AUTO_METHODS: set[str] = {"diagonal", "hamiltonian", "i", "squ"}
+
+# QuantumCircuit methods that return a QuantumCircuit (used for receiver tracking).
+CIRCUIT_RETURNING_METHODS: set[str] = {
+    "copy", "decompose", "inverse", "compose", "reverse_bits",
+    "remove_final_measurements", "power", "repeat", "control",
+    "assign_parameters", "bind_parameters",
+}
+
+# QuantumCircuit classmethods that construct a QuantumCircuit.
+CIRCUIT_CLASSMETHODS: set[str] = {"from_qasm_str", "from_qasm_file"}
+
 # --------------------------------------------------------------------------------------
 # execute() argument routing
 # --------------------------------------------------------------------------------------

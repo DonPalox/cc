@@ -143,6 +143,8 @@ def migrate_source(code: str, path: str | None = None) -> MigrationResult:
 
 def migrate_notebook_text(text: str, path: str | None = None) -> MigrationResult:
     nb = json.loads(text)
+    if not isinstance(nb, dict) or not isinstance(nb.get("cells", []), list):
+        raise ValueError("Invalid notebook structure: expected a JSON object with a 'cells' list.")
     code_cells = [(i, c) for i, c in enumerate(nb.get("cells", [])) if c.get("cell_type") == "code"]
 
     modules: list[cst.Module | None] = []

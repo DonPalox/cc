@@ -72,6 +72,10 @@ class Context:
     uses_qiskit: bool = False
     assemble_candidates: dict[str, cst.Call] = field(default_factory=dict)
     star_names_used: set[str] = field(default_factory=set)
+    circuit_vars: set[str] = field(default_factory=set)
+    non_circuit_vars: set[str] = field(default_factory=set)
+    non_qiskit_modules: set[str] = field(default_factory=set)
+    local_non_circuit_classes: set[str] = field(default_factory=set)
 
     def resolve(self, local: str) -> tuple[str, str] | None:
         if local in self.imported:
@@ -94,6 +98,101 @@ class Context:
                 return local
         return None
 
+    def is_circuit_ref(self, node: cst.BaseExpression) -> bool:
+        """True if `node` refers to qiskit's QuantumCircuit class."""
+        name = dotted(node)
+        if not name:
+            return False
+        if "." not in name:
+            target = self.resolve(name)
+            if target in {
+                ("qiskit", "QuantumCircuit"),
+                ("qiskit.circuit", "QuantumCircuit"),
+                ("qiskit.circuit.quantumcircuit", "QuantumCircuit"),
+            }:
+                return True
+            return "qiskit" in self.star_modules and name == "QuantumCircuit"
+        norm = self.normalize(name)
+        return norm in {
+            "qiskit.QuantumCircuit",
+            "qiskit.circuit.QuantumCircuit",
+            "qiskit.circuit.quantumcircuit.QuantumCircuit",
+        }
+
+    def is_circuit_type(self, ann: cst.BaseExpression) -> bool:
+        """True if a type annotation refers to QuantumCircuit (including Optional / Union)."""
+        if isinstance(ann, cst.SimpleString):
+            inner = ann.evaluated_value.strip()
+            return inner == "QuantumCircuit" or inner.endswith(".QuantumCircuit")
+        if self.is_circuit_ref(ann):
+            return True
+        if isinstance(ann, cst.BinaryOperation) and isinstance(ann.operator, cst.BitOr):
+            return self.is_circuit_type(ann.left) or self.is_circuit_type(ann.right)
+        if isinstance(ann, cst.Subscript):
+            sub_name = dotted(ann.value) or ""
+            if sub_name.split(".")[-1] in {"Optional", "Union"}:
+                return any(
+                    isinstance(el.slice, cst.Index) and self.is_circuit_type(el.slice.value)
+                    for el in ann.slice
+                )
+        return False
+
+    def is_circuit_expr(self, node: cst.BaseExpression) -> bool:
+        """True if `node` is statically known to evaluate to a QuantumCircuit."""
+        if isinstance(node, cst.Call):
+            if self.is_circuit_ref(node.func):
+                return True
+            if isinstance(node.func, cst.Attribute):
+                if self.is_circuit_ref(node.func.value) and node.func.attr.value in rules.CIRCUIT_CLASSMETHODS:
+                    return True
+                if node.func.attr.value in rules.CIRCUIT_RETURNING_METHODS and self.is_circuit_expr(node.func.value):
+                    return True
+            fname = dotted(node.func)
+            if fname and (
+                self.resolve(fname) in {("qiskit", "transpile"), ("qiskit.compiler", "transpile")}
+                or self.normalize(fname) in {"qiskit.transpile", "qiskit.compiler.transpile"}
+            ):
+                if node.args and node.args[0].keyword is None and not node.args[0].star:
+                    return self.is_circuit_expr(node.args[0].value)
+            return False
+        name = dotted(node)
+        return bool(name and name in self.circuit_vars)
+
+    def is_known_non_circuit_expr(self, node: cst.BaseExpression) -> bool:
+        """True if `node` is statically known to be a non-circuit object."""
+        if isinstance(
+            node,
+            (
+                cst.SimpleString,
+                cst.FormattedString,
+                cst.ConcatenatedString,
+                cst.List,
+                cst.Dict,
+                cst.Tuple,
+                cst.Set,
+                cst.Integer,
+                cst.Float,
+            ),
+        ):
+            return True
+        if isinstance(node, cst.Call):
+            cname = dotted(node.func)
+            if not cname:
+                return False
+            root = cname.split(".")[0]
+            if "." not in cname and cname in self.local_non_circuit_classes:
+                return True
+            return root in self.non_qiskit_modules or root in self.qiskit_aliases
+        name = dotted(node)
+        if not name:
+            return False
+        root = name.split(".")[0]
+        return (
+            root in self.qiskit_aliases
+            or root in self.non_qiskit_modules
+            or name in self.non_circuit_vars
+        )
+
 
 class ContextCollector(cst.CSTVisitor):
     def __init__(self, ctx: Context) -> None:
@@ -102,25 +201,31 @@ class ContextCollector(cst.CSTVisitor):
     def visit_Import(self, node: cst.Import) -> None:
         for alias in node.names:
             name = get_full_name_for_node(alias.name) or ""
-            if name.startswith("qiskit"):
+            is_qiskit = name.startswith("qiskit")
+            if is_qiskit:
                 self.ctx.uses_qiskit = True
             if alias.asname is not None:
                 local = alias.asname.name.value
                 self.ctx.bound.add(local)
                 if name == "qiskit":
                     self.ctx.qiskit_aliases.add(local)
+                elif not is_qiskit:
+                    self.ctx.non_qiskit_modules.add(local)
             else:
                 root = name.split(".")[0]
                 self.ctx.bound.add(root)
                 self.ctx.plain_modules.add(name)
                 if root == "qiskit":
                     self.ctx.qiskit_aliases.add("qiskit")
+                elif not is_qiskit:
+                    self.ctx.non_qiskit_modules.add(root)
 
     def visit_ImportFrom(self, node: cst.ImportFrom) -> None:
         if node.relative or node.module is None:
             return
         module = get_full_name_for_node(node.module) or ""
-        if module.startswith("qiskit"):
+        is_qiskit = module.startswith("qiskit")
+        if is_qiskit:
             self.ctx.uses_qiskit = True
         if isinstance(node.names, cst.ImportStar):
             self.ctx.star_modules.add(module)
@@ -130,13 +235,47 @@ class ContextCollector(cst.CSTVisitor):
             local = alias.asname.name.value if alias.asname else name
             self.ctx.imported[local] = (module, name)
             self.ctx.bound.add(local)
+            if not is_qiskit:
+                self.ctx.non_qiskit_modules.add(local)
+
+    def visit_ClassDef(self, node: cst.ClassDef) -> None:
+        if not any(self.ctx.is_circuit_ref(arg.value) for arg in node.bases):
+            self.ctx.local_non_circuit_classes.add(node.name.value)
 
     def visit_Assign(self, node: cst.Assign) -> None:
-        if len(node.targets) == 1 and isinstance(node.targets[0].target, cst.Name) \
-                and isinstance(node.value, cst.Call):
-            fname = dotted(node.value.func) or ""
-            if fname.split(".")[-1] == "assemble":
-                self.ctx.assemble_candidates[node.targets[0].target.value] = node.value
+        if len(node.targets) == 1:
+            target = node.targets[0].target
+            if isinstance(target, cst.Name) and isinstance(node.value, cst.Call):
+                fname = dotted(node.value.func) or ""
+                if fname.split(".")[-1] == "assemble":
+                    self.ctx.assemble_candidates[target.value] = node.value
+            target_name = dotted(target)
+            if target_name is not None:
+                if self.ctx.is_circuit_expr(node.value):
+                    self.ctx.circuit_vars.add(target_name)
+                    self.ctx.non_circuit_vars.discard(target_name)
+                elif self.ctx.is_known_non_circuit_expr(node.value) and target_name not in self.ctx.circuit_vars:
+                    self.ctx.non_circuit_vars.add(target_name)
+
+    def visit_AnnAssign(self, node: cst.AnnAssign) -> None:
+        target_name = dotted(node.target)
+        if target_name is None:
+            return
+        if self.ctx.is_circuit_type(node.annotation.annotation) or (
+            node.value is not None and self.ctx.is_circuit_expr(node.value)
+        ):
+            self.ctx.circuit_vars.add(target_name)
+            self.ctx.non_circuit_vars.discard(target_name)
+        elif (
+            node.value is not None
+            and self.ctx.is_known_non_circuit_expr(node.value)
+            and target_name not in self.ctx.circuit_vars
+        ):
+            self.ctx.non_circuit_vars.add(target_name)
+
+    def visit_Param(self, node: cst.Param) -> None:
+        if node.annotation is not None and self.ctx.is_circuit_type(node.annotation.annotation):
+            self.ctx.circuit_vars.add(node.name.value)
 
     def visit_Name(self, node: cst.Name) -> None:
         if node.value in STAR_LEGACY_NAMES:
@@ -502,15 +641,33 @@ class Migrator(cst.CSTTransformer):
         return updated.with_changes(args=_clean_args([*updated.args, *extra]))
 
     # ---------------------------------------------------------------- circuit methods
+    def _classify_receiver(self, receiver: cst.BaseExpression) -> str:
+        """Return 'circuit' | 'non_circuit' | 'unknown' for a method call receiver."""
+        if self.ctx.is_circuit_expr(receiver):
+            return "circuit"
+        if self.ctx.is_known_non_circuit_expr(receiver):
+            return "non_circuit"
+        return "unknown"
+
     def _rewrite_method(self, original: cst.Call, updated: cst.Call):
         func: cst.Attribute = updated.func
         method = func.attr.value
-        recv_name = dotted(func.value)
-        if recv_name and recv_name.split(".")[0] in self.ctx.qiskit_aliases:
-            return updated  # module attribute (e.g. qiskit.something), not a circuit method
+        recv_kind = self._classify_receiver(func.value)
+        if recv_kind == "non_circuit":
+            return updated
         args = list(updated.args)
         pos = [a for a in args if a.keyword is None and not a.star]
         has_star = any(a.star for a in args)
+
+        def flag_ambiguous() -> cst.Call:
+            self._add(
+                "manual",
+                "circuit-method",
+                original,
+                f"Ambiguous receiver for .{method}(): could not confirm it is a QuantumCircuit; "
+                "left unchanged for manual review.",
+            )
+            return updated
 
         def renamed(new: str, new_args=None) -> cst.Call:
             self._add("change", "circuit-method", original, f".{method}() -> .{new}()")
@@ -519,10 +676,42 @@ class Migrator(cst.CSTTransformer):
                 call = call.with_changes(args=_clean_args(new_args))
             return call
 
+        # Ambiguous method names (e.g. .diagonal(), .hamiltonian(), .i(), .squ()) are only
+        # auto-rewritten when the receiver is known to be a QuantumCircuit.
+        if method in rules.AMBIGUOUS_AUTO_METHODS:
+            if method == "i" and len(pos) >= 1:
+                return renamed("id") if recv_kind == "circuit" else flag_ambiguous()
+            if method == "squ" and len(pos) == len(args) == 2:
+                return renamed("unitary") if recv_kind == "circuit" else flag_ambiguous()
+            if method == "diagonal" and len(pos) == len(args) == 2:
+                if recv_kind != "circuit":
+                    return flag_ambiguous()
+                self._need("qiskit.circuit.library", "DiagonalGate")
+                gate = cst.Call(func=cst.Name("DiagonalGate"), args=[cst.Arg(pos[0].value)])
+                return renamed("append", [cst.Arg(gate), cst.Arg(pos[1].value)])
+            if method == "hamiltonian" and len(pos) == 3 and not has_star:
+                if recv_kind != "circuit":
+                    return flag_ambiguous()
+                self._need("qiskit.circuit.library", "HamiltonianGate")
+                label = [a for a in args if a.keyword is not None and a.keyword.value == "label"]
+                gate = cst.Call(
+                    func=cst.Name("HamiltonianGate"),
+                    args=_clean_args([cst.Arg(pos[0].value), cst.Arg(pos[1].value), *label]),
+                )
+                return renamed("append", [cst.Arg(gate), cst.Arg(pos[2].value)])
+            return updated
+
+        is_qiskit_specific = (
+            method in rules.METHOD_RENAMES
+            or (method == "u2" and not has_star and len(pos) in {0, 3})
+            or (method == "cu3" and not has_star)
+            or (method == "qasm" and isinstance(func.value, (cst.Name, cst.Attribute, cst.Subscript)))
+        )
+        if is_qiskit_specific and isinstance(func.value, cst.Call) and recv_kind != "circuit":
+            return flag_ambiguous()
+
         if method in rules.METHOD_RENAMES:
             return renamed(rules.METHOD_RENAMES[method])
-        if method == "i" and len(pos) >= 1:
-            return renamed("id")
         if method == "u2" and not has_star:
             self._need("math")
             half_pi = cst.parse_expression("math.pi / 2")
@@ -537,8 +726,6 @@ class Migrator(cst.CSTTransformer):
                 new_args.insert(idx, cst.Arg(cst.Integer("0")))
                 return renamed("cu", new_args)
             return renamed("cu", [*args, cst.Arg(cst.Integer("0"), keyword=cst.Name("gamma"))])
-        if method == "squ" and len(pos) == len(args) == 2:
-            return renamed("unitary")
         if method == "qasm" and isinstance(func.value, (cst.Name, cst.Attribute, cst.Subscript)):
             kws = {a.keyword.value for a in args if a.keyword is not None}
             if pos or "filename" in kws or has_star:
@@ -550,17 +737,6 @@ class Migrator(cst.CSTTransformer):
             self._need("qiskit", "qasm2")
             self._add("change", "circuit-method", original, ".qasm() -> qasm2.dumps(circuit)")
             return cst.Call(func=cst.parse_expression("qasm2.dumps"), args=[cst.Arg(func.value)])
-        if method == "diagonal" and len(pos) == len(args) == 2:
-            self._need("qiskit.circuit.library", "DiagonalGate")
-            gate = cst.Call(func=cst.Name("DiagonalGate"), args=[cst.Arg(pos[0].value)])
-            return renamed("append", [cst.Arg(gate), cst.Arg(pos[1].value)])
-        if method == "hamiltonian" and len(pos) == 3 and not has_star:
-            self._need("qiskit.circuit.library", "HamiltonianGate")
-            label = [a for a in args if a.keyword is not None and a.keyword.value == "label"]
-            gate = cst.Call(func=cst.Name("HamiltonianGate"),
-                            args=_clean_args([cst.Arg(pos[0].value), cst.Arg(pos[1].value),
-                                              *label]))
-            return renamed("append", [cst.Arg(gate), cst.Arg(pos[2].value)])
         if method in rules.METHOD_MANUAL:
             self._add("manual", "circuit-method", original, rules.METHOD_MANUAL[method])
         return updated
