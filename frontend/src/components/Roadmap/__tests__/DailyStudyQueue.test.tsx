@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProgressSummary, TrackSummary } from '../../../types';
-import { buildDailyStudyQueue } from '../DailyStudyQueue';
+import { buildDailyStudyQueue } from '../buildDailyStudyQueue';
 
 const sampleTracks: TrackSummary[] = [
   {

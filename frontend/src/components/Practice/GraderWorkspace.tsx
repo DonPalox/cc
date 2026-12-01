@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -59,7 +59,9 @@ export const GraderWorkspace: React.FC<GraderWorkspaceProps> = ({
   const [solutionError, setSolutionError] = useState<string | null>(null);
   const [showDiff, setShowDiff] = useState<boolean>(false);
 
-  useEffect(() => {
+  const [prevChallengeId, setPrevChallengeId] = useState<string>(challenge.id);
+  if (prevChallengeId !== challenge.id) {
+    setPrevChallengeId(challenge.id);
     setCode(challenge.submission?.last_code || challenge.starter_code);
     setResult(null);
     setSandboxOut(null);
@@ -67,7 +69,7 @@ export const GraderWorkspace: React.FC<GraderWorkspaceProps> = ({
     setSolutionText(null);
     setSolutionError(null);
     setShowDiff(false);
-  }, [challenge.id]);
+  }
 
   const meta = pedagogy.challengeMeta[challenge.id];
   const totalAttempts = Math.max(

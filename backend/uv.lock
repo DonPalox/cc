@@ -1500,7 +1500,7 @@ dependencies = [
     { name = "qiskit-aer" },
 ]
 wheels = [
-    { filename = "qmigrate-0.1.0-py3-none-any.whl", hash = "sha256:ec22568f54153e1e0b4ac6a4d55ed5c1be234bfe9c3be4c1337c5e94b142b545" },
+    { filename = "qmigrate-0.1.0-py3-none-any.whl", hash = "sha256:8d0639a53c1e08fe5d9bd15abc4b35bf8ab4498d390b338b306c37b2f2948f1d" },
 ]
 
 [package.metadata]
