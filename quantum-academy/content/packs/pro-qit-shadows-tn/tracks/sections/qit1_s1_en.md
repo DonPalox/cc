@@ -1,0 +1,16 @@
+Classical Shannon information theory quantifies uncertainty of a discrete random variable $X \sim \{p_x\}$ through $H(X) = -\sum_x p_x \log_2 p_x$. Its quantum counterpart for a normalized density operator $\rho \succeq 0$ ($\operatorname{Tr}\rho = 1$) is the **von Neumann entropy**, invariant under unitary evolution $U\rho U^\dagger$:
+
+$$S(\rho) = -\operatorname{Tr}\!\left(\rho \log_2 \rho\right) = -\sum_i \lambda_i \log_2 \lambda_i$$
+
+where $\{\lambda_i\}$ are the eigenvalues of $\rho$ (with $0\log_2 0 \equiv 0$). Pure states $|\psi\rangle\langle\psi|$ satisfy $S = 0$, whereas the maximally mixed $d$-dimensional state $I_d/d$ achieves the maximum $S = \log_2 d$ bits. Given a bipartite state $\rho_{AB}$, tracing over $B$ yields reduced state $\rho_A = \operatorname{Tr}_B(\rho_{AB})$. Whenever $\rho_{AB}$ is globally pure, the Schmidt decomposition enforces identical nonzero eigenvalues on $\rho_A$ and $\rho_B$, making $S(\rho_A) = S(\rho_B)$ the canonical pure-state **entanglement entropy**.
+
+This bipartite symmetry creates a sharp break from classical intuition. Classical joint probability distributions always satisfy $H(A|B) = H(AB) - H(B) \ge 0$, because observing $B$ can only reduce overall uncertainty. By contrast, consider a maximally entangled Bell state $|\Phi^+\rangle_{AB} = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$: the composite pair is pure ($S(AB) = 0$), yet each reduced qubit is maximally mixed ($\rho_A = \rho_B = I/2$, so $S(A) = S(B) = 1\,\text{bit}$). Evaluating the **quantum conditional entropy** yields a strictly negative number:
+
+$$S(A|B) = S(AB) - S(B) = 0 - 1 = -1\,\text{bit}$$
+
+This negative entropy has an exact operational meaning in **Quantum State Merging** (Horodecki, Oppenheim, and Winter, 2005): $S(A|B)$ measures the asymptotic entanglement cost (in shared ebits per copy) needed for Alice to merge her share $A$ into Bob's lab given his side information $B$. Positive $S(A|B)$ requires consuming shared ebits, whereas negative $S(A|B) < 0$ transfers Alice's quantum system using classical communication alone while banking $|S(A|B)|$ pure ebits left over for future protocols.
+
+Equivalently, **quantum mutual information** $I(A:B) = S(A) + S(B) - S(AB)$ reaches $1 + 1 - 0 = 2\,\text{bits}$ on a Bell pair, doubling the classical ceiling for 1-bit marginals. That extra bit of coherent correlation directly powers **superdense coding**, enabling Alice to transmit two classical bits over a single physical qubit using one pre-shared ebit.
+
+
+Alongside von Neumann entropy, quantum engineers frequently evaluate **Rényi entropies** $S_\alpha(\rho) = \frac{1}{1-\alpha}\log_2\operatorname{Tr}(\rho^\alpha)$, particularly the order-2 collision entropy $S_2(\rho) = -\log_2\operatorname{Tr}(\rho^2) \le S(\rho)$ which relates bipartite entanglement directly to measurable subsystem purity without costly full-spectrum diagonalization. Operationally, **Schumacher's quantum compression theorem** proves that storing $n$ independent copies of source $\rho$ reliably requires asymptotically $n S(\rho)$ physical qubits, establishing $S(\rho)$ as the exact quantum analog of Shannon's noiseless source-coding limit across quantum memory architectures and distributed entanglement networks.

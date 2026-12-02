@@ -1,0 +1,10 @@
+While RB and XEB are industry gold standards, naïve curve fitting hides serious failure modes on real cryogenic hardware:
+
+* **Leakage Out of the Computational Subspace Breaks Fixed Asymptotes**: Deriving $F(m) = Ap^m + 1/d$ assumes noise preserves trace inside the $d = 2^n$ qubit subspace. When fast microwave or tunable-coupler pulses induce leakage into $|2\rangle$ at rate $\Gamma_\uparrow$, total computational survival $P(|0\rangle)+P(|1\rangle)$ shrinks with $m$, pulling the $m \to \infty$ asymptote below $1/d$. Pinning $B = 0.5$ in log-linear regression severely distorts $p$. Rigorous bring-up uses **Leakage RB** with 3-state IQ readout classification to decouple upward leakage rate $\Gamma_\uparrow$, seepage $\Gamma_\downarrow$, and true computational infidelity.
+
+* **Non-Markovian $1/f$ Drift and Sequence-to-Sequence Variance**: Slow TLS telegraph jumps or $1/f$ flux drift across minutes of data acquisition expose different random sequences to different error channels, bending $F(m)$ into non-exponential stretched tails. Hardware teams mitigate systematic bias by shuffling depth execution order across shots and allocating budget toward more distinct random sequences $K_{\text{seq}}$ rather than excessive shots per sequence, since sequence-variance dominates IRB/RB error bars.
+
+* **Classical Verification Wall in Wide Deep XEB**: Because Linear XEB requires classically computing $P_{\text{ideal}}(x_i)$, deep 2D entangled circuits hit an exponential simulation barrier above $\sim 50\text{--}60$ qubits. At 100+ qubit scale, full-chip XEB gives way to **Patch XEB** (partitioning wide circuits into simulable sub-patches plus boundary-pair verification) alongside classically simulable Clifford benchmarks like **Layer Fidelity** and **Cycle Benchmarking**.
+
+
+Consequently, rigorous processor verification always publishes raw sequence-variance error bars, fit-residual diagnostics, and explicit leakage-per-Clifford numbers alongside headline EPC or XEB values so downstream fault-tolerance resource estimates reflect realistic physical noise correlations rather than optimistic exponential-fit artifacts.

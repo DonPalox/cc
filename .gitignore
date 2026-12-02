@@ -13,6 +13,3 @@ wheels/
 # Scratch & cache
 scratch/
 .pytest_cache/
-
-# Nested independent repository
-quantum-academy/

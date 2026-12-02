@@ -1,0 +1,96 @@
+flashcards:
+  - id: fc-ftqc-01
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-qre-resource-estimation
+    tags: [ftqc, qre, synthesis]
+    front:
+      es: '¿Cuántas puertas $T$ requiere sintetizar una rotación continua $R_z(\theta)$ con precisión $\epsilon$ mediante Ross–Selinger (`gridsynth`)?'
+      en: 'How many $T$ gates are needed to synthesize an arbitrary continuous $R_z(\theta)$ rotation to accuracy $\epsilon$ via Ross–Selinger (`gridsynth`)?'
+    front_tex: 'R_z(\theta) \xrightarrow{\text{Clifford}+T,\; \epsilon} \text{T-count} \approx \;?'
+    back:
+      es: 'Aproximadamente $3\log_2(1/\epsilon) + O(\log\log(1/\epsilon))$ puertas $T$ (ej. para $\epsilon = 10^{-10}$, $\sim 100$ puertas $T$). Por eso en FTQC evitamos rotaciones continuas innecesarias.'
+      en: 'Approximately $3\log_2(1/\epsilon)$ $T$ gates (e.g., $\sim 100$ $T$-gates for $\epsilon = 10^{-10}$), making continuous rotations a primary QRE cost driver.'
+    back_tex: 'N_T(R_z, \epsilon) \approx 3\log_2(1/\epsilon)'
+
+  - id: fc-ftqc-02
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-qre-resource-estimation
+    tags: [ftqc, qre, distillation]
+    front:
+      es: '¿Cómo suprime el error de estado mágico el protocolo clásico de destilación 15-a-1 frente a Magic State Cultivation?'
+      en: 'How does 15-to-1 magic state distillation suppress $T$-state error compared to Magic State Cultivation?'
+    back:
+      es: 'La destilación 15-a-1 (código de Reed–Muller) reduce el error de entrada $p_{\text{in}}$ cúbicamente a $p_{\text{out}} \approx 35\,p_{\text{in}}^3$ por ronda a costa de múltiples parches espaciales grandes. **Magic State Cultivation** alcanza errores $\sim 10^{-9}$ dentro de una huella espacial comparable a una sola CNOT lógica.'
+      en: '15-to-1 distillation suppresses error cubically as $p_{\text{out}} \approx 35\,p_{\text{in}}^3$ per round using large dedicated qubit factories. **Magic State Cultivation** reaches $\sim 10^{-9}$ fidelity within an order-of-magnitude smaller spacetime footprint.'
+    back_tex: 'p_{\text{out}}^{(15\to 1)} \approx 35\,p_{\text{in}}^3'
+
+  - id: fc-ftqc-03
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-arithmetic-qrom
+    tags: [ftqc, arithmetic, gidney]
+    front:
+      es: '¿Por qué el sumador de Gidney reduce el coste a la mitad frente al sumador clásico de Cuccaro (4n frente a 8n puertas $T$), y por qué el sumador QFT de Draper es costoso en FTQC?'
+      en: 'How does Gidney’s temporary logical-AND adder halve the $T$-count vs. Cuccaro (4n vs. 8n), and why is Draper’s QFT adder expensive in FTQC?'
+    back:
+      es: 'Gidney implementa el *logical-AND* usando **4 puertas $T$** y descomputa la ancilla con una medición en base $X$ + `CZ` clásico condicionado (**0 puertas $T$** al limpiar). En cambio, el sumador QFT de Draper usa $O(n^2)$ rotaciones de fase pequeñas que explotan en miles de puertas $T$ al sintetizarlas en Clifford+$T$.'
+      en: 'Gidney computes logical-AND using **4 $T$ gates** and uncomputes via $X$-basis measurement + classically controlled `CZ` (**0 $T$ gates**). Conversely, Draper’s QFT adder requires $O(n^2)$ small phase rotations, inflating Clifford+$T$ synthesis cost dramatically.'
+    back_tex: '\text{Gidney Adder: } (n-1)\text{ logical-ANDs} \implies 4(n-1)\text{ }T\text{-gates}'
+
+  - id: fc-ftqc-04
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-arithmetic-qrom
+    tags: [ftqc, qrom, qroam]
+    front:
+      es: '¿Qué compromiso espacio-tiempo introduce **QROAM (SelectSwap)** frente a un QROM unario estándar para leer una tabla clásica de $N$ entradas?'
+      en: 'What spacetime trade-off does **QROAM (SelectSwap)** exploit compared to unary QROM for loading an $N$-entry classical table?'
+    back:
+      es: 'QROM unario usa $N-1$ Toffolis y $O(\log N)$ qubits. QROAM carga $\lambda$ palabras en paralelo en ancillas sucias (*dirty ancillas*) y selecciona con un mux Swap, reduciendo el coste a $O(N/\lambda + \lambda)$ Toffolis (con óptimo $\lambda \approx \sqrt{N}$ logra **$O(\sqrt{N})$ puertas $T$**).'
+      en: 'Unary QROM takes $N-1$ Toffolis and $O(\log N)$ qubits. QROAM loads $\lambda$ words in parallel into dirty ancillas and selects via controlled-SWAPs, scaling as $O(N/\lambda + \lambda)$ Toffolis (minimized at $\lambda \approx \sqrt{N}$ to achieve **$O(\sqrt{N})$ $T$-count**).'
+    back_tex: '\text{QROM: } O(N) \text{ Toffolis} \quad\longrightarrow\quad \text{QROAM: } O(\sqrt{N}) \text{ Toffolis}'
+
+  - id: fc-ftqc-05
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-cudaq-qir-hpc
+    tags: [ftqc, qir, cuda-q, hpc]
+    front:
+      es: '¿En qué se diferencian el **Base Profile** y el **Adaptive Profile** de QIR (Quantum Intermediate Representation)?'
+      en: 'How do the **Base Profile** and **Adaptive Profile** of QIR (Quantum Intermediate Representation) differ?'
+    back:
+      es: 'El **Base Profile** solo permite circuitos estáticos lineales (puertas unitarias seguidas de medición terminal única). El **Adaptive Profile** habilita flujo de control clásico en tiempo real dentro de la vida de coherencia: mediciones intermedias, ramificación condicional (`if_test`), bucles y `reset` activo (clave para QEC y QAE iterativo).'
+      en: 'The **Base Profile** permits only static circuits (unitary layers followed by terminal readout). The **Adaptive Profile** supports mid-circuit measurements, real-time classical branching (`if_test`), loops, and active qubit `reset` within coherence time, essential for QEC and iterative algorithms.'
+
+  - id: fc-ftqc-06
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-cudaq-qir-hpc
+    tags: [ftqc, cuda-q, hpc]
+    front:
+      es: '¿Qué resuelve la arquitectura heterogénea CPU/GPU/QPU en NVIDIA CUDA-Q frente a llamadas HTTP stateless en la nube?'
+      en: 'What problem does tight CPU/GPU/QPU integration in NVIDIA CUDA-Q solve compared to stateless cloud REST calls?'
+    back:
+      es: 'Elimina las latencias de milisegundos-segundos de red entre iteraciones variacionales, habilita compilación única `@cudaq.kernel` hacia QPU física o simuladores multi-GPU (`cuStateVec`/`cuTensorNet`) y permite correr decodificadores QEC en GPU en tiempo real sin acumular síndrome (*backlog*).'
+      en: 'It eliminates millisecond-to-second cloud round-trip latencies, unifies `@cudaq.kernel` compilation across QPUs and multi-GPU `cuStateVec`/`cuTensorNet` backends, and supports low-latency real-time QEC syndrome decoding without backlog.'
+
+  - id: fc-ftqc-07
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-metrology-finance
+    tags: [ftqc, metrology, qfi]
+    front:
+      es: '¿Cómo escala la Información Cuántica de Fisher $F_Q = 4\,\operatorname{Var}(H)$ en un estado separable de $N$ sondas frente a un estado GHZ, y cuál es la Cota Cuántica de Cramér–Rao?'
+      en: 'How does Quantum Fisher Information $F_Q = 4\,\operatorname{Var}(H)$ scale for $N$ product probes vs. an $N$-qubit GHZ state, and what is the Quantum Cramér–Rao Bound?'
+    front_tex: '\Delta\theta \ge \frac{1}{\sqrt{\nu\, F_Q}}'
+    back:
+      es: 'Con $N$ qubits separables $F_Q = N$ dando el **Límite Cuántico Estándar (SQL)** $\Delta\theta \propto 1/\sqrt{N}$. Un estado GHZ tiene $\operatorname{Var}(\sum Z_i/2) = N^2/4 \implies F_Q = N^2$, alcanzando el **Límite de Heisenberg** $\Delta\theta \propto 1/N$ (aunque sensible a desfasaje sin QEC).'
+      en: 'Product probes yield $F_Q = N$, giving the **Standard Quantum Limit (SQL)** $\Delta\theta \propto 1/\sqrt{N}$. A GHZ state achieves $\operatorname{Var}(\sum Z_i/2) = N^2/4 \implies F_Q = N^2$, hitting the **Heisenberg Limit** $\Delta\theta \propto 1/N$ (vulnerable to dephasing without QEC).'
+    back_tex: 'F_Q(|\text{prod}\rangle) = N \;\text{ (SQL)} \quad\text{vs.}\quad F_Q(|\text{GHZ}\rangle) = N^2 \;\text{ (Heisenberg)}'
+
+  - id: fc-ftqc-08
+    track_id: spec-ftqc-eng
+    lesson_id: ftqc-metrology-finance
+    tags: [ftqc, finance, qae]
+    front:
+      es: '¿Por qué la ventaja cuadrática de **Quantum Amplitude Estimation (QAE)** ($O(1/\epsilon)$ frente a $O(1/\epsilon^2)$ en Monte Carlo) enfrenta un estricto punto de equilibrio en FTQC?'
+      en: 'Why does the quadratic speedup of **Quantum Amplitude Estimation (QAE)** ($O(1/\epsilon)$ vs. $O(1/\epsilon^2)$ Monte Carlo) face a strict break-even hurdle in FTQC?'
+    back:
+      es: 'A diferencia de ventajas exponenciales, una aceleración puramente cuadrática se ve penalizada por la frecuencia de reloj lógica lenta de Surface Code (~10–100 kHz frente a GPUs de GHz) y el coste en puertas $T$ de cargar distribuciones vía QROM, exigiendo frecuencias lógicas altas o QEC qLDPC/fábricas ultracompactas (análisis Babbush et al.).'
+      en: 'Because a quadratic speedup has no exponential cushion against slow fault-tolerant logical clock rates (~10–100 kHz vs. GHz GPUs) and heavy QROM state-prep $T$-counts, practical financial advantage demands ultra-low QEC overhead and high-clock hardware.'
+    back_tex: 'N_{\text{MC}} = O(1/\epsilon^2) \xrightarrow{\text{QAE}} N_{\text{QAE}} = O(1/\epsilon)'

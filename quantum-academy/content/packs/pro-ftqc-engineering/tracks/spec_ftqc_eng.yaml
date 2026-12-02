@@ -1,0 +1,1670 @@
+id: spec-ftqc-eng
+category: specialization
+phase_order: 12
+title:
+  es: '10 · Ingeniería FTQC: QRE, Aritmética, CUDA-Q/QIR, Metrología y Finanzas'
+  en: '10 · FTQC Engineering: QRE, Arithmetic, CUDA-Q/QIR, Metrology & Finance'
+subtitle:
+  es: Estimación de Recursos (QRE), sumadores de Gidney y QROM/QROAM, NVIDIA CUDA-Q/QIR, Metrología QFI y QAE Financiero
+  en: Quantum Resource Estimation (QRE), Gidney Adders & QROAM, CUDA-Q/QIR HPC, QFI Metrology & Financial QAE
+description:
+  es: 'La disciplina de ingeniería que conecta algoritmos tolerantes a fallos con hardware real: cuántos millones (o miles con qLDPC) de qubits físicos y cuántas horas exige resolver problemas químicos, criptográficos, metrológicos o financieros.'
+  en: 'The engineering discipline translating fault-tolerant algorithms into physical hardware blueprints: qubit footprints, magic-state factories, arithmetic T-counts, QIR/CUDA-Q compilers, metrology, and finance.'
+badge: FTQC ENG
+color_token: teal
+prerequisites:
+- spec-qec
+- spec-software
+lessons:
+- id: ftqc-qre-resource-estimation
+  track_id: spec-ftqc-eng
+  order: 1
+  title:
+    es: 'Quantum Resource Estimation (QRE): T-Count, Destilación y Surface vs. qLDPC'
+    en: 'Quantum Resource Estimation (QRE): T-Count, Factories & Surface vs. qLDPC'
+  summary:
+    es: 'Cómo dimensionar un ordenador cuántico tolerante a fallos completo: síntesis Clifford+T de Ross-Selinger, presupuesto de distancia d, fábricas de estados mágicos, cultivo T y ahorro qLDPC.'
+    en: 'Sizing an end-to-end fault-tolerant quantum computer: Ross-Selinger Clifford+T synthesis, distance budgeting, magic-state distillation vs. cultivation, and qLDPC savings.'
+  difficulty: frontier
+  estimated_minutes: 60
+  prerequisites:
+  - qec-qldpc-frontier
+  - sw-compilation-routing
+  learning_objectives:
+  - es: Calcular la distancia mínima d de Surface Code, número de qubits físicos y tiempo de reloj lógico dado un presupuesto de fallos y T-count.
+    en: Compute minimum Surface Code distance d, physical qubit footprint, and logical runtime given a failure budget and T-count.
+  - es: Evaluar cómo Magic State Cultivation y códigos qLDPC (Gross Code) reducen los recursos físicos en órdenes de magnitud frente al Surface Code clásico.
+    en: Quantify how Magic State Cultivation and qLDPC codes (Gross Code) slash physical qubit footprints relative to baseline Surface Codes.
+  sections:
+  - title:
+      es: 1. Síntesis Clifford+T (Ross-Selinger) y Contabilidad de Compuertas T
+      en: 1. Clifford+T Synthesis (Ross-Selinger) & T-Gate Accounting
+    body_es_file: sections/ftqc1_s1_es.md
+    body_en_file: sections/ftqc1_s1_en.md
+    equations:
+    - 'N_T(R_z(\theta), \epsilon) \approx 3\log_2\!\left(\frac{1}{\epsilon}\right), \qquad \varepsilon_{\text{total}} = \varepsilon_{\text{synth}} + \varepsilon_{\text{QEC}} + \varepsilon_{\text{magic}}'
+    checkpoint:
+      id: chk-ftqc-ross-selinger
+      prompt:
+        es: 'Comprueba antes de seguir: si tu algoritmo contiene 10⁶ rotaciones continuas R_z(θ) con tolerancia por rotación ε_synth = 10⁻⁸, ¿cuántas puertas T totales aproximadas produce `gridsynth`?'
+        en: 'Quick Check: if an algorithm contains 10⁶ arbitrary R_z(θ) rotations with per-rotation synthesis tolerance ε_synth = 10⁻⁸, roughly how many total T gates does Ross-Selinger synthesis emit?'
+      options:
+      - es: Alrededor de 8 × 10⁷ puertas T (≈ 3 × 26.6 ≈ 80 T por rotación)
+        en: Roughly 8 × 10⁷ T gates (≈ 3 × 26.6 ≈ 80 T per rotation)
+      - es: Alrededor de 10¹⁴ puertas T porque el teorema de Solovay-Kitaev escala linealmente con el inverso del error 1/ε
+        en: Roughly 10¹⁴ T gates because Solovay-Kitaev scales linearly with the inverse synthesis error budget 1/ε
+      - es: Exactamente 3 × 10⁶ puertas T ya que cada rotación arbitraria requiere exactamente tres compuertas T fijas
+        en: Exactly 3 × 10⁶ T gates since arbitrary rotations decompose into three fixed non-Clifford T gates
+      correct_index: 0
+      misconception_tag: qec-singleton-distance
+      explanation:
+        es: log₂(10⁸) ≈ 26.57, luego 3 × 26.57 ≈ 80 puertas T por cada una de las 10⁶ rotaciones.
+        en: log₂(10⁸) ≈ 26.57, so 3 × 26.57 ≈ 80 T gates per rotation across 10⁶ rotations.
+  - title:
+      es: '2. Dimensionamiento del Surface Code: Distancia d, Parches y Tiempo de Reloj'
+      en: '2. Surface Code Sizing: Code Distance d, Patch Footprint & Clock Speed'
+    body_es_file: sections/ftqc1_s2_es.md
+    body_en_file: sections/ftqc1_s2_en.md
+    equations:
+    - '\varepsilon_L(d) \approx 0.1\left(\frac{p}{p_{\text{th}}}\right)^{\frac{d+1}{2}}, \qquad Q_{\text{patch}} = 2d^2, \qquad t_{\text{logical}} = d \cdot t_{\text{cycle}}'
+    derivation:
+      title:
+        es: 'Derivación Formal: Cota de Distancia Mínima d desde el Volumen Espacio-Temporal'
+        en: 'Formal Derivation: Minimum Code Distance d from Logical Spacetime Volume'
+      summary:
+        es: Despeje logarítmico de d a partir del volumen lógico N_L·C_L, presupuesto ε_QEC y supresión exponencial del Surface Code.
+        en: Logarithmic derivation of code distance d from logical volume N_L·C_L, failure budget ε_QEC, and Surface Code suppression.
+      steps:
+      - label:
+          es: Cota por operación espacio-temporal
+          en: Per-cell logical error budget
+        equation: '\varepsilon_L(d) \le \frac{\varepsilon_{\text{QEC}}}{N_L \cdot C_L} = \frac{\varepsilon_{\text{QEC}}}{V_{\text{ST}}}'
+        explanation:
+          es: Cada una de las V_ST celdas parche-ciclo debe sobrevivir con fallo inferior a ε_QEC / V_ST por cota de unión estadística.
+          en: By the union bound over V_ST patch-cycles, each logical spacetime unit must fail with probability below ε_QEC / V_ST.
+      - label:
+          es: Ley exponencial del Surface Code rotado
+          en: Rotated Surface Code scaling law
+        equation: '0.1 \left(\frac{p_{\text{phys}}}{p_{\text{th}}}\right)^{\frac{d+1}{2}} \le \frac{\varepsilon_{\text{QEC}}}{V_{\text{ST}}}'
+        explanation:
+          es: Bajo ruido despolarizante sub-umbral (p_phys < p_th ≈ 0.01), errores mínimos de peso (d+1)/2 suprimen ε_L exponencialmente.
+          en: Below circuit threshold (p_phys < p_th ≈ 0.01), minimum-weight fault chains of length (d+1)/2 suppress ε_L exponentially.
+      - label:
+          es: Despeje analítico de la distancia impar d
+          en: Closed-form solution for odd distance d
+        equation: 'd \ge \frac{2 \ln\!\left(\frac{0.1\, V_{\text{ST}}}{\varepsilon_{\text{QEC}}}\right)}{\ln(p_{\text{th}}/p_{\text{phys}})} - 1'
+        explanation:
+          es: Tomar logaritmos convierte el producto masivo V_ST en una suma lineal modesta dividida por la brecha respecto al umbral.
+          en: Taking logarithms compresses massive spacetime volume V_ST into a modest linear term divided by the threshold gap.
+      - label:
+          es: Huella física y periodo de reloj lógico
+          en: Physical footprint and logical clock period
+        equation: 'Q_{\text{algo}} \approx 1.5\, N_L \cdot 2d^2 = 3 N_L d^2, \qquad t_{\text{logical}} = d \cdot t_{\text{cycle}}'
+        explanation:
+          es: Cada parche cuesta ~2d² qubits (más ~50% de carriles de Lattice Surgery) y requiere d rondas de síndrome para tolerancia temporal.
+          en: Each logical patch consumes ~2d² physical qubits (plus ~50% routing overhead) and d syndrome rounds for timelike fault tolerance.
+      takeaway:
+        es: Al vivir V_ST dentro del logaritmo, pasar de 10⁶ a 10¹² ciclos apenas duplica d, pero eleva los qubits físicos cuadráticamente en 2d².
+        en: Because V_ST sits inside a logarithm, scaling from 10⁶ to 10¹² cycles barely doubles d, yet physical qubits grow quadratically as 2d².
+  - title:
+      es: 3. Fábricas de Estados Mágicos (15-a-1 vs. Cultivation) y Ahorro qLDPC
+      en: 3. Magic State Factories (15-to-1 vs. Cultivation) & qLDPC Compression
+    body_es_file: sections/ftqc1_s3_es.md
+    body_en_file: sections/ftqc1_s3_en.md
+    equations:
+    - 'p_{\text{out}}^{(15\to 1)} \approx 35\,p_{\text{in}}^3, \qquad Q_{\text{total}} = Q_{\text{algo}}(\text{routing}) + N_{\text{factories}} \cdot Q_{\text{factory}}'
+    code_example: "import math\n\n# QRE sizing for FeMoCo chemistry (100 logical qubits, 1e10 T-gates) at p=1e-3\nn_logical = 100\nt_gates = 1e10\np_phys, p_th = 1e-3, 1e-2\nper_op_budget = 0.01 / (3.0 * t_gates * n_logical)\nd = 3\nwhile 0.1 * ((p_phys / p_th) ** ((d + 1) / 2.0)) > per_op_budget:\n    d += 2\nalgo_qubits = int(1.5 * n_logical * 2 * (d ** 2))\nfactory_qubits = 12 * 2 * (d ** 2)\nhours_1us = (t_gates * d * 1e-6) / 3600.0\nprint(f'Surface Code d={d}: algo={algo_qubits:,}, factories={factory_qubits:,}, total={algo_qubits+factory_qubits:,} phys qubits')\nprint(f'Wall-clock at 1 us syndrome cycle (1 T/cycle): {hours_1us:.2f} hours')"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Dimensionado FeMoCo en Surface Code vs. Gross Code qLDPC'
+        en: 'Worked Example: FeMoCo Sizing in Surface Code vs. qLDPC Gross Code'
+      problem:
+        es: Dimensionar FeMoCo (N_L=100, N_T=10¹⁰, p=10⁻³, p_th=10⁻², ε=0.01), validar destilación 15-a-1 en 1 y 2 niveles, comparar densidad Gross Code [[144,12,12]] y reloj 1 µs vs. 1 ms.
+        en: Size FeMoCo (N_L=100, N_T=10¹⁰, p=1e-3, p_th=1e-2, ε=0.01), evaluate 1- and 2-round 15-to-1 distillation, compare Gross Code [[144,12,12]] density, and check 1 us vs. 1 ms clocks.
+      steps:
+      - label:
+          es: Síntesis gridsynth de 10⁻⁴ a 10⁻¹²
+          en: Ross-Selinger gridsynth scaling from 1e-4 to 1e-12
+        equation: 'N_T(10^{-4}) = 39.86,\quad N_T(10^{-8}) = 79.73,\quad N_T(10^{-12}) = 119.59\text{ (3}\times\text{)}'
+        explanation:
+          es: Confirmamos numéricamente que mejorar ε en 8 órdenes de magnitud solo triplica las puertas T por rotación.
+          en: Tightening ε by 8 orders of magnitude triples per-rotation T-count from ~40 to ~120 gates.
+      - label:
+          es: Distancia mínima y parches físicos para FeMoCo
+          en: Minimum code distance and physical qubits for FeMoCo
+        equation: 'd = 27, \quad Q_{\text{patch}} = 2d^2 = 1{,}458, \quad Q_{\text{algo}} = 1.5\cdot 100 \cdot 1{,}458 = 218{,}700'
+        explanation:
+          es: Para V_ST = 3×10¹² y presupuesto 0.01, el umbral p/p_th=0.1 requiere d=27 con 218,700 qubits algorítmicos.
+          en: Given V_ST = 3×10¹² and 1% budget at p/p_th=0.1, minimum odd distance is d=27 requiring 218,700 algorithmic qubits.
+      - label:
+          es: Cascada 15-a-1 y compresión qLDPC Gross Code
+          en: 15-to-1 cascade and Gross Code qLDPC density
+        equation: 'p_1 = 3.5\times 10^{-8},\quad p_2 = 1.501\times 10^{-21}; \qquad \text{Gross } [[144,12,12]] \implies 24\text{ phys/log }(60.75\times)'
+        explanation:
+          es: Dos rondas 15-a-1 alcanzan error 1.5×10⁻²¹, mientras Gross Code usa 24 físicos/lógico (60.75× menos que d=27).
+          en: Two 15-to-1 rounds drop injection noise to 1.5×10⁻²¹, while Gross Code encodes at 24 physical/logical (60.75× denser than d=27).
+      - label:
+          es: Muro de frecuencia de reloj físico
+          en: Wall-clock multiplier across cycle times
+        equation: 't_{\text{wall}}(1\,\mu\text{s}) = 75.00\text{ h} \quad \text{vs.} \quad t_{\text{wall}}(1\,\text{ms}) = 75{,}000.00\text{ h (8.56 años)}'
+        explanation:
+          es: Un ciclo de 1 ms ralentiza exactamente 1000× la misma carga secuencial a igualdad de distancia d=27.
+          en: Slowing syndrome extraction from 1 us to 1 ms multiplies sequential wall-clock duration cleanly by 1,000x.
+      result:
+        es: FeMoCo exige d=27 (218,700 qubits físicos algorítmicos) en Surface Code a 75 h (1 µs/ciclo), mientras Gross Code comprime la memoria 60.75×.
+        en: FeMoCo demands d=27 (218,700 algorithmic physical qubits) on Surface Code in 75 h (1 us/cycle), while Gross Code compresses memory 60.75x.
+      verification_code_file: verify/ftqc1_we.py
+  - title:
+      es: '4. Errores Clásicos en QRE: El Muro de Frecuencia de Reloj y Fábricas Paralelas'
+      en: '4. QRE Engineering Pitfalls: The Clock-Speed Wall & Factory Starvation'
+    body_es_file: sections/ftqc1_s4_es.md
+    body_en_file: sections/ftqc1_s4_en.md
+    checkpoint:
+      id: chk-ftqc-clock-wall
+      prompt:
+        es: Un algoritmo requiere 10⁹ ciclos lógicos secuenciales a distancia d=25. Comparando un chip superconductor (t_cycle = 1 µs) frente a una plataforma con t_cycle = 1 ms (a igual d=25), ¿cuánto tarda cada uno?
+        en: An algorithm needs 10⁹ sequential logical cycles at distance d=25. Comparing a superconducting chip (t_cycle = 1 µs) vs. a slower platform with t_cycle = 1 ms (at identical d=25), how long does each run take?
+      options:
+      - es: Ambos tardan 25 segundos porque el número de ciclos lógicos y la distancia d=25 son idénticos
+        en: Both complete in 25 seconds since logical cycle count and code distance d=25 match identically
+      - es: Superconductor ≈ 25,000 s (~6.94 h); plataforma de 1 ms ≈ 25,000,000 s (~289 días)
+        en: Superconducting ≈ 25,000 s (~6.94 h) vs. 1 ms platform ≈ 25,000,000 s (~289 days)
+      - es: La plataforma de 1 ms tarda ~10× menos gracias a la supresión del ruido transversal T₁
+        en: The 1 ms platform finishes ~10× faster due to passive T₁ relaxation noise suppression
+      correct_index: 1
+      misconception_tag: t1-t2-decoherence
+      explanation:
+        es: 't_total = 10⁹ × 25 × t_cycle: con 1 µs son 25,000 s (~6.94 h), mientras con 1 ms son 2.5×10⁷ s (~289 días).'
+        en: t_total = 10⁹ × 25 × t_cycle gives 25,000 s (~6.94 h) at 1 µs versus 2.5×10⁷ s (~289 days) at 1 ms.
+  lab:
+    kind: sandbox
+    preset_id: qre_ftqc_estimator
+    title:
+      es: 'Calculadora QRE de Frontera: FeMoCo y RSA-2048 (Surface vs. qLDPC)'
+      en: 'Frontier QRE Sizing Calculator: FeMoCo & RSA-2048 (Surface vs. qLDPC)'
+    instructions:
+      es: Ejecuta `qre_ftqc_estimator` en el Sandbox para calcular distancia d, qubits físicos y tiempo de pared en Surface Code frente a qLDPC Gross Code + Cultivation.
+      en: Run `qre_ftqc_estimator` in the Sandbox to calculate required Surface Code distance d, physical qubits, and wall-clock time vs. qLDPC Gross Code + Cultivation.
+    missions:
+    - id: m-ftqc-qre
+      title:
+        es: 'Misión POE: Balance Espacio-Tiempo y Fábricas de Estados Mágicos en QRE'
+        en: 'POE Mission: Space-Time Tradeoff and Magic State Factories in QRE'
+      poe_predict_prompt:
+        es: En una estimación de recursos FTQC sobre código de superficie para simulación química, ¿qué componente suele dominar el presupuesto de qubits físicos y tiempo de ejecución?
+        en: In an FTQC resource estimate on the surface code for chemical simulation, which component typically dominates the physical qubit and runtime budget?
+      poe_predict_options:
+      - es: La destilación e inyección de estados mágicos |T⟩ (fábricas 15-to-1) y el enrutamiento de cirugía de retícula para consumirlos.
+        en: The distillation and injection of |T⟩ magic states (15-to-1 factories) and the lattice surgery routing required to consume them.
+      - es: La aplicación transversal de compuertas Pauli X y Z, que requiere miles de ciclos de código por cada operación lógica.
+        en: The transversal application of Pauli X and Z gates, which requires thousands of code cycles per logical operation.
+      - es: La inicialización de los qubits de datos en |0⟩ al comienzo del algoritmo, que consume el 95% del tiempo total.
+        en: Initializing the data qubits in |0⟩ at the start of the algorithm, which consumes 95% of the total runtime.
+      - es: La transformada de Fourier clásica en la CPU host para preprocesar las integrales moleculares de dos electrones.
+        en: The classical Fourier transform on the host CPU to preprocess two-electron molecular integrals.
+      poe_predict_correct: 0
+      goal:
+        es: Ejecuta `qre_ftqc_estimator` en el Sandbox para verificar los totales de FeMoCo y las gráficas comparativas entre Surface Code y qLDPC.
+        en: Run `qre_ftqc_estimator` in the Sandbox to verify FeMoCo totals and comparative charts across Surface Code and qLDPC.
+      verify_kind: sandbox_run
+      verify_params:
+        stdout_contains: FeMoCo
+        require_chart: true
+      explain_prompt:
+        es: Las compuertas no-Clifford requieren destilación de estados mágicos con alto overhead espacial; reducir el T-count y T-depth comprime d y el número de fábricas.
+        en: Non-Clifford gates require magic-state distillation with high spatial overhead; reducing T-count and T-depth compresses d and the number of factories.
+  quiz:
+  - id: q1-ftqc-t-synthesis
+    prompt:
+      es: Según el algoritmo de Ross-Selinger, si mejoras la precisión de síntesis de R_z(θ) de ε = 10⁻⁴ a ε = 10⁻¹², ¿aproximadamente por cuánto se multiplica el T-count por rotación?
+      en: Under Ross-Selinger synthesis, tightening continuous R_z(θ) accuracy from ε = 10⁻⁴ to ε = 10⁻¹² multiplies the per-rotation T-count roughly by what factor?
+    options:
+    - es: Por 10⁸× porque cada orden de precisión exige diez veces más compuertas T secuenciales
+      en: By 10⁸× because each decade of precision requires ten times more sequential T gates
+    - es: Por 1× ya que cualquier ángulo R_z(θ) pertenece exactamente al grupo de Clifford
+      en: By 1× since every continuous R_z(θ) rotation belongs natively to the Clifford group
+    - es: Por 3× (crecimiento logarítmico en 1/ε, pasando de ~40 a ~120 T-gates)
+      en: By 3× (logarithmic in 1/ε, scaling from ~40 to ~120 T-gates)
+    correct_index: 2
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: Como N_T ≈ 3 log₂(1/ε), elevar 1/ε al cubo (10⁴ → 10¹²) solo multiplica el logaritmo por 3.
+      en: Because N_T ≈ 3 log₂(1/ε), cubing 1/ε (10⁴ → 10¹²) multiplies the T-count by just 3×.
+    tier2_prompt:
+      es: ¿Por qué reducir ε de 10⁻⁴ a 10⁻¹² solo triplica los T-gates en Ross-Selinger en lugar de multiplicarlos por 10⁸?
+      en: Why does tightening ε from 10⁻⁴ to 10⁻¹² only triple the T-count under Ross-Selinger instead of scaling as 1/ε?
+    tier2_options:
+    - es: Porque el costo escala logarítmicamente como ~3·log₂(1/ε), triplicando el exponente binario de 13.3 a 39.9
+      en: Because optimal Clifford+T synthesis scales as O(log₂(1/ε)) (~3·log₂(1/ε)), tripling log₂ exponent from 13 to 40
+    - es: Porque las rotaciones menores a 10⁻⁴ son aproximadas exactamente por una única compuerta Hadamard nativa
+      en: Because rotation angles below 10⁻⁴ are exact Clifford gates solvable with one Hadamard
+    - es: Porque las factorías 15-to-1 destilan cualquier rotación continua directamente sin descomposición Clifford+T
+      en: Because 15-to-1 magic state factories directly output arbitrary continuous-angle Rz(θ) states
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: La aproximación diofántica sobre el anillo Z[1/√2, i] alcanza error ε con profundidad ~3·log₂(1/ε), logrando mejoras exponenciales de precisión a costo lineal en log(1/ε).
+      en: Number-theoretic Clifford+T synthesis over Z[1/√2, i] achieves error ε in ~3·log₂(1/ε) T-gates.
+  - id: q2-ftqc-dist-budget
+    prompt:
+      es: ¿Cuántos qubits físicos contiene un único parche lógico de Surface Code rotado de distancia d (sin contar pasillos de enrutamiento)?
+      en: How many physical qubits are inside a single rotated Surface Code logical patch of distance d (excluding routing lanes)?
+    options:
+    - es: 2d² − 1 ≈ 2d² qubits físicos
+      en: 2d² − 1 ≈ 2d² physical qubits
+    - es: Exactamente 2d qubits físicos repartidos entre dos cadenas de paridad X y Z lineales
+      en: Exactly 2d physical qubits split across two linear X and Z parity-check chains
+    - es: Alrededor de d³ qubits físicos por el apilamiento tridimensional de síndromes temporales
+      en: Around d³ physical qubits due to three-dimensional stacking of timelike stabilizers
+    correct_index: 0
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: Un parche rotado usa d² qubits de datos más d² − 1 ancillas de síndrome, aproximado habitualmente como 2d² en QRE.
+      en: A rotated patch uses d² data qubits and d² − 1 syndrome ancillas, commonly budgeted as 2d² in QRE.
+  - id: q3-ftqc-15to1
+    prompt:
+      es: En la destilación de estados mágicos 15-a-1 con error físico de inyección p_in = 10⁻³, ¿de qué orden es el error de salida p_out ≈ 35 p_in³ tras 1 ronda?
+      en: In 15-to-1 magic state distillation with raw injection error p_in = 10⁻³, what is the output error p_out ≈ 35 p_in³ after 1 round?
+    options:
+    - es: Alrededor de 3.5 × 10⁻³ tras promediar quince copias ruidosas independientes
+      en: Around 3.5 × 10⁻³ after majority averaging across fifteen independent inputs
+    - es: Alrededor de 3.5 × 10⁻⁸
+      en: Around 3.5 × 10⁻⁸
+    - es: Cerca de 10⁻¹⁵ en la primera ronda por la distancia d=15 del código Reed-Muller
+      en: Near 10⁻¹⁵ in round one from distance d=15 of the underlying Reed-Muller code
+    correct_index: 1
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: 35 × (10⁻³)³ = 35 × 10⁻⁹ = 3.5 × 10⁻⁸.
+      en: 35 × (10⁻³)³ = 3.5 × 10⁻⁸.
+  - id: q4-ftqc-cultivation
+    prompt:
+      es: ¿Qué logro clave introdujo Magic State Cultivation (2024) respecto a las fábricas tradicionales 15-a-1?
+      en: What breakthrough did Magic State Cultivation (2024) achieve compared to legacy 15-to-1 factories?
+    options:
+    - es: Hacer transversal la puerta T en el Surface Code 2D mediante deformación continua de bordes
+      en: Making the T gate strictly transversal in the 2D Surface Code via lattice boundary bending
+    - es: Eliminar por completo las mediciones de síndrome usando enfriamiento pasivo de estados |T⟩
+      en: Removing stabilizer syndrome readout entirely through passive cooling into |T⟩ states
+    - es: Preparar estados |T⟩ (~10⁻⁹) con volumen ~10× menor
+      en: Preparing ~10⁻⁹ |T⟩ states with ~10× less spacetime volume
+    correct_index: 2
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: Cultivation evita fábricas gigantes post-seleccionando etapas tempranas compactas y logrando fidelidades FTQC industriales con mínima huella.
+      en: Cultivation uses compact post-selected growth stages to achieve utility-scale |T⟩ fidelities with ~10× less spacetime overhead.
+  - id: q5-ftqc-clock-speed
+    prompt:
+      es: ¿Por qué un estimador QRE realista multiplica el número de ciclos lógicos por d (distancia del código) para calcular el tiempo de ejecución?
+      en: Why does a realistic QRE estimator multiply logical cycle count by code distance d when computing execution runtime?
+    options:
+    - es: Cada operación lógica exige d rondas para errores de medición
+      en: Every logical step requires d rounds against readout faults
+    - es: Los pulsos de control criogénico reducen su ancho de banda linealmente con el número de parches activos
+      en: Cryogenic microwave bandwidth degrades linearly as active logical patch distance d grows
+    - es: Cada qubit físico aumenta su tiempo de relajación T₁ proporcionalmente a la distancia del código d
+      en: Each physical qubit boosts its relaxation time T₁ proportionally to chosen code distance d
+    correct_index: 0
+    misconception_tag: t1-t2-decoherence
+    explanation:
+      es: Las cadenas de error espacio-temporales exigen medir síndromes durante O(d) rondas por cada paso lógico para mantener distancia d en tiempo y espacio.
+      en: Spacetime error chains require O(d) syndrome measurement rounds per logical operation to preserve full distance d in time.
+    tier2_prompt:
+      es: Si ejecutáramos solo 1 ronda de síndrome entre puertas de Lattice Surgery en Surface Code de distancia d=25, ¿qué ocurriría con la fiabilidad temporal?
+      en: If Lattice Surgery steps in a distance d=25 Surface Code separated operations with only 1 syndrome round, what would fail?
+    tier2_options:
+    - es: Un solo fallo de medición en el ancilla generaría un borde temporal de peso 1 que corrompería el marco lógico sin suprimir errores exponencialmente
+      en: A single ancilla readout fault would create a weight-1 timelike error chain, collapsing distance from d down to 1 along the time axis
+    - es: El tiempo de reloj se aceleraría gratis 25× manteniendo intacta la tasa de error lógico O(10⁻¹⁴)
+      en: Logical clock speed would speed up 25× for free while keeping the full O(10⁻¹⁴) suppression intact
+    - es: Las compuertas T dejarían de necesitar estados mágicos destilados al reducirse las rondas de paridad
+      en: Non-Clifford T gates would no longer require magic-state distillation once parity rounds drop
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: En el grafo decodificador 3D (2D espacio + 1D tiempo), la distancia mínima en el eje temporal coincide con el número de rondas entre uniones o divisiones lógicas.
+      en: In the 3D (2+1D) spacetime decoding graph, timelike code distance equals the number of repeated stabilizer rounds separating logical boundaries.
+  problem_set:
+  - id: np-ftqc1-gridsynth
+    prompt:
+      es: El compilador Clifford+T de Ross-Selinger (`gridsynth`) sintetiza una rotación continua arbitraria R_z(θ) con ~3·log₂(1/ε) compuertas T. Para una tolerancia objetivo ε = 10^(-{k}), calcula el número aproximado N_T ≈ 3·{k}·log₂(10) por rotación (usa log₂(10) ≈ 3.3219, redondeado al entero más cercano).
+      en: Ross-Selinger synthesis (`gridsynth`) decomposes an arbitrary continuous rotation R_z(θ) using roughly 3·log₂(1/ε) T-gates. For target precision ε = 10^(-{k}), compute the approximate T-count N_T ≈ 3·{k}·log₂(10) per rotation (with log₂(10) ≈ 3.3219, rounded to the nearest integer).
+    unit: T-gates
+    numeric_answer: 80.0
+    tolerance: 2.0
+    formula_hint:
+      es: N_T ≈ 3 × {k} × 3.3219
+      en: N_T ≈ 3 × {k} × 3.3219
+    explanation:
+      es: Como log₂(10^{k}) = {k}·3.3219, multiplicar por 3 produce aproximadamente {ans} compuertas T por rotación.
+      en: Since log₂(10^{k}) = {k}·3.3219, multiplying by 3 yields roughly {ans} T-gates per rotation.
+    misconception_tag: qec-singleton-distance
+    variants:
+    - params:
+        k: 8
+        ans: 80
+      numeric_answer: 80.0
+    - params:
+        k: 10
+        ans: 100
+      numeric_answer: 100.0
+    - params:
+        k: 12
+        ans: 120
+      numeric_answer: 120.0
+  - id: np-ftqc1-patch-qubits
+    prompt:
+      es: Un sistema FTQC sobre Surface Code rotado opera a distancia d = {d} con un factor de sobrecarga por pasillos de Lattice Surgery del 50% (es decir, 3d² qubits físicos por qubit algorítmico). ¿Cuántos qubits físicos totales requieren N_L = {nl} qubits lógicos algorítmicos?
+      en: A rotated Surface Code machine runs at distance d = {d} including a 50% Lattice Surgery routing lane overhead (3d² physical qubits per algorithmic logical qubit). How many total physical qubits are required for N_L = {nl} algorithmic qubits?
+    unit: physical qubits
+    numeric_answer: 132300.0
+    tolerance: 1.0
+    formula_hint:
+      es: Q_algo = 3 × {nl} × {d}²
+      en: Q_algo = 3 × {nl} × {d}²
+    explanation:
+      es: Con d={d} y N_L={nl}, cada parche con enrutamiento cuesta 3×{d}² qubits, totalizando {ans} qubits físicos.
+      en: At d={d} and N_L={nl}, each routed patch consumes 3×{d}² qubits, totaling {ans} physical qubits.
+    misconception_tag: qec-singleton-distance
+    variants:
+    - params:
+        d: 21
+        nl: 100
+        ans: 132300
+      numeric_answer: 132300.0
+    - params:
+        d: 25
+        nl: 80
+        ans: 150000
+      numeric_answer: 150000.0
+    - params:
+        d: 27
+        nl: 100
+        ans: 218700
+      numeric_answer: 218700.0
+  - id: np-ftqc1-distill-15to1
+    prompt:
+      es: Una fábrica de destilación de estados mágicos 15-a-1 suprime el error de inyección p_in = {p_str} según p_out ≈ 35·p_in³. Calcula p_out expresado en unidades de 10^(-8) (es decir, calcula p_out × 10⁸).
+      en: A 15-to-1 magic state distillation factory suppresses injection noise p_in = {p_str} via p_out ≈ 35·p_in³. Compute p_out expressed in units of 10^(-8) (i.e., evaluate p_out × 10⁸).
+    unit: 1e-8
+    numeric_answer: 3.5
+    tolerance: 0.1
+    formula_hint:
+      es: p_out × 10⁸ = 35 × ({p_milli})³ × 0.1
+      en: p_out × 10⁸ = 35 × ({p_milli})³ × 0.1
+    explanation:
+      es: Al elevar p_in={p_str} al cubo y multiplicar por 35 resulta p_out = {ans} × 10⁻⁸.
+      en: Cubing p_in={p_str} and multiplying by 35 gives p_out = {ans} × 10⁻⁸.
+    misconception_tag: qec-singleton-distance
+    variants:
+    - params:
+        p_str: '1e-3'
+        p_milli: 1.0
+        ans: 3.5
+      numeric_answer: 3.5
+    - params:
+        p_str: '2e-3'
+        p_milli: 2.0
+        ans: 28.0
+      numeric_answer: 28.0
+    - params:
+        p_str: '5e-4'
+        p_milli: 0.5
+        ans: 0.4375
+      numeric_answer: 0.4375
+  references:
+  - title: Assessing requirements to scale to practical quantum advantage (Azure Quantum Resource Estimator)
+    authors_or_org: M. E. Beverland et al. / Microsoft Quantum
+    year: 2022
+    url: https://arxiv.org/abs/2211.07629
+  - title: 'Magic State Cultivation: Growing T states as cheap as CNOT gates'
+    authors_or_org: C. Gidney, N. Shutty, C. Jones
+    year: 2024
+    url: https://arxiv.org/abs/2409.17595
+  tags:
+  - ftqc
+  - qre
+  - resource-estimation
+  - t-count
+  - gridsynth
+  - distillation
+  - qldpc
+- id: ftqc-arithmetic-qrom
+  track_id: spec-ftqc-eng
+  order: 2
+  title:
+    es: Aritmética Reversible FTQC, Sumadores de Gidney y Lectura de Tablas QROM/QROAM
+    en: FTQC Reversible Arithmetic, Gidney Adders & QROM / QROAM Data Loading
+  summary:
+    es: 'Cómo construir aritmética cuántica con mínimo T-count: descomputación de Bennett, Cuccaro vs. Draper vs. Logical-AND de Gidney (4T), aritmética modular en Shor y QROM/SelectSwap O(√N).'
+    en: 'Minimizing T-count in quantum arithmetic: Bennett uncomputation, Cuccaro vs. Draper vs. Gidney logical-AND adders (4T), modular arithmetic for Shor, and O(√N) QROAM data loading.'
+  difficulty: advanced
+  estimated_minutes: 55
+  prerequisites:
+  - algo-oracles-qft-shor
+  - ftqc-qre-resource-estimation
+  learning_objectives:
+  - es: Diseñar circuitos aritméticos reversibles libres de ancillas sucias mediante el patrón compute-copy-uncompute y logical-AND temporal.
+    en: Design garbage-free reversible arithmetic circuits via compute-copy-uncompute and measurement-based logical-AND uncomputation.
+  - es: Comparar costes en puertas T de sumadores Cuccaro/Gidney/Draper y optimizar la carga de datos clásicos con QROM frente a QROAM (SelectSwap).
+    en: Compare T-gate costs across Cuccaro/Gidney/Draper adders and optimize classical table loading using QROM vs. SelectSwap QROAM.
+  sections:
+  - title:
+      es: 1. Computación Reversible de Bennett y Descomposición de Toffoli
+      en: 1. Bennett Reversible Computing & Toffoli T-Count
+    body_es_file: sections/ftqc2_s1_es.md
+    body_en_file: sections/ftqc2_s1_en.md
+    equations:
+    - '|x\rangle |0\rangle_{\text{anc}} |0\rangle_{\text{out}} \xrightarrow{U_f} |x\rangle |g(x)\rangle |0\rangle \xrightarrow{\text{copy}} |x\rangle |g(x)\rangle |f(x)\rangle \xrightarrow{U_f^\dagger} |x\rangle |0\rangle |f(x)\rangle'
+    checkpoint:
+      id: chk-ftqc-bennett-garbage
+      prompt:
+        es: ¿Qué ocurre en el algoritmo de Grover o QPE si tu subrutina aritmética deja una ancilla en estado dependiente de x (|g(x)⟩) sin descomputar?
+        en: What goes wrong in Grover or QPE if an arithmetic subroutine leaves an ancilla in an input-dependent state |g(x)⟩ without uncomputing?
+      options:
+      - es: Duplica la precisión espectral de QPE aprovechando entrelazamiento adicional con el registro auxiliar
+        en: It doubles QPE spectral resolution by leveraging extra entanglement with the scratch register
+      - es: Las ramas |x⟩ quedan ortogonales en la ancilla, destruyendo la interferencia
+        en: Computational branches |x⟩ stay tagged by orthogonal ancillas, ruining interference
+      - es: Mantiene intactas todas las amplitudes porque trazar una ancilla unitaria equivale a multiplicar por la identidad
+        en: All interference amplitudes stay unchanged since tracing out any reversible gate yields the identity
+      correct_index: 1
+      misconception_tag: measurement-reversible
+      explanation:
+        es: Si |x₁⟩ tiene ancilla |0⟩ y |x₂⟩ tiene |1⟩, no pueden interferir constructiva ni destructivamente en las Hadamards posteriores.
+        en: Branches tagged by orthogonal ancilla states |0⟩ vs |1⟩ cannot interfere when Hadamards or QFT recombine amplitudes.
+  - title:
+      es: '2. Sumadores Cuánticos: Cuccaro, Draper QFT y el Salto de Gidney (4n T-gates)'
+      en: '2. Quantum Adders: Cuccaro, Draper QFT & Gidney Temporary Logical-AND (4n T-gates)'
+    body_es_file: sections/ftqc2_s2_es.md
+    body_en_file: sections/ftqc2_s2_en.md
+    equations:
+    - '\text{Draper QFT: } O(n^2 \log(n/\epsilon))\, T \quad \gg \quad \text{Cuccaro: } \approx 14n\, T \quad > \quad \text{Gidney: } 4(n-1)\, T'
+    derivation:
+      title:
+        es: 'Derivación Formal: Descomputación Logical-AND de Gidney con 0 Puertas T'
+        en: 'Formal Derivation: Gidney Measurement-Based Logical-AND Uncomputation at Zero T Cost'
+      summary:
+        es: Demostración algebraica de por qué medir la ancilla temporal |a∧b⟩ en base X convierte la descomputación en una sola puerta Clifford CZ condicional.
+        en: Algebraic proof showing X-basis readout of |a∧b⟩ turns uncomputation into a single classically conditioned Clifford CZ gate.
+      steps:
+      - label:
+          es: Estado entrelazado tras computar a ∧ b
+          en: Entangled state after computing a ∧ b
+        equation: '|\Psi\rangle = \sum_{a,b\in\{0,1\}} \alpha_{ab} |a, b\rangle |a \cdot b\rangle_{\text{anc}}'
+        explanation:
+          es: El bloque inicial de 4 puertas T deja en la ancilla limpia exactamente el producto booleano a·b entrelazado con los controles.
+          en: The initial 4-T compute circuit places Boolean product a·b cleanly on the ancilla entangled with control qubits.
+      - label:
+          es: Rotación de Hadamard hacia la base X
+          en: Hadamard rotation into the X measurement basis
+        equation: '(I \otimes I \otimes H)|\Psi\rangle = \frac{1}{\sqrt{2}} \sum_{a,b} \alpha_{ab}|a,b\rangle \left(|0\rangle + (-1)^{a\cdot b}|1\rangle\right)'
+        explanation:
+          es: La compuerta Clifford H mapea |0⟩ → |+⟩ y |1⟩ → |−⟩, codificando el producto a·b exclusivamente en un signo (−1)^{a·b} sobre la rama |1⟩.
+          en: Clifford Hadamard maps |0⟩ → |+⟩ and |1⟩ → |−⟩, transferring product a·b purely into a relative (−1)^{a·b} sign on |1⟩.
+      - label:
+          es: Proyección clásica m ∈ {0, 1}
+          en: Computational readout projection m ∈ {0, 1}
+        equation: 'm = 0 \implies \sum_{a,b} \alpha_{ab}|a,b\rangle; \qquad m = 1 \implies \sum_{a,b} (-1)^{a\cdot b}\alpha_{ab}|a,b\rangle'
+        explanation:
+          es: Si medimos m = 0 los controles quedan restaurados exactamente; si medimos m = 1 solo sobra una fase (−1)^{a·b} en |11⟩.
+          en: Outcome m = 0 restores the exact input superposition immediately; outcome m = 1 leaves only a known (−1)^{a·b} sign on |11⟩.
+      - label:
+          es: Corrección Clifford clásica CZ(a, b) de coste T = 0
+          en: Free Clifford CZ(a, b) classical feedforward fixup
+        equation: '\operatorname{CZ}_{ab} |a, b\rangle = (-1)^{a\cdot b}|a, b\rangle \implies \operatorname{CZ}_{ab}^m \text{ restaura } \sum_{a,b}\alpha_{ab}|a,b\rangle'
+        explanation:
+          es: Como CZ² = I pertenece al grupo de Clifford, aplicar CZ condicionada al bit m = 1 cancela la fase con exactamente 0 puertas T.
+          en: Because CZ is strictly Clifford and self-inverse, applying CZ conditioned on m = 1 cancels the phase at zero non-Clifford cost.
+      takeaway:
+        es: Sustituir la mitad inversa unitaria por medición X + feedback Clifford CZ reduce un par AND compute+uncompute de 14 T a solo 4 T.
+        en: Replacing unitary adjoint uncomputation with X readout + Clifford CZ cuts a compute-uncompute AND pair from 14 T down to 4 T.
+  - title:
+      es: 3. Aritmética Modular en Shor y Carga Clásica QROM / QROAM (SelectSwap)
+      en: 3. Modular Arithmetic & QROM / QROAM (SelectSwap) Data Loading
+    body_es_file: sections/ftqc2_s3_es.md
+    body_en_file: sections/ftqc2_s3_en.md
+    equations:
+    - '\text{QROM: } N-1 \text{ Toffolis} \quad \xrightarrow{\text{SelectSwap (}\lambda\text{)}} \quad \frac{N}{\lambda} + b(\lambda - 1) \text{ Toffolis} \;\xrightarrow{\lambda \sim \sqrt{N/b}}\; O(\sqrt{Nb})'
+    code_example: "from qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\n# Reversible 1-bit full adder: |a, b, cin, sum_out, cout>\nqc = QuantumCircuit(5)  # q0=a, q1=b, q2=cin, q3=sum, q4=cout\nqc.x(0); qc.x(1); qc.x(2)  # Test 1 + 1 + 1 = 3 -> sum=1, cout=1\nqc.cx(0, 3); qc.cx(1, 3); qc.cx(2, 3)\nqc.cx(2, 0); qc.cx(2, 1); qc.ccx(0, 1, 4); qc.cx(2, 0); qc.cx(2, 1); qc.cx(2, 4)\nsv = Statevector.from_instruction(qc)\nprint('1+1+1 output (q4..q0):', list(sv.probabilities_dict().keys())[0])"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Sumador Completo Limpio, Uncompute de Gidney y SelectSwap'
+        en: 'Worked Example: Clean Full Adder, Gidney 0-T Uncomputation & SelectSwap'
+      problem:
+        es: Verificar las 8 entradas del sumador completo de 1 bit, simular en vector de estado la descomputación 0-T de Gidney en m=0 y m=1, y optimizar SelectSwap para N=10000, b=16.
+        en: Verify all 8 truth-table rows of a clean 1-bit full adder, validate Gidney's 0-T uncomputation on m=0 and m=1 via Statevector, and optimize SelectSwap for N=10000, b=16.
+      steps:
+      - label:
+          es: Tabla de verdad completa del sumador reversible limpio
+          en: Exact truth-table check of clean reversible 1-bit adder
+        equation: '(a, b, c_{\text{in}}) \in \{0,1\}^3 \implies s = a\oplus b\oplus c_{\text{in}}, \quad c_{\text{out}} = ((a\oplus c_{\text{in}})\land(b\oplus c_{\text{in}}))\oplus c_{\text{in}}'
+        explanation:
+          es: Las 8 entradas binarias mapean unitariamente al par exacto (cout, sum) manteniendo a, b y cin sin corrupción.
+          en: All 8 input combinations map bijectively to exact (cout, sum) outputs while leaving inputs a, b, and cin clean.
+      - label:
+          es: Fidelidad de descomputación en rama m = 0
+          en: Uncomputation fidelity in branch m = 0
+        equation: '\| |\psi_{m=0}\rangle - |++\rangle \|_2 = 2.22\times 10^{-16}'
+        explanation:
+          es: Al proyectar la ancilla rotada con H sobre |0⟩, el registro de control regresa a |++⟩ con error numérico de precisión máquina.
+          en: Projecting the Hadamard-rotated ancilla onto |0⟩ restores |++⟩ cleanly down to floating-point epsilon.
+      - label:
+          es: Corrección Clifford CZ en rama m = 1
+          en: Clifford CZ phase recovery in branch m = 1
+        equation: '\text{sin CZ: error } 1.000 \quad \xrightarrow{\operatorname{CZ}(0,1)} \quad \| \operatorname{CZ}|\psi_{m=1}\rangle - |++\rangle \|_2 = 2.22\times 10^{-16}'
+        explanation:
+          es: Sin corrección hay error unitario de norma 1.0 por el signo en |11⟩; tras aplicar CZ(0,1) el estado queda restaurado exactamente.
+          en: Raw post-measurement m=1 carries norm error 1.0 from the |11⟩ phase flip, cancelled down to 2.22e-16 by Clifford CZ(0,1).
+      - label:
+          es: Optimización SelectSwap QROAM (N=10000, b=16)
+          en: SelectSwap QROAM sizing (N=10000, b=16)
+        equation: '\lambda_{\text{opt}} = \sqrt{10000/16} = 25 \implies C_{\text{QROAM}} = 783\text{ Toffolis } (12.77\times\text{ ahorro vs. } 9999)'
+        explanation:
+          es: Frente a 9,999 Toffolis de QROM unario, replicar 25 palabras con dirty ancillas reduce el coste no-Clifford a 783 Toffolis.
+          en: Compared to 9,999 unary QROM Toffolis, 25-way parallel dirty-ancilla SelectSwap cuts cost to 783 Toffolis (12.77x savings).
+      result:
+        es: Gidney limpia la ancilla de acarreo hasta error 2.22e-16 con 0 puertas T y SelectSwap con λ=25 reduce QROM de 9999 a 783 Toffolis (12.77×).
+        en: Gidney uncomputes the carry ancilla to 2.22e-16 error with zero T gates, and SelectSwap (λ=25) cuts QROM from 9999 to 783 Toffolis (12.77x).
+      verification_code_file: verify/ftqc2_we.py
+  - title:
+      es: 4. Trampas Comunes en Circuitos Aritméticos FTQC
+      en: 4. Common Pitfalls in FTQC Arithmetic Circuits
+    body_es_file: sections/ftqc2_s4_es.md
+    body_en_file: sections/ftqc2_s4_en.md
+    checkpoint:
+      id: chk-ftqc-draper-vs-gidney
+      prompt:
+        es: Estás diseñando la subrutina de exponenciación modular de Shor para RSA-2048 en un computador FTQC Clifford+T. ¿Qué familia de sumadores minimiza el T-count total?
+        en: You are engineering modular exponentiation for RSA-2048 on a Clifford+T fault-tolerant machine. Which adder family minimizes total T-count?
+      options:
+      - es: Sumadores por tabla de consulta unaria QROM completa precalculando todas las sumas de 2048 bits en RAM clásica
+        en: Full unary QROM lookup tables storing all precomputed 2048-bit pairwise sums directly inside ancilla banks
+      - es: Sumador QFT de Draper porque sus O(n²) rotaciones de fase controlada eliminan las ancillas de acarreo
+        en: Draper QFT adders because eliminating carry ancillas via O(n²) small phase rotations lowers T-gate volume
+      - es: Sumadores de Gidney con temporary logical-AND (O(n) ≈ 4n T-gates)
+        en: Gidney temporary logical-AND adders scaling linearly (~4n T-gates)
+      correct_index: 2
+      misconception_tag: phase-kickback
+      explanation:
+        es: Los sumadores de Gidney requieren solo ~4n puertas T frente a O(n² log n) puertas T de un sumador basado en QFT.
+        en: Gidney adders use just ~4n T-gates vs. O(n² log n) T-gates from synthesizing QFT phase rotations.
+  lab:
+    kind: circuit
+    preset_id: qft_3q
+    title:
+      es: 'Circuit Studio: QFT vs. Aritmética Reversible en Qiskit Aer'
+      en: 'Circuit Studio: QFT vs. Reversible Arithmetic in Qiskit Aer'
+    instructions:
+      es: Inspecciona en Circuit Studio el conteo de compuertas 2Q y fases de `qft_3q` frente al costo de compuertas discretas Toffoli/Clifford+T estudiadas en la lección.
+      en: Inspect 2-qubit gate counts and small rotation angles in `qft_3q` inside Circuit Studio to see why QFT arithmetic carries high Clifford+T synthesis cost.
+    missions:
+    - id: m-ftqc-qrom
+      title:
+        es: 'Misión POE: Reducción de Costo Toffoli con QROAM (SelectSwap)'
+        en: 'POE Mission: Reducing Toffoli Cost with QROAM (SelectSwap)'
+      poe_predict_prompt:
+        es: En una tabla de consulta cuántica QROM de N entradas de b bits, ¿cómo reduce la variante SelectSwap (QROAM) el número de compuertas Toffoli por debajo de N?
+        en: In a quantum read-only memory (QROM) lookup table of N entries of b bits, how does the SelectSwap (QROAM) variant reduce the Toffoli count below N?
+      poe_predict_options:
+      - es: Utilizando un registro auxiliar de λ·b qubits sucios/limpios para cargar bloques en paralelo con O(N/λ + λ·b) Toffolis, optimizando λ ≈ √(N/b).
+        en: By using an auxiliary register of λ·b dirty/clean qubits to load blocks in parallel with O(N/λ + λ·b) Toffolis, optimizing λ ≈ √(N/b).
+      - es: Reemplazando todas las compuertas Toffoli por compuertas Hadamard transversales sin usar ningún qubit ancilla adicional.
+        en: By replacing all Toffoli gates with transversal Hadamard gates without using any additional ancilla qubits.
+      - es: Leyendo los datos desde una memoria RAM clásica en tiempo de ejecución mediante mediciones destructivas intermedias sin desentrelazar.
+        en: By reading data from classical RAM at runtime via intermediate destructive measurements without uncomputing.
+      - es: Eliminando el registro de direcciones y codificando los N datos directamente en la fase global del circuito.
+        en: By eliminating the address register and encoding all N data items directly into the global phase of the circuit.
+      poe_predict_correct: 0
+      goal:
+        es: Ejecuta el circuito `qft_3q` sobre un estado inicial en superposición uniforme (los 8 estados base con probabilidad combinada ≥ 0.99) e inspecciona las rotaciones de fase controladas necesarias para un sumador de Draper.
+        en: Run `qft_3q` into a uniform 8-state superposition (all 8 computational outcomes with combined probability >= 0.99) and audit its fine controlled phase gates vs. discrete Gidney/QROAM arithmetic.
+      verify_kind: circuit_state
+      verify_params:
+        expected_outcomes: ['000', '001', '010', '011', '100', '101', '110', '111']
+        min_combined_prob: 0.99
+        min_nonzero_states: 8
+      explain_prompt:
+        es: QROAM intercambia anchura de ancillas por menor profundidad de Toffolis, y la descomputación basada en medición en base X reduce el costo de limpieza a O(√N).
+        en: QROAM trades ancilla width for lower Toffoli depth, and X-basis measurement-based uncomputation reduces the cleanup cost to O(√N).
+  quiz:
+  - id: q1-ftqc-toffoli-t
+    prompt:
+      es: ¿Cuántas puertas T necesita como mínimo una compuerta Toffoli aislada estándar (sin ancillas ni medición) frente al bloque temporary logical-AND de Gidney?
+      en: What is the T-count of a standard standalone Toffoli gate (no ancillas/measurement) vs. Gidney's temporary logical-AND compute+uncompute pair?
+    options:
+    - es: 7 T en Toffoli aislada; 4 T (compute) + 0 T (uncompute) en Gidney
+      en: 7 T for standalone Toffoli; 4 T compute + 0 T uncompute in Gidney
+    - es: 4 T en Toffoli aislada unitaria y 7 T totales en Gidney debido al uso de mediciones intermedias en base X
+      en: 4 T for standalone unitary Toffoli vs. 7 T total in Gidney because X-basis readout adds distillation cost
+    - es: 14 T para Toffoli aislada (ida y vuelta) y 14 T igualmente en Gidney sin ahorro real de estados mágicos
+      en: 14 T for standalone Toffoli pairs and 14 T identically in Gidney with no net magic-state savings
+    correct_index: 0
+    misconception_tag: measurement-reversible
+    explanation:
+      es: Una Toffoli estándar cuesta 7 T; el esquema de Gidney baja el cómputo a 4 T y reemplaza el uncómputo por medición X + CZ clásico sin puertas T.
+      en: Standalone Toffoli takes 7 T-gates; Gidney's temporary logical-AND uses 4 T to compute and 0 T (measurement + classical CZ) to uncompute.
+    tier2_prompt:
+      es: ¿Cómo logra la construcción AND temporal de Gidney descomputar el ancilla con 0 compuertas T frente a los 7 T de un Toffoli estándar?
+      en: How does Gidney's temporary logical-AND uncompute an ancilla with 0 T-gates compared to 7 T-gates for a standalone Toffoli?
+    tier2_options:
+    - es: Sustituyendo la compuerta Toffoli por tres puertas CNOT reversibles sin necesidad de medición intermedia
+      en: By replacing the Toffoli decomposition with three CNOTs eliminating magic states at compute time too
+    - es: El cómputo usa 4 T (estado |T⟩) y el uncompute mide el ancilla en base X, aplicando una corrección Clifford CZ controlada clásica si m = 1
+      en: Computation uses 4 T-gates while uncomputation measures the ancilla in X and conditionally applies a Clifford CZ fixup if m = 1
+    - es: Guardando los bits basura en disco clásico para evitar aplicar compuertas inversas dentro del circuito
+      en: By deferring ancilla cleanup to post-processing so quantum coherence of inputs is ignored
+    tier2_correct_index: 1
+    tier2_explanation:
+      es: Medir el qubit temporal en X proyecta el estado con error de fase Z_a Z_b condicionado al resultado clásico, corregible mediante una compuerta Clifford CZ de costo T = 0.
+      en: Measuring out in the X-basis turns phase kickback into a classical bit controlling a free Clifford CZ fixup, cutting Toffoli pair cost from 14 T to 4 T.
+  - id: q2-ftqc-gidney-uncomp
+    prompt:
+      es: ¿Qué operación cuántica reemplaza las 4 puertas T al descomputar una ancilla de acarreo temporal en el sumador de Gidney?
+      en: Which operation replaces all 4 T-gates when uncomputing a temporary carry ancilla in Gidney's adder?
+    options:
+    - es: Aplicar otra compuerta Toffoli de 7 T seguida de una puerta S inversa sobre el bit de suma
+      en: Applying a second 7-T Toffoli followed by an inverse S phase gate on the sum register
+    - es: Medir en base X y aplicar CZ clásico condicional si m = 1
+      en: X-basis readout followed by classically controlled CZ if m = 1
+    - es: Reiniciar la ancilla mediante una compuerta CNOT controlada por el acarreo siguiente sin medir
+      en: Resetting the ancilla via an extra CNOT controlled by the next carry wire without readout
+    correct_index: 1
+    misconception_tag: measurement-reversible
+    explanation:
+      es: Al medir la ancilla |a∧b⟩ en base X, cualquier signo de fase (−1)^{a·b} inducido por resultado 1 se corrige instantáneamente con un CZ Clifford entre a y b.
+      en: Measuring |a∧b⟩ in the X-basis converts phase kickback (−1)^{a·b} on outcome 1 into a pure Clifford CZ fixup between controls a and b.
+  - id: q3-ftqc-draper-cost
+    prompt:
+      es: ¿Por qué un sumador basado en QFT (Draper) suele tener mucho peor rendimiento en compilación Clifford+T tolerante a fallos que en simuladores NISQ?
+      en: Why does a Draper QFT adder generally perform much worse under fault-tolerant Clifford+T compilation than in NISQ circuit counts?
+    options:
+    - es: Porque requiere exactamente n ancillas de acarreo limpio adicionales que duplican la huella de Lattice Surgery
+      en: Because it requires n extra clean carry ancillas that double the Lattice Surgery patch footprint
+    - es: Porque la QFT solo funciona correctamente para enteros múltiplos exactos de potencias de dos sin desbordamiento
+      en: Because quantum Fourier addition fails for arbitrary integers unless inputs are powers of two
+    - es: Porque sintetizar O(n²) fases finas R_z(π/2^k) cuesta O(n² log n) puertas T
+      en: Because synthesizing O(n²) tiny R_z(π/2^k) rotations costs O(n² log n) T-gates
+    correct_index: 2
+    misconception_tag: phase-kickback
+    explanation:
+      es: Cada ángulo continuo θ ≠ kπ/2 requiere ~3 log₂(1/ε) puertas T, disparando el T-count de O(n²) rotaciones.
+      en: Every non-Clifford angle requires ~3 log₂(1/ε) T-gates, multiplying O(n²) QFT rotations into huge FTQC T-counts.
+  - id: q4-ftqc-qroam
+    prompt:
+      es: Si cargas una tabla clásica de N = 10,000 entradas con ancillas sucias disponibles, ¿cuánto reduce SelectSwap QROAM (λ ≈ √N) el número de Toffolis frente a QROM unario?
+      en: When loading an N = 10,000-entry classical table using available dirty ancillas, how does SelectSwap QROAM (λ ≈ √N) scale vs. unary QROM?
+    options:
+    - es: Baja de O(N) ≈ 10,000 a O(√N) ≈ 200 Toffolis
+      en: Drops from O(N) ≈ 10,000 down to O(√N) ≈ 200 Toffolis
+    - es: Aumenta cuadráticamente a O(N²) Toffolis porque las puertas CSWAP requieren más T que la iteración unaria
+      en: Increases quadratically to O(N²) Toffolis because Fredkin CSWAP trees cost more T than unary lookup
+    - es: Permanece constante en N − 1 Toffolis, reduciendo únicamente el número de CNOTs Clifford de abanico
+      en: Remains unchanged at N − 1 Toffolis while reducing only the final Clifford CNOT fan-out width
+    correct_index: 0
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: SelectSwap carga λ palabras por paso en paralelo reduciendo las iteraciones QROM a N/λ más swaps O(λ·b).
+      en: SelectSwap reads λ words in parallel, cutting QROM lookups to N/λ plus O(λ·b) controlled swaps.
+    tier2_prompt:
+      es: Si duplicar las palabras leídas aumenta b·(λ−1) pero reduce N/λ, ¿qué relación determina el parámetro óptimo λ* de SelectSwap?
+      en: Given Toffoli cost N/λ + b(λ − 1), which balance condition fixes the optimal replication factor λ* in SelectSwap QROAM?
+    tier2_options:
+    - es: Igualar la derivada respecto a λ a cero da λ* ≈ √(N/b), equilibrando las Toffolis de lectura unaria con las de mux CSWAP
+      en: Setting the derivative in λ to zero gives λ* ≈ √(N/b), balancing unary lookup Toffolis against CSWAP multiplexing cost
+    - es: Fijar siempre λ = N para eliminar la iteración unaria por completo independientemente del ancho de palabra b
+      en: Always choosing λ = N to erase unary lookup regardless of word width b or ancilla budget
+    - es: Fijar λ = 1 siempre que las ancillas disponibles estén entrelazadas como dirty ancillas en estado desconocido
+      en: Restricting to λ = 1 whenever available workspace comes from entangled dirty ancillas
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: El mínimo de N/λ + b(λ−1) ocurre cuando N/λ² = b, es decir λ* = √(N/b) y coste mínimo ~2√(Nb).
+      en: Minimizing N/λ + b(λ−1) occurs at N/λ² = b, giving λ* = √(N/b) and optimal cost ~2√(Nb).
+  - id: q5-ftqc-dirty-ancilla
+    prompt:
+      es: ¿Qué es una "ancilla sucia" (dirty ancilla) en compilación aritmética y QROAM?
+      en: What is a "dirty ancilla" in reversible arithmetic and QROAM compilation?
+    options:
+    - es: Un qubit físico con error T₁ elevado que el transpilador excluye del grafo de acoplamiento activo
+      en: A high-decoherence physical qubit marked faulty and excluded from the compiler coupling map
+    - es: Un qubit inactivo prestado en estado desconocido que se devuelve intacto
+      en: An idle qubit borrowed in an unknown state and restored untouched
+    - es: Un registro clásico que almacena restos basura tras ejecutar una compuerta de medición destructiva Z
+      en: A classical bit register holding leftover trash bits after destructive Z-basis readout
+    correct_index: 1
+    misconception_tag: entanglement-ftl
+    explanation:
+      es: Mediante secuencias simétricas conmutadoras (toggling), dirty ancillas prestadas reducen drásticamente el número de qubits lógicos nuevos necesarios.
+      en: Symmetric toggle uncomputation borrows arbitrary idle qubits and restores them identically, slashing logical ancilla overhead.
+  problem_set:
+  - id: np-ftqc2-gidney-tcount
+    prompt:
+      es: Un sumador ripple-carry de Gidney para enteros de n = {n} bits consume 4·(n − 1) compuertas T (compute de 4T + uncompute de 0T por etapa de acarreo). Calcula el T-count total exacto.
+      en: A Gidney temporary logical-AND ripple-carry adder for n = {n}-bit integers costs 4·(n − 1) T-gates total (4T compute + 0T measurement uncompute per carry). Compute the exact T-count.
+    unit: T-gates
+    numeric_answer: 124.0
+    tolerance: 0.5
+    formula_hint:
+      es: N_T = 4 × ({n} − 1)
+      en: N_T = 4 × ({n} − 1)
+    explanation:
+      es: Con {n} bits hay {n} − 1 etapas de logical-AND temporal, dando 4 × ({n} − 1) = {ans} puertas T.
+      en: With {n} bits there are {n} − 1 carry stages, totaling 4 × ({n} − 1) = {ans} T-gates.
+    misconception_tag: measurement-reversible
+    variants:
+    - params:
+        n: 32
+        ans: 124
+      numeric_answer: 124.0
+    - params:
+        n: 64
+        ans: 252
+      numeric_answer: 252.0
+    - params:
+        n: 2048
+        ans: 8188
+      numeric_answer: 8188.0
+  - id: np-ftqc2-qroam-lambda
+    prompt:
+      es: Para cargar una tabla clásica de N = {n_tab} entradas de ancho b = {b} bits usando QROAM SelectSwap, calcula el factor de replicación óptimo λ* = √(N / b) redondeado al entero exacto.
+      en: When loading an N = {n_tab}-entry classical table of b = {b}-bit words via SelectSwap QROAM, compute the optimal replication width λ* = √(N / b).
+    unit: words
+    numeric_answer: 25.0
+    tolerance: 0.5
+    formula_hint:
+      es: λ* = √({n_tab} / {b})
+      en: λ* = √({n_tab} / {b})
+    explanation:
+      es: Al equilibrar N/λ con b·λ se obtiene λ* = √({n_tab}/{b}) = {ans}.
+      en: Balancing N/λ against b·λ yields λ* = √({n_tab}/{b}) = {ans}.
+    misconception_tag: qec-singleton-distance
+    variants:
+    - params:
+        n_tab: 10000
+        b: 16
+        ans: 25
+      numeric_answer: 25.0
+    - params:
+        n_tab: 4096
+        b: 16
+        ans: 16
+      numeric_answer: 16.0
+    - params:
+        n_tab: 16384
+        b: 4
+        ans: 64
+      numeric_answer: 64.0
+  - id: np-ftqc2-bennett-depth
+    prompt:
+      es: En una carga SelectSwap con N = {n_tab} palabras, b = {b} bits y factor paralelo λ = {lam}, calcula el coste total de compuertas Toffoli C = N/λ − 1 + b·(λ − 1).
+      en: In a SelectSwap lookup for N = {n_tab} entries, b = {b} bits, and parallel width λ = {lam}, evaluate total Toffoli cost C = N/λ − 1 + b·(λ − 1).
+    unit: Toffolis
+    numeric_answer: 783.0
+    tolerance: 1.0
+    formula_hint:
+      es: C = {n_tab}/{lam} − 1 + {b}×({lam} − 1)
+      en: C = {n_tab}/{lam} − 1 + {b}×({lam} − 1)
+    explanation:
+      es: Sustituyendo N={n_tab}, b={b} y λ={lam} obtenemos {ans} compuertas Toffoli totales frente a {n_tab}-1 en QROM unario.
+      en: Evaluating with N={n_tab}, b={b}, and λ={lam} yields {ans} total Toffolis versus {n_tab}-1 in unary QROM.
+    misconception_tag: measurement-reversible
+    variants:
+    - params:
+        n_tab: 10000
+        b: 16
+        lam: 25
+        ans: 783
+      numeric_answer: 783.0
+    - params:
+        n_tab: 4096
+        b: 16
+        lam: 16
+        ans: 495
+      numeric_answer: 495.0
+    - params:
+        n_tab: 16384
+        b: 4
+        lam: 64
+        ans: 507
+      numeric_answer: 507.0
+  references:
+  - title: Halving the cost of quantum addition (Temporary Logical-AND)
+    authors_or_org: Craig Gidney (Quantum)
+    year: 2018
+    url: https://quantum-journal.org/papers/q-2018-06-18-74/
+  - title: Trading T-gates for dirty qubits in state preparation and unitary synthesis (QROAM)
+    authors_or_org: G. H. Low, V. Kliuchnikov, L. Schaeffer
+    year: 2018
+    url: https://arxiv.org/abs/1812.00954
+  tags:
+  - ftqc
+  - arithmetic
+  - reversible
+  - gidney-adder
+  - toffoli
+  - qrom
+  - qroam
+  - dirty-ancilla
+- id: ftqc-cudaq-qir-hpc
+  track_id: spec-ftqc-eng
+  order: 3
+  title:
+    es: 'Ingeniería Híbrida HPC-QPU: QIR (LLVM), CUDA-Q y Circuitos Dinámicos'
+    en: 'Hybrid HPC-QPU Engineering: QIR (LLVM), CUDA-Q & Dynamic Control Flow'
+  summary:
+    es: 'La pila industrial de ejecución heterogénea CPU+GPU+QPU: representación intermedia QIR (Base vs. Adaptive Profile), kernels CUDA-Q / cuQuantum, OpenQASM 3 en tiempo real y decodificación QEC sin backlog.'
+    en: 'The industrial CPU+GPU+QPU execution stack: LLVM-based QIR (Base vs. Adaptive Profile), NVIDIA CUDA-Q & cuQuantum backends, real-time OpenQASM 3, and backlog-free QEC integration.'
+  difficulty: advanced
+  estimated_minutes: 55
+  prerequisites:
+  - sw-mitigation-hpc
+  - prog-dynamic-aer
+  learning_objectives:
+  - es: Distinguir las capacidades de QIR Base Profile vs. Adaptive Profile para ramificación clásica en tiempo de coherencia.
+    en: Distinguish QIR Base Profile vs. Adaptive Profile capabilities for mid-circuit coherence-time branching.
+  - es: Integrar kernels híbridos CUDA-Q / OpenQASM 3 con Qiskit 2.x y analizar el co-diseño de latencia para decodificación QEC en HPC.
+    en: Connect hybrid CUDA-Q / OpenQASM 3 workflows with Qiskit 2.x and analyze latency budgets for HPC-coupled QEC decoding.
+  sections:
+  - title:
+      es: 1. La Pila Heterogénea CPU + GPU + QPU en Supercomputación Cuántica
+      en: 1. Heterogeneous CPU + GPU + QPU Stack in Quantum-Centric Supercomputing
+    body_es_file: sections/ftqc3_s1_es.md
+    body_en_file: sections/ftqc3_s1_en.md
+    equations:
+    - 't_{\text{decode}} + t_{\text{interconnect}} \lesssim t_{\text{cycle}} \approx 1\,\mu\text{s} \quad \text{(sin acumulación de backlog)}'
+    checkpoint:
+      id: chk-ftqc-hpc-latency
+      prompt:
+        es: ¿Por qué un decodificador QEC de Surface Code en un chip superconductor con ciclo de ~1 µs NO puede ejecutarse mediante llamadas HTTP remotas en la nube?
+        en: Why can a superconducting Surface Code QEC decoder (~1 µs cycle time) NOT run over remote cloud HTTP calls?
+      options:
+      - es: Porque los mensajes HTTP no serializan enteros binarios sin pérdida durante extracción continua de paridad
+        en: Because HTTP payloads cannot serialize raw binary syndrome integers without packet loss during readout
+      - es: Porque los códigos estabilizadores prohíben enviar resultados de ancillas fuera del criostato por seguridad CNOT
+        en: Because stabilizer codes forbid exporting ancilla readout bits outside the cryostat before final measurement
+      - es: Porque la latencia de red (~10–100 ms) excede en 10,000× el ciclo de 1 µs y dispara el backlog
+        en: Because network latency (~10–100 ms) exceeds the 1 µs cycle by 10,000×, causing syndrome backlog
+      correct_index: 2
+      misconception_tag: qec-singleton-distance
+      explanation:
+        es: Si el decodificador es más lento que la tasa de llegada de síndromes (1 µs/ronda), la cola de síndromes por resolver antes de cada puerta T crece exponencialmente (problema del backlog de Terhal).
+        en: Whenever decoding latency exceeds syndrome generation time, pending syndrome trees grow exponentially before conditional non-Clifford feed-forward (Terhal's backlog problem).
+  - title:
+      es: '2. QIR (Quantum Intermediate Representation) sobre LLVM: Base vs. Adaptive'
+      en: '2. LLVM-Based QIR (Quantum Intermediate Representation): Base vs. Adaptive Profile'
+    body_es_file: sections/ftqc3_s2_es.md
+    body_en_file: sections/ftqc3_s2_en.md
+    equations:
+    - '\text{Frontend (CUDA-Q / Qiskit / Q\#)} \xrightarrow{\text{MLIR / LLVM}} \text{QIR (Base | Adaptive)} \xrightarrow{\text{Target Backend}} \text{QPU FPGA / GPU}'
+    derivation:
+      title:
+        es: 'Derivación Formal: Crecimiento Exponencial del Backlog de Terhal'
+        en: 'Formal Derivation: Terhal Exponential Backlog Growth Across Adaptive T Layers'
+      summary:
+        es: Análisis de recurrencia que demuestra el umbral crítico r = t_decode / t_cycle ≤ 1 para evitar colapso temporal en FTQC.
+        en: Recurrence analysis proving why decoder ratio r = t_decode / t_cycle ≤ 1 is mandatory to avoid exponential FTQC stall.
+      steps:
+      - label:
+          es: Tasa de llegada frente a procesamiento de síndromes
+          en: Syndrome generation vs. decoding rate
+        equation: 'r \equiv \frac{t_{\text{decode}} + t_{\text{interconnect}}}{t_{\text{cycle}}}'
+        explanation:
+          es: Cada ronda física genera síndromes cada t_cycle (~1 µs), mientras el decodificador HPC los resuelve en tiempo efectivo r·t_cycle.
+          en: Physical stabilizer cycles emit syndrome frames every t_cycle (~1 us), while the HPC decoder clears one frame in r·t_cycle.
+      - label:
+          es: Acumulación previa a la capa no-Clifford k
+          en: Pending reaction delay entering T-layer k
+        equation: 'B_k = r \cdot B_{k-1} \implies B_k = r^k B_0'
+        explanation:
+          es: Cada puerta T secuencial espera a conocer el marco de Pauli acumulado; mientras espera, llegan síndromes adicionales a razón r.
+          en: Each dependent T layer pauses for the updated Pauli frame; during that stall window, new syndrome rounds pile up geometrically by factor r.
+      - label:
+          es: Comportamiento asintótico para r > 1 vs. r ≤ 1
+          en: Asymptotic behavior for r > 1 vs. r ≤ 1
+        equation: 'r = 1.5,\; k = 20 \implies 1.5^{20} \approx 3{,}325\times; \qquad r \le 1 \implies \text{latencia } O(1)'
+        explanation:
+          es: Si r > 1, apenas decenas de capas T en cascada multiplican la espera miles de veces superando el tiempo de coherencia lógico.
+          en: At r > 1, even 20 dependent T layers amplify waiting delay by over 3,000x, quickly breaking fault-tolerant throughput.
+      - label:
+          es: Cota arquitectónica de interconexión HPC-QPU
+          en: Architectural HPC-QPU interconnect bound
+        equation: 't_{\text{decode}} + t_{\text{interconnect}} \le t_{\text{cycle}}'
+        explanation:
+          es: Mantener r ≤ 1 exige decodificadores hardware en FPGA o GPU conectados por enlaces directos sub-microsegundo.
+          en: Enforcing r ≤ 1 requires hardware-accelerated FPGA or GPU decoders wired over deterministic sub-microsecond interconnects.
+      takeaway:
+        es: En cómputo Clifford puro basta rastrear el marco en diferido, pero cualquier circuito universal FTQC colapsa si el decodificador pierde el ritmo del reloj físico.
+        en: Pure Clifford subcircuits allow offline Pauli tracking, whereas universal FTQC collapses exponentially whenever decoding lags behind physical cycle time.
+  - title:
+      es: 3. NVIDIA CUDA-Q (`@cudaq.kernel`), cuQuantum y OpenQASM 3 en Qiskit 2.x
+      en: 3. NVIDIA CUDA-Q (`@cudaq.kernel`), cuQuantum & OpenQASM 3 in Qiskit 2.x
+    body_es_file: sections/ftqc3_s3_es.md
+    body_en_file: sections/ftqc3_s3_en.md
+    equations:
+    - '\text{OpenQASM 3 / CUDA-Q: } \quad c_0 = \text{measure } q_0; \;\; \text{if } (c_0 == 1)\; \{ X(q_1); \}'
+    code_example: "from qiskit import QuantumCircuit, qasm3, transpile\nfrom qiskit_aer import AerSimulator\n\n# Adaptive QIR-style parity check + active reset in Qiskit 2.x / OpenQASM 3\nqc = QuantumCircuit(3, 2)\nqc.h(0); qc.cx(0, 1)       # Bell pair on data q0, q1\nqc.cx(0, 2); qc.cx(1, 2)   # Parity check onto ancilla q2\nqc.measure(2, 0)\nwith qc.if_test((0, 1)):\n    qc.x(1)                # Real-time correction if parity odd\n    qc.reset(2)\nqc.measure(0, 1)\n\ncounts = AerSimulator().run(transpile(qc, AerSimulator()), shots=512, seed_simulator=42).result().get_counts()\nprint('Adaptive parity counts:', counts)\nprint('Has OpenQASM 3 if-branch:', 'if (' in qasm3.dumps(qc))"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: Corrección Adaptativa OpenQASM 3 y Simulación de Backlog'
+        en: 'Worked Example: OpenQASM 3 Adaptive Feed-Forward & Backlog Simulation'
+      problem:
+        es: Inyectar un bit-flip sobre un par de Bell en Qiskit 2.x, corregirlo en tiempo real con `if_test` + `reset`, verificar exportación OpenQASM 3 y comparar Terhal backlog en r=0.8 vs. r=1.5.
+        en: Inject a bit-flip on a Bell pair in Qiskit 2.x, recover dynamically with `if_test` + `reset`, check OpenQASM 3 output, and compare Terhal backlog at r=0.8 vs. r=1.5.
+      steps:
+      - label:
+          es: Síndrome de paridad Z0Z1 en circuito dinámico Qiskit 2.x
+          en: Dynamic Z0Z1 parity check in Qiskit 2.x
+        equation: '\text{anc } q_2 \gets q_0 \oplus q_1 \implies m_2 = 1 \text{ detecta error } X(q_1)'
+        explanation:
+          es: Tras inyectar X(q1) sobre |Φ⁺⟩, medir la ancilla q2 arroja m=1 señalando paridad impar sin colapsar el entrelazamiento de Bell.
+          en: After injecting X(q1) onto |Φ⁺⟩, ancilla readout yields m=1 flagging odd parity without collapsing Bell entanglement.
+      - label:
+          es: Ramificación condicional `if_test` y exportación OpenQASM 3
+          en: Conditional `if_test` recovery and OpenQASM 3 serialization
+        equation: '\text{qasm3.dumps} \ni \{\texttt{if (}, \; \texttt{reset } q[2]\}'
+        explanation:
+          es: El bloque `with qc.if_test((0, 1)):` aplica X(q1) y `reset(q2)`, emitiendo sentencias dinámicas estándar de OpenQASM 3.
+          en: The structured `with qc.if_test((0, 1)):` block emits native OpenQASM 3 conditional X(q1) and active reset(q2).
+      - label:
+          es: Verificación exacta en AerSimulator (1024 shots)
+          en: Bit-exact AerSimulator verification (1024 shots)
+        equation: 'P(\text{recuperado } |00\rangle) = \frac{1024}{1024} = 1.000'
+        explanation:
+          es: Al invertir el codificador de Bell tras la corrección adaptativa, el 100% de los 1024 disparos regresa a '00'.
+          en: Disentangling the repaired Bell pair restores all 1,024 simulation shots cleanly to '00'.
+      - label:
+          es: Divergencia del backlog de Terhal tras k = 10 capas T
+          en: Terhal backlog divergence across k = 10 T layers
+        equation: '0.8^{10} = 0.1074\times \quad \text{vs.} \quad 1.5^{10} = 57.67\times'
+        explanation:
+          es: Decodificar un 20% más rápido que el ciclo absorbe el retraso, mientras un 50% de retraso ya amplifica 57.67× en solo 10 capas T.
+          en: Decoding 20% faster than cycle time drains latency, whereas 50% lag already amplifies reaction delay 57.67x over 10 T layers.
+      result:
+        es: Recuperación adaptativa 1024/1024 ('00') verificada en OpenQASM 3/Aer y contraste de backlog 0.1074× (r=0.8) frente a 57.67× (r=1.5).
+        en: Verified 1024/1024 adaptive recovery ('00') in OpenQASM 3/Aer alongside Terhal backlog ratio 0.1074x (r=0.8) vs. 57.67x (r=1.5).
+      verification_code_file: verify/ftqc3_we.py
+  - title:
+      es: '4. Trampas en Compilación Híbrida: Base-Only Backends y Paralelismo MPI'
+      en: '4. Hybrid Compilation Pitfalls: Base-Only Rejections & Classical Bottlenecks'
+    body_es_file: sections/ftqc3_s4_es.md
+    body_en_file: sections/ftqc3_s4_en.md
+    checkpoint:
+      id: chk-ftqc-qir-profile
+      prompt:
+        es: 'Un algoritmo de Qiskit 2.x usa `qc.measure(0, 0)` en mitad del circuito seguido de `with qc.if_test((0, 1)): qc.z(1)` para teletransportación. ¿Qué perfil QIR necesita el backend destino?'
+        en: 'A Qiskit 2.x circuit executes mid-circuit `qc.measure(0, 0)` followed by `with qc.if_test((0, 1)): qc.z(1)` for teleportation. Which QIR profile must the target backend support?'
+      options:
+      - es: QIR Adaptive Profile (ramificación clásica dinámica)
+        en: QIR Adaptive Profile (dynamic classical branching)
+      - es: QIR Base Profile basta porque la condicional no contiene bucles iterativos `while` ni aritmética entera
+        en: QIR Base Profile suffices because the branch uses no `while` loops or classical integer arithmetic
+      - es: QIR Base Profile estendido con barreras de circuito, ya que todas las puertas Z son operaciones de fase pasivas
+        en: QIR Base Profile plus barrier directives since conditional Z gates require only passive phase tracking
+      correct_index: 0
+      misconception_tag: measurement-reversible
+      explanation:
+        es: Toda ramificación clásica en tiempo de coherencia dependiente de una medición intermedia exige el Adaptive Profile de QIR.
+        en: Any coherence-time classical branching conditioned on mid-circuit measurement requires the QIR Adaptive Profile.
+  lab:
+    kind: hardware_compare
+    preset_id: superconducting
+    title:
+      es: Comparativa Hardware y Tiempos de Ciclo para Co-Diseño HPC-FTQC
+      en: Hardware Cycle Times & Modalities for HPC-FTQC Co-Design
+    instructions:
+      es: Compara velocidades de compuerta y cuellos de botella de control entre las 6 modalidades de hardware para entender sus requisitos de latencia en QIR Adaptive y decodificación HPC.
+      en: Compare gate clock speeds and control bottlenecks across all 6 hardware modalities to evaluate their QIR Adaptive and real-time HPC decoding budgets.
+    missions:
+    - id: m-ftqc-qir
+      title:
+        es: 'Misión POE: Perfiles de QIR y Decodificación en Tiempo Real GPU-QPU'
+        en: 'POE Mission: QIR Profiles and Real-Time GPU-QPU Decoding'
+      poe_predict_prompt:
+        es: ¿Por qué el problema de backlog exponencial de Terhal exige que el decodificador de QEC procese síndromes a la misma tasa τ_cycle (~1 μs) que el reloj físico del procesador?
+        en: Why does Terhal's exponential backlog problem require the QEC decoder to process syndromes at the same rate τ_cycle (~1 μs) as the processor's physical clock?
+      poe_predict_options:
+      - es: Porque cada compuerta lógica no-Clifford (teletransportación de |T⟩) requiere saber el marco de Pauli actualizado para decidir si aplicar una corrección S condicional antes de la siguiente etapa.
+        en: Because each non-Clifford logical gate (|T⟩ teleportation) requires knowing the updated Pauli frame to decide whether to apply a conditional S correction before the next stage.
+      - es: Porque los qubits físicos pierden su carga eléctrica si la memoria buffer clásica supera 1 kilobyte de datos de síndrome.
+        en: Because physical qubits lose their electric charge if the classical buffer memory exceeds 1 kilobyte of syndrome data.
+      - es: Porque las compuertas Clifford transversales no pueden ejecutarse sin recalibrar la frecuencia de los láseres en cada ciclo.
+        en: Because transversal Clifford gates cannot execute without recalibrating the laser frequency at every cycle.
+      - es: Porque el estándar LLVM QIR prohíbe almacenar variables booleanas en registros FPGA durante más de dos ciclos de reloj.
+        en: Because the LLVM QIR standard forbids storing boolean variables in FPGA registers for more than two clock cycles.
+      poe_predict_correct: 0
+      goal:
+        es: Inspecciona la arquitectura `superconducting` junto con al menos otra modalidad de hardware en la vista comparativa para evaluar ciclos τ_cycle y márgenes de decodificación HPC.
+        en: Inspect the `superconducting` modality alongside at least one other hardware platform in the comparison view to evaluate syndrome cycle times and HPC decoding latency margins.
+      verify_kind: hardware_explore
+      verify_params:
+        min_visited: 2
+        required_id: superconducting
+      explain_prompt:
+        es: Si la tasa de generación de síndromes supera la tasa de decodificación, la cola crece exponencialmente con la profundidad de compuertas T adaptativas.
+        en: If the syndrome generation rate exceeds the decoding rate, the backlog grows exponentially with the depth of adaptive T gates.
+  quiz:
+  - id: q1-ftqc-qir-llvm
+    prompt:
+      es: ¿Sobre qué infraestructura estándar de compiladores industriales se construye QIR (Quantum Intermediate Representation)?
+      en: On top of which standard compiler infrastructure is QIR (Quantum Intermediate Representation) built?
+    options:
+    - es: Bytecode JIT del navegador WebAssembly emulado en cada tarjeta FPGA criogénica del procesador
+      en: Sandboxed WebAssembly JIT bytecode executed inside each cryogenic FPGA controller card
+    - es: LLVM IR (tipos opacos e intrínsecos cuánticos)
+      en: LLVM IR (opaque handles and quantum intrinsics)
+    - es: Máquinas virtuales JVM estándar extendidas con primitivas de álgebra tensorial distribuida
+      en: Standard JVM bytecode extended with distributed tensor-contraction runtime primitives
+    correct_index: 1
+    misconception_tag: little-endian
+    explanation:
+      es: Al extender LLVM IR, QIR reutiliza décadas de pases de optimización clásica, análisis de flujo y generación de código multi-arquitectura.
+      en: Extending LLVM IR lets quantum compilers inherit decades of classical optimization passes and multi-target lowering.
+    tier2_prompt:
+      es: ¿Qué ventaja aporta expresar programas híbridos cuántico-clásicos sobre LLVM IR mediante QIR frente a OpenQASM 2 plano?
+      en: Why does targeting LLVM IR via QIR benefit hybrid quantum-classical workflows over flat OpenQASM 2?
+    tier2_options:
+    - es: Permite aprovechar pases estándar de optimización clásica, flujo de control adaptativo en tiempo real (feedforward) e integración con kernels C++/CUDA-Q
+      en: It leverages mature LLVM optimization passes, real-time mid-circuit measurement branching, and direct C++/CUDA-Q kernel interoperability
+    - es: Garantiza automáticamente cero errores físicos T₁ y T₂ en cualquier chip superconductor sin código de superficie
+      en: It automatically suppresses T₁/T₂ hardware noise across superconducting QPUs without surface codes
+    - es: Elimina la necesidad de transpilar al grafo nativo de acoplamiento del hardware físico
+      en: It removes the need for hardware topology routing and native basis-gate translation
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: QIR separa los perfiles Base (estático) y Adaptive (ramificación en tiempo de coherencia) usando intrinsics LLVM compatibles con compiladores heterogéneos CPU/GPU/QPU.
+      en: QIR models both static Base Profile and dynamic Adaptive Profile branching natively inside the standard LLVM ecosystem.
+  - id: q2-ftqc-base-vs-adaptive
+    prompt:
+      es: ¿Qué restricción impone el QIR Base Profile frente al Adaptive Profile?
+      en: What strict restriction does the QIR Base Profile enforce compared to the Adaptive Profile?
+    options:
+    - es: Limita todos los circuitos a un máximo de dos qubits físicos entrelazados por bloque unitario
+      en: It limits every compiled circuit block to at most two simultaneously entangled qubits
+    - es: Impide transpilar compuertas Clifford no diagonales como Hadamard o rotaciones continuas R_z(θ)
+      en: It prohibits non-diagonal Clifford Hadamards and continuous single-qubit R_z(θ) rotations
+    - es: Prohíbe usar mediciones intermedias para ramificar o resetear; toda lectura es terminal
+      en: It forbids mid-circuit measurements from branching or resetting; all readouts are terminal
+    correct_index: 2
+    misconception_tag: measurement-reversible
+    explanation:
+      es: El Base Profile modela circuitos estáticos unitarios puros con lectura final; el Adaptive Profile añade control clásico en tiempo real.
+      en: Base Profile targets static unitary-plus-readout circuits; Adaptive Profile enables real-time classical feed-forward.
+  - id: q3-ftqc-cudaq
+    prompt:
+      es: ¿Qué bibliotecas GPU de NVIDIA impulsan los simuladores distribuidos de vectores de estado y redes tensoriales dentro de CUDA-Q?
+      en: Which NVIDIA GPU libraries accelerate distributed statevector and tensor-network simulation inside CUDA-Q?
+    options:
+    - es: Las librerías gráficas Vulkan y DirectX compiladas con kernels de sombreado lineal para matrices densas
+      en: Vulkan and DirectX compute shaders compiled directly for dense quantum statevector evolution
+    - es: cuQuantum (cuStateVec y cuTensorNet)
+      en: cuQuantum (cuStateVec and cuTensorNet)
+    - es: Los motores OpenMP y SQLite estándar de CPU sin aceleración paralela sobre memoria HBM de GPU
+      en: Host-only OpenMP and SQLite thread pools without GPU high-bandwidth memory acceleration
+    correct_index: 1
+    misconception_tag: tensor-dimension-2n
+    explanation:
+      es: cuStateVec acelera simulación exacta de estado en múltiples GPUs y cuTensorNet contrae redes tensoriales masivas en clústeres HPC.
+      en: cuStateVec accelerates multi-GPU statevector simulation while cuTensorNet contracts large tensor networks across HPC nodes.
+  - id: q4-ftqc-qasm3
+    prompt:
+      es: En Qiskit 2.x, ¿qué constructo reemplaza al obsoleto método `.c_if()` de Qiskit <1.0 para flujo dinámico compatible con OpenQASM 3?
+      en: In Qiskit 2.x, which control-flow construct replaces legacy `<1.0` `.c_if()` for native OpenQASM 3 compatibility?
+    options:
+    - es: El parámetro booleano `dynamic=True` en la función eliminada `qiskit.execute()` sobre backends locales
+      en: The `dynamic=True` flag inside the removed `qiskit.execute()` helper targeting local backends
+    - es: El gestor de contexto `with qc.if_test((clbit, val)):`
+      en: The context manager `with qc.if_test((clbit, val)):`
+    - es: Insertar objetos `Barrier` clásicos que congelan el registro de bits mientras el simulador reinicia el vector
+      en: Inserting classical `Barrier` nodes that freeze readout bits while resetting the full vector
+    correct_index: 1
+    misconception_tag: little-endian
+    explanation:
+      es: '`with qc.if_test(...):` genera instrucciones estructuradas `IfElseOp` nativas en Qiskit 2.x y OpenQASM 3.'
+      en: '`with qc.if_test(...):` builds structured `IfElseOp` blocks directly compilable to OpenQASM 3 and Adaptive QIR.'
+  - id: q5-ftqc-decoder-backlog
+    prompt:
+      es: En un sistema FTQC ejecutando puertas no-Clifford, ¿qué ocurre si el decodificador HPC no procesa los síndromes tan rápido como los genera la QPU?
+      en: In an FTQC system executing non-Clifford gates, what happens if the HPC decoder falls behind the QPU syndrome generation rate?
+    options:
+    - es: Los errores de fase Z se promedian a cero automáticamente tras esperar cinco ciclos lógicos pasivos
+      en: Random Z phase errors average out passively after waiting through five idle stabilizer rounds
+    - es: El hardware duplica solo su frecuencia de extracción física hasta vaciar las colas FPGA del controlador
+      en: Cryogenic hardware doubles syndrome extraction speed automatically to drain FPGA queues
+    - es: El backlog crece exponencialmente antes de decidir correcciones de cada puerta T
+      en: Pending syndrome backlog grows exponentially ahead of non-Clifford T feed-forward decisions
+    correct_index: 2
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: Sin decodificación en tiempo real (t_decode <= t_cycle), el árbol de incertidumbre del Pauli frame antes de cada T crece exponencialmente.
+      en: Without real-time decoding keeping pace with t_cycle, unresolved Pauli-frame branches grow exponentially across consecutive T gates.
+    tier2_prompt:
+      es: ¿Por qué un circuito compuesto únicamente por compuertas Clifford NO sufre el backlog exponencial de Terhal aunque el decodificador sea lento?
+      en: Why does a circuit composed solely of Clifford gates avoid Terhal's exponential backlog even under slow offline decoding?
+    tier2_options:
+    - es: Porque los errores de Pauli conmutan o se conjugan dentro del grupo de Clifford, permitiendo rastrear el Pauli frame en post-procesamiento sin ramificar puertas reales
+      en: Because Pauli errors conjugate cleanly through Clifford gates, allowing deferred software Pauli-frame tracking without real-time feed-forward branching
+    - es: Porque las compuertas Clifford jamás acumulan errores de medición en los qubits ancilla de síndrome
+      en: Because transversal Clifford circuits produce zero ancilla measurement faults in physical hardware
+    - es: Porque los códigos estabilizadores eliminan por hardware el grupo de Pauli antes de finalizar la primera ronda de síndrome
+      en: Because stabilizer parity hardware cancels Pauli errors physically before completing round one
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: Las puertas de Pauli X, Y, Z se propagan determinísticamente a través de Clifford sin alterar qué puerta ejecutar; solo la teletransportación no-Clifford |T⟩ necesita decidir el S condicional en vivo.
+      en: Pauli updates propagate deterministically past Clifford gates via conjugation; only non-Clifford |T⟩ teleportation requires knowing the live frame to select conditional S fixups.
+  problem_set:
+  - id: np-ftqc3-logical-clock
+    prompt:
+      es: Un procesador FTQC opera con distancia de código d = {d} y ciclo físico de síndrome t_cycle = {t_us} µs. Sabiendo que cada ciclo lógico requiere d rondas temporales, calcula la frecuencia efectiva de reloj lógico f_logical = 1 / (d · t_cycle) en kHz (redondeado a 2 decimales).
+      en: An FTQC processor operates at distance d = {d} with physical syndrome cycle time t_cycle = {t_us} µs. Since each logical step spans d rounds, compute the effective logical clock frequency f_logical = 1 / (d · t_cycle) in kHz (rounded to 2 decimals).
+    unit: kHz
+    numeric_answer: 40.0
+    tolerance: 0.5
+    formula_hint:
+      es: f_logical (kHz) = 1000 / ({d} × {t_us})
+      en: f_logical (kHz) = 1000 / ({d} × {t_us})
+    explanation:
+      es: El periodo lógico vale {d}×{t_us} µs, lo que corresponde a una frecuencia de reloj de {ans} kHz.
+      en: The logical cycle period is {d}×{t_us} us, yielding a logical clock rate of {ans} kHz.
+    misconception_tag: qec-singleton-distance
+    variants:
+    - params:
+        d: 25
+        t_us: 1.0
+        ans: 40.0
+      numeric_answer: 40.0
+    - params:
+        d: 20
+        t_us: 1.0
+        ans: 50.0
+      numeric_answer: 50.0
+    - params:
+        d: 25
+        t_us: 2.0
+        ans: 20.0
+      numeric_answer: 20.0
+  - id: np-ftqc3-backlog-ratio
+    prompt:
+      es: Cuando el cociente de decodificación r = t_decode / t_cycle excede 1, el retraso acumulado tras k capas secuenciales de puertas T escala como B_k / B_0 = r^k. Calcula este factor de amplificación para r = {r} y k = {k} (redondeado a 2 decimales).
+      en: When the decoder-to-cycle ratio r = t_decode / t_cycle exceeds 1, accumulated delay across k sequential non-Clifford T layers grows as r^k. Evaluate this amplification factor for r = {r} and k = {k} (rounded to 2 decimals).
+    unit: x
+    numeric_answer: 57.67
+    tolerance: 0.2
+    formula_hint:
+      es: Amplificación = ({r})^{k}
+      en: Amplification = ({r})^{k}
+    explanation:
+      es: Evaluar ({r})^{k} entrega una amplificación exponencial de {ans}× en tiempo de reacción acumulado.
+      en: Evaluating ({r})^{k} gives a {ans}x exponential blowup in cumulative reaction latency.
+    misconception_tag: t1-t2-decoherence
+    variants:
+    - params:
+        r: 1.5
+        k: 10
+        ans: 57.67
+      numeric_answer: 57.67
+    - params:
+        r: 1.2
+        k: 10
+        ans: 6.19
+      numeric_answer: 6.19
+    - params:
+        r: 2.0
+        k: 8
+        ans: 256.0
+      numeric_answer: 256.0
+  - id: np-ftqc3-qir-shots-latency
+    prompt:
+      es: En un lazo variacional ejecutado con {n_circuits} circuitos secuenciales, compara la latencia clásica de ida y vuelta HTTP ({lat_ms} ms por circuito) calculando el tiempo total perdido en red en segundos.
+      en: Over a variational sweep running {n_circuits} sequential circuits over remote cloud HTTP ({lat_ms} ms round-trip latency per step), compute the total wasted classical network delay in seconds.
+    unit: s
+    numeric_answer: 50.0
+    tolerance: 0.1
+    formula_hint:
+      es: t_red = {n_circuits} × {lat_ms} / 1000
+      en: t_net = {n_circuits} × {lat_ms} / 1000
+    explanation:
+      es: Multiplicar {n_circuits} iteraciones por {lat_ms} ms suma {ans} segundos desperdiciados únicamente en latencia de red.
+      en: Multiplying {n_circuits} round-trips by {lat_ms} ms wastes {ans} seconds in classical network transit alone.
+    misconception_tag: shot-noise
+    variants:
+    - params:
+        n_circuits: 1000
+        lat_ms: 50
+        ans: 50.0
+      numeric_answer: 50.0
+    - params:
+        n_circuits: 2000
+        lat_ms: 25
+        ans: 50.0
+      numeric_answer: 50.0
+    - params:
+        n_circuits: 5000
+        lat_ms: 40
+        ans: 200.0
+      numeric_answer: 200.0
+  references:
+  - title: QIR Alliance Specification (Base & Adaptive Profiles)
+    authors_or_org: QIR Alliance / Linux Foundation
+    year: 2024
+    url: https://github.com/qir-alliance/qir-spec
+  - title: 'CUDA-Q: A Platform for Hybrid Quantum-Classical Computing'
+    authors_or_org: NVIDIA Quantum
+    year: 2024
+    url: https://nvidia.github.io/cuda-quantum/
+  tags:
+  - ftqc
+  - hpc
+  - cuda-q
+  - qir
+  - llvm
+  - openqasm3
+  - dynamic-circuits
+  - cuquantum
+- id: ftqc-metrology-finance
+  track_id: spec-ftqc-eng
+  order: 4
+  title:
+    es: Metrología Cuántica (QFI / Heisenberg) y Finanzas Cuánticas (QAE / Monte Carlo)
+    en: Quantum Metrology (QFI / Heisenberg Limit) & Quantum Finance (QAE / Monte Carlo)
+  summary:
+    es: Cota Cuántica de Cramér-Rao e Información de Fisher (SQL 1/√N vs. Heisenberg 1/N con GHZ), sensibilidad al ruido, y valoración de derivados / riesgo CVaR con QAE junto a la realidad FTQC de velocidad de reloj.
+    en: Quantum Cramér-Rao Bound and Fisher Information (SQL 1/√N vs. Heisenberg 1/N), noise limits, plus European option pricing & VaR/CVaR via QAE balanced against FTQC clock-speed economics.
+  difficulty: frontier
+  estimated_minutes: 55
+  prerequisites:
+  - algo-grover-amplitude
+  - ftqc-qre-resource-estimation
+  learning_objectives:
+  - es: Calcular la Información Cuántica de Fisher F_Q de estados producto y entrelazados (GHZ) para acotar la sensibilidad de fase Δθ.
+    en: Compute Quantum Fisher Information F_Q for product and entangled (GHZ) probe states to bound phase precision Δθ.
+  - es: Implementar Quantum Amplitude Estimation (QAE) para estimación cuadrática Monte Carlo en opciones financieras y evaluar su umbral de viabilidad FTQC.
+    en: Implement Quantum Amplitude Estimation (QAE) for quadratic Monte Carlo pricing and evaluate its realistic FTQC break-even threshold.
+  sections:
+  - title:
+      es: '1. Metrología Cuántica: Cota Cramér-Rao, SQL vs. Límite de Heisenberg'
+      en: '1. Quantum Metrology: Cramér-Rao Bound, SQL vs. Heisenberg Limit'
+    body_es_file: sections/ftqc4_s1_es.md
+    body_en_file: sections/ftqc4_s1_en.md
+    equations:
+    - '\Delta\theta \ge \frac{1}{\sqrt{\nu\, F_Q}}, \qquad F_Q(|\psi\rangle, H) = 4\left(\langle\psi|H^2|\psi\rangle - \langle\psi|H|\psi\rangle^2\right)'
+    - 'F_Q(|+\rangle^{\otimes N}) = N \text{ (SQL)} \qquad \text{vs.} \qquad F_Q(|\text{GHZ}_N\rangle) = N^2 \text{ (Heisenberg)}'
+    checkpoint:
+      id: chk-ftqc-qfi-ghz
+      prompt:
+        es: Un reloj atómico óptico usa N = 100 átomos. Si pasa de sondas separables (SQL) a un estado entrelazado GHZ ideal, ¿por cuánto factor mejora la sensibilidad de fase Δθ (y los disparos ν)?
+        en: An optical atomic clock uses N = 100 atoms. Moving from unentangled product probes (SQL) to an ideal GHZ state improves phase sensitivity Δθ (and averaging shot count ν) by what factor?
+      options:
+      - es: Δθ cae 10× (√100) y ν necesario cae 100×
+        en: Δθ shrinks 10× (√100) and shots ν drop 100×
+      - es: Δθ mejora un factor N² = 10,000× porque la QFI de un estado GHZ es cuadrática en el número de sondas
+        en: Δθ improves by N² = 10,000× directly since GHZ Quantum Fisher Information scales quadratically in N
+      - es: Ambos dan exactamente el mismo Δθ porque la medición final proyecta cada átomo de forma independiente
+        en: Both yield identical Δθ since single-atom projective readout destroys global coherence at measurement time
+      correct_index: 0
+      misconception_tag: shot-noise
+      explanation:
+        es: SQL da 1/√100 = 0.1 mientras Heisenberg da 1/100 = 0.01 (10× mejor en Δθ, o 100× menos disparos ν porque Δθ ∝ 1/√ν).
+        en: SQL scales as 1/√100 = 0.1 vs. Heisenberg 1/100 = 0.01 (10× sharper Δθ, requiring 100× fewer shots ν).
+  - title:
+      es: 2. Fragilidad Ante Desfasaje y Metrología Protegida por QEC
+      en: 2. Dephasing Fragility & Error-Corrected Quantum Metrology
+    body_es_file: sections/ftqc4_s2_es.md
+    body_en_file: sections/ftqc4_s2_en.md
+    derivation:
+      title:
+        es: 'Derivación Formal: QFI Puro y Contraste SQL vs. Heisenberg'
+        en: 'Formal Derivation: Pure-State QFI and Exact SQL vs. Heisenberg Scaling'
+      summary:
+        es: Deducción de F_Q = 4·Var(H) a partir de la distancia de Fubini-Study y evaluación exacta para sondas |+⟩^⊗N frente a |GHZ_N⟩.
+        en: Derivation of F_Q = 4·Var(H) from pure-state fidelity expansion and exact variance evaluation on |+⟩^⊗N vs. |GHZ_N⟩.
+      steps:
+      - label:
+          es: Expansión de fidelidad infinitesimal bajo U(δθ) = exp(-iδθ H)
+          en: Infinitesimal fidelity expansion under U(δθ) = exp(-iδθ H)
+        equation: '|\langle\psi| e^{-i\delta\theta H} |\psi\rangle|^2 = 1 - \delta\theta^2 \left(\langle H^2\rangle - \langle H\rangle^2\right) + O(\delta\theta^4)'
+        explanation:
+          es: Expandiendo hasta segundo orden en δθ, la caída de solapamiento mide directamente la varianza del generador H en |ψ⟩.
+          en: Second-order Taylor expansion shows infinitesimal state overlap drops proportionally to generator variance Var(H).
+      - label:
+          es: Relación exacta con la Información Cuántica de Fisher
+          en: Link to Quantum Fisher Information F_Q
+        equation: 'd_{\text{Bures}}^2(\rho_\theta, \rho_{\theta+\delta\theta}) = \frac{1}{4} F_Q\,\delta\theta^2 \implies F_Q(|\psi\rangle, H) = 4\,\operatorname{Var}_{|\psi\rangle}(H)'
+        explanation:
+          es: Igualar la expansión de fidelidad con la métrica de Bures 1 - F_Q·δθ²/4 establece F_Q = 4·Var(H) exactamente.
+          en: Matching the Bures metric expansion 1 - F_Q·δθ²/4 immediately establishes exact identity F_Q = 4·Var(H).
+      - label:
+          es: Evaluación para sondas separables |+⟩^⊗N
+          en: Evaluation on uncorrelated product state |+⟩^⊗N
+        equation: 'H = \frac{1}{2}\sum_{i=1}^N Z_i \implies \operatorname{Var}_{|+\rangle^{\otimes N}}(H) = \sum_{i=1}^N \frac{1}{4} = \frac{N}{4} \implies F_Q = N'
+        explanation:
+          es: Sin entrelazamiento las covarianzas se anulan y las varianzas suman linealmente, fijando el SQL Δθ ≥ 1/√(νN).
+          en: Product probes exhibit zero inter-sensor covariance, summing variances linearly to yield SQL Δθ ≥ 1/√(νN).
+      - label:
+          es: Saturación en |GHZ_N⟩ y Límite de Heisenberg
+          en: Saturation on |GHZ_N⟩ reaching the Heisenberg Limit
+        equation: 'H|0^N\rangle = +\frac{N}{2}|0^N\rangle,\; H|1^N\rangle = -\frac{N}{2}|1^N\rangle \implies F_Q = 4\cdot\frac{N^2}{4} = N^2 \implies \Delta\theta \ge \frac{1}{\sqrt{\nu}\, N}'
+        explanation:
+          es: Superponer las ramas extremas ±N/2 maximiza la varianza como N²/4, alcanzando sensibilidad óptima 1/N en la QCRB.
+          en: Superposing extremal eigenstates ±N/2 maximizes variance at N²/4, saturating Heisenberg 1/N sensitivity via QCRB.
+      takeaway:
+        es: La ventaja metrológica cuadrática equivale geométricamente a concentrar peso en autovalores extremos separados de H, mientras el ruido paralelo rompe esa coherencia N× más rápido.
+        en: Quadratic metrological gain amounts geometrically to maximizing generator spread Var(H), though parallel dephasing erodes GHZ coherence N× faster unless HNLS holds.
+  - title:
+      es: '3. Finanzas Cuánticas: Valoración de Opciones y VaR/CVaR con QAE'
+      en: '3. Quantum Finance: Option Pricing & VaR/CVaR via Amplitude Estimation'
+    body_es_file: sections/ftqc4_s3_es.md
+    body_en_file: sections/ftqc4_s3_en.md
+    equations:
+    - '\mathcal{A}|0\rangle^{\otimes n}|0\rangle = \sum_i \sqrt{p_i}|i\rangle\left(\sqrt{1-f_i}|0\rangle + \sqrt{f_i}|1\rangle\right), \qquad a = \mathbb{E}[f] = \sin^2(\theta_a)'
+    - 'P(\text{anc}=1 \mid \mathcal{Q}^k \mathcal{A}|0\rangle) = \sin^2\!\big((2k+1)\theta_a\big)'
+    code_example: "import math\nimport numpy as np\nfrom qiskit import QuantumCircuit\nfrom qiskit.quantum_info import Statevector\n\n# 3-qubit asset distribution + 1 payoff ancilla: European Call (K=100)\nprices = np.linspace(80.0, 120.0, 8)\nprobs = np.array([0.05, 0.10, 0.16, 0.22, 0.20, 0.14, 0.08, 0.05])\nprobs /= probs.sum()\npayoffs = np.maximum(prices - 100.0, 0.0)\nmax_pay = float(np.max(payoffs))\nf_norm = payoffs / max_pay\n\nvec = np.zeros(16, dtype=complex)\nfor i in range(8):\n    vec[i] = math.sqrt(probs[i] * (1.0 - f_norm[i]))\n    vec[8 + i] = math.sqrt(probs[i] * f_norm[i])\n\nqc = QuantumCircuit(4)\nqc.prepare_state(vec, [0, 1, 2, 3])\nsv0 = Statevector.from_instruction(qc).data\na_exact = float(np.sum(np.abs(sv0[8:]) ** 2))\n# One Grover amplification step Q = S_0 * S_chi\ns = sv0.copy(); s[8:] *= -1.0\nsv1 = 2.0 * np.vdot(sv0, s) * sv0 - s\np1_k1 = float(np.sum(np.abs(sv1[8:]) ** 2))\ntheta_a = math.asin(math.sqrt(a_exact))\nprint(f'Expected Call=${a_exact*max_pay:.4f} | k=0 P(1)={a_exact:.5f} | k=1 P(1)={p1_k1:.5f} vs sin^2(3 theta)={math.sin(3*theta_a)**2:.5f}')"
+    worked_example:
+      title:
+        es: 'Ejemplo Resuelto: QFI GHZ vs. SQL y Amplificación QAE en Opción Call Europea'
+        en: 'Worked Example: GHZ vs. SQL QFI and QAE Amplification on a European Call Option'
+      problem:
+        es: Verificar numéricamente F_Q=N vs. N² para N=4 y N=6, comprobar la caída e^(-Nγt) en desfasaje paralelo y validar sin²((2k+1)θ_a) para k=0,1,2 sobre una opción Call europea.
+        en: Verify F_Q=N vs. N² numerically for N=4 and N=6, check parallel dephasing factor e^(-Nγt), and validate sin²((2k+1)θ_a) for k=0,1,2 on a European Call option.
+      steps:
+      - label:
+          es: QFI exacto de estado producto vs. GHZ (N=6)
+          en: Exact QFI for separable vs. GHZ probes (N=6)
+        equation: 'F_Q(|+\rangle^{\otimes 6}, H) = 6.0, \qquad F_Q(|\text{GHZ}_6\rangle, H) = 36.0'
+        explanation:
+          es: La evaluación directa sobre las 64 amplitudes confirma la razón cuadrática F_Q(GHZ)/F_Q(sep) = N = 6.
+          en: Direct evaluation across all 64 basis states confirms the exact quadratic ratio F_Q(GHZ)/F_Q(sep) = N = 6.
+      - label:
+          es: Decaimiento por desfasaje paralelo markoviano
+          en: Parallel Markovian dephasing coherence decay
+        equation: '\gamma t = 0.25,\; N=6 \implies e^{-6\gamma t} = 0.22313'
+        explanation:
+          es: La coherencia GHZ se atenúa 6× más rápido en exponente que un sensor individual, anulando la ventaja si viola HNLS.
+          en: GHZ coherence decays 6x faster in the exponent than an unentangled probe whenever dephasing violates HNLS.
+      - label:
+          es: Valor esperado exacto de la opción Call (K=100)
+          en: Exact European Call expected payoff (K=100)
+        equation: 'a = P(\text{anc}=1)_{k=0} = 0.19571 \implies \mathbb{E}[\text{Call}] = \$3.9143'
+        explanation:
+          es: La amplitud del subespacio |anc=1⟩ en A|0⟩ reproduce exactamente el precio teórico esperado de $3.9143.
+          en: The |anc=1⟩ subspace weight in A|0⟩ reproduces the exact analytical expectation value $3.9143.
+      - label:
+          es: Crecimiento cuadrático QAE en pasos k = 0, 1, 2
+          en: Quadratic QAE amplification at k = 0, 1, 2
+        equation: 'k=0: 0.19571, \quad k=1: 0.96208 = \sin^2(3\theta_a), \quad |\Delta P_k| < 10^{-10}'
+        explanation:
+          es: Cada iteración de Grover rota exactamente 2θ_a permitiendo estimar θ_a en O(1/ε) consultas sin QFT inversa.
+          en: Each Grover iterate advances by exact angle 2θ_a, matching sin²((2k+1)θ_a) to < 1e-10 across k=0, 1, 2.
+      result:
+        es: Verificados F_Q(GHZ)=36 vs SQL=6 en N=6 y amplificación QAE exacta sobre Opción Call ($3.9143) con k=1 en P=0.96208.
+        en: Verified F_Q(GHZ)=36 vs SQL=6 at N=6 and exact QAE Call pricing ($3.9143) hitting P=0.96208 at k=1.
+      verification_code_file: verify/ftqc4_we.py
+  - title:
+      es: '4. Chequeo de Realidad FTQC (Babbush et al.): El Desafío de Aceleraciones Cuadráticas'
+      en: '4. FTQC Reality Check (Babbush et al.): Why Quadratic Speedups Are Hard'
+    body_es_file: sections/ftqc4_s4_es.md
+    body_en_file: sections/ftqc4_s4_en.md
+    checkpoint:
+      id: chk-ftqc-babbush-quadratic
+      prompt:
+        es: Según Babbush et al. (PRX Quantum 2021), ¿por qué una aceleración puramente cuadrática como Grover o QAE tarda mucho más en lograr ventaja práctica en Surface Code que una exponencial?
+        en: Per Babbush et al. (PRX Quantum 2021), why does a quadratic speedup like Grover or QAE face a much higher practical break-even bar on Surface Codes than exponential speedups?
+      options:
+      - es: Porque la iteración de Grover en Surface Code sufre sobre-rotación aleatoria irreversible tras más de diez pasos lógicos
+        en: Because Grover iterations on Surface Codes suffer irreversible over-rotation noise past ten logical circuit steps
+      - es: Porque el reloj QEC (~kHz) y el coste T de los oráculos absorben gran parte del ahorro √M
+        en: Because QEC clock overhead (~kHz) and oracle T-counts erode much of the √M gain
+      - es: Porque las simulaciones Monte Carlo en GPU escalan igualmente como O(1/ε) gracias al muestreo por importancia clásico
+        en: Because classical GPU Monte Carlo scales identically at O(1/ε) once importance sampling is enabled
+      correct_index: 1
+      misconception_tag: grover-overrotation
+      explanation:
+        es: Superar un factor constante de ~10⁵–10⁷ de velocidad de reloj + sobrecarga de oráculo con una raíz cuadrada √M requiere que √M > 10⁷ (M > 10¹⁴), por lo que qLDPC y optimización de aritmética son críticos.
+        en: Overcoming a ~10⁵–10⁷ clock-rate and oracle overhead gap via √M alone demands huge problem sizes unless qLDPC and T-depth reductions lower the constant prefactor.
+  lab:
+    kind: sandbox
+    preset_id: qae_finance_pricing
+    title:
+      es: Valoración de Opción Call Europea con QAE en Qiskit 2.x
+      en: European Call Option Pricing via QAE in Qiskit 2.x
+    instructions:
+      es: Ejecuta `qae_finance_pricing` en el Sandbox para preparar la distribución de precios y payoff en 4 qubits, aplicar iteraciones Q^k de Grover y verificar el crecimiento sin²((2k+1)θ_a).
+      en: Run `qae_finance_pricing` in the Sandbox to encode the asset price distribution and call payoff on 4 qubits, iterate Q^k, and verify exact sin²((2k+1)θ_a) amplification.
+    missions:
+    - id: m-ftqc-hl
+      title:
+        es: 'Misión POE: Límite de Heisenberg vs Límite Cuántico Estándar (SQL)'
+        en: 'POE Mission: Heisenberg Limit vs Standard Quantum Limit (SQL)'
+      poe_predict_prompt:
+        es: ¿Qué ganancia asintótica en precisión o complejidad de consulta comparten la Metrología de Heisenberg (con estados GHZ) y Quantum Amplitude Estimation (QAE) frente al muestreo clásico Monte Carlo?
+        en: What asymptotic gain in precision or query complexity do Heisenberg Metrology (with GHZ states) and Quantum Amplitude Estimation (QAE) share over classical Monte Carlo sampling?
+      poe_predict_options:
+      - es: 'Una aceleración cuadrática: el error escala como Δθ = O(1/N) (en vez de O(1/√N)) al acumular fase coherentemente sin colapsar hasta el final.'
+        en: 'A quadratic speedup: the error scales as Δθ = O(1/N) (instead of O(1/√N)) by accumulating phase coherently without collapsing until the end.'
+      - es: Una aceleración exponencial O(2^{-N}) que resuelve cualquier integral estocástica en exactamente una consulta al oráculo.
+        en: An exponential speedup O(2^{-N}) that solves any stochastic integral in exactly a single oracle query.
+      - es: Una inmunidad total al ruido de desfase markoviano, haciendo que los estados GHZ duren indefinidamente sin corrección de errores.
+        en: Total immunity to Markovian dephasing noise, making GHZ states last indefinitely without error correction.
+      - es: 'Ninguna ventaja asintótica: ambos algoritmos escalan como O(1/√N) debido al límite de Cramér-Rao clásico.'
+        en: 'No asymptotic advantage: both algorithms scale as O(1/√N) due to the classical Cramér-Rao bound.'
+      poe_predict_correct: 0
+      goal:
+        es: Ejecuta `qae_finance_pricing` en el Sandbox para verificar el valor esperado `Expected Call=` y graficar la curva de amplificación cuadrática de QAE frente al límite clásico.
+        en: Run `qae_finance_pricing` in the Sandbox to confirm `Expected Call=` and plot the quadratic QAE amplification curve against classical sampling.
+      verify_kind: sandbox_run
+      verify_params:
+        stdout_contains: Expected Call=
+        require_chart: true
+      explain_prompt:
+        es: Por la cota cuántica de Cramér-Rao Δθ ≥ 1/√F_Q, estados entrelazados con F_Q = N² alcanzan Δθ = 1/N, pero el desfase paralelo restaura la escala SQL si no se controla.
+        en: By the Quantum Cramér-Rao Bound Δθ ≥ 1/√F_Q, entangled states with F_Q = N² achieve Δθ = 1/N, though parallel dephasing restores SQL scaling if uncontrolled.
+  quiz:
+  - id: q1-ftqc-qcrb
+    prompt:
+      es: Para cualquier estado puro |ψ⟩ y generador hermítico H, ¿cuál es la expresión exacta de la Información Cuántica de Fisher F_Q(|ψ⟩, H)?
+      en: For any pure probe state |ψ⟩ and Hermitian generator H, what is the exact Quantum Fisher Information F_Q(|ψ⟩, H)?
+    options:
+    - es: La razón espectral Tr(H) / N promediada sobre los autovalores positivos del generador
+      en: The spectral average Tr(H) / N normalized over positive generator eigenvalues
+    - es: El cuadrado del valor esperado ⟨H⟩² multiplicado por cuatro en la base de medición Z
+      en: Four times the squared expectation ⟨H⟩² evaluated in the computational Z readout basis
+    - es: 4 · Var_{|ψ⟩}(H) = 4(⟨H²⟩ − ⟨H⟩²)
+      en: 4 · Var_{|ψ⟩}(H) = 4(⟨H²⟩ − ⟨H⟩²)
+    correct_index: 2
+    misconception_tag: unitary-vs-hermitian
+    explanation:
+      es: Para estados puros evolucionados por exp(−iθH), F_Q vale exactamente cuatro veces la varianza de H en |ψ⟩.
+      en: For pure states evolving under exp(−iθH), QFI equals exactly four times the variance of generator H.
+    tier2_prompt:
+      es: 'A partir de F_Q(|ψ⟩, H) = 4·Var(H), justifica cómo pasa un protocolo de N sondas de límite SQL (1/√N) a Heisenberg (1/N):'
+      en: 'Using F_Q(|ψ⟩, H) = 4·Var(H), justify how N probes cross from the Standard Quantum Limit (1/√N) to the Heisenberg Limit (1/N):'
+    tier2_options:
+    - es: Para sondas separables la varianza suma aditivamente (Var ∝ N ⇒ Δθ ≥ 1/√N); para un GHZ entrelazado las ramas acumulan fase Nθ y Var(H) ∝ N² (Δθ ≥ 1/N)
+      en: Separable probes add variances linearly (Var ∝ N ⇒ Δθ ≥ 1/√N); an N-probe GHZ boosts spread quadratically (Var ∝ N² ⇒ Δθ ≥ 1/N)
+    - es: El ruido de medición disminuye en factor N⁻² siempre que se midan los N qubits en la base computacional Z sin entrelazamiento
+      en: Shot noise drops by factor N⁻² even on product states when measured independently in the Z basis
+    - es: Porque el límite de Cramér-Rao cuántico solo depende del promedio ⟨H⟩ y es independiente de la dispersión del estado
+      en: Because Quantum Fisher Information depends purely on mean ⟨H⟩ rather than generator variance
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: 'Por la cota de Cramér-Rao cuántica Δθ ≥ 1/√F_Q: maximizar Var(H) con |GHZ⟩ = (|0⟩^⊗N + |1⟩^⊗N)/√2 alcanza la escala O(1/N).'
+      en: 'By the Quantum Cramér-Rao Bound Δθ ≥ 1/√F_Q, maximizing generator variance with GHZ states yields Heisenberg 1/N sensitivity.'
+  - id: q2-ftqc-ghz-dephasing
+    prompt:
+      es: ¿Qué le sucede a la ventaja de Heisenberg (1/N) de un estado GHZ si los N sensores sufren desfasaje markoviano independiente en la misma dirección Z del campo a medir?
+      en: What happens to a GHZ probe's 1/N Heisenberg scaling under independent Markovian Z-dephasing parallel to the signal generator?
+    options:
+    - es: La coherencia decae N× más rápido y la precisión vuelve al SQL ~ 1/√N
+      en: Coherence decays N× faster, collapsing scaling back to SQL ~ 1/√N
+    - es: Mejora asintóticamente a 1/N² porque los N entornos independientes promedian sus fluctuaciones de fase aleatorias
+      en: It tightens asymptotically to 1/N² because independent baths average out random phase fluctuations
+    - es: Permanece inmune al límite SQL sin corrección siempre que el tiempo de interrogación t supere T₂
+      en: It keeps exact 1/N scaling even without QEC whenever probe interrogation duration exceeds T₂
+    correct_index: 0
+    misconception_tag: t1-t2-decoherence
+    explanation:
+      es: Con desfasaje paralelo a la señal (violando HNLS), el estado GHZ pierde fase N veces más rápido, anulando el escalado 1/N en tiempos largos.
+      en: Parallel dephasing (violating HNLS) decoheres N-qubit GHZ coherences N× faster, negating 1/N scaling at optimal interrogation times.
+  - id: q3-ftqc-qae-speedup
+    prompt:
+      es: ¿Cuál es el orden de complejidad en consultas al oráculo A de Iterative QAE para estimar una media financiera hasta error ε frente a Monte Carlo clásico?
+      en: What is the query complexity of Iterative QAE to estimate a financial expectation within error ε vs. classical Monte Carlo?
+    options:
+    - es: O(log(1/ε)) consultas cuánticas frente a O(1/ε²) muestras en Monte Carlo clásico estándar
+      en: O(log(1/ε)) quantum queries vs. O(1/ε²) classical Monte Carlo samples
+    - es: O(1/ε) consultas cuánticas frente a O(1/ε²) muestras clásicas
+      en: O(1/ε) quantum queries vs. O(1/ε²) classical samples
+    - es: O(1/ε²) consultas en ambos algoritmos cuando se prescinde de la QFT inversa de Brassard
+      en: O(1/ε²) queries in both methods once Brassard's inverse QFT is removed
+    correct_index: 1
+    misconception_tag: grover-overrotation
+    explanation:
+      es: QAE estima ángulos θ_a con precisión Δθ ~ 1/K en K llamadas al operador de Grover, reduciendo muestras de 1/ε² a 1/ε.
+      en: QAE resolves θ_a to ~1/K precision with K Grover calls, improving complexity from O(1/ε²) down to O(1/ε).
+    tier2_prompt:
+      es: ¿Por qué aplicar potencias crecientes Q^k y estimación clásica de intervalos (IQAE) preserva la aceleración cuadrática O(1/ε) sin QPE?
+      en: Why does running varying Grover powers Q^k with classical confidence intervals (IQAE) keep the quadratic O(1/ε) speedup without QPE?
+    tier2_options:
+    - es: Porque Q^k amplifica la fase (2k+1)θ_a coherentemente, logrando información de Fisher clásica O(k²) por muestra antes de colapsar
+      en: Because Q^k coherently multiplies signal phase to (2k+1)θ_a, giving Fisher sensitivity O(k²) per shot before projective readout
+    - es: Porque el algoritmo clásico de Clopper-Pearson extrapola la varianza exponencialmente tras usar k=1 fijo
+      en: Because classical Clopper-Pearson intervals extrapolate precision exponentially from fixed k=1 runs alone
+    - es: Porque IQAE evita preparar el estado de distribución p_i y muestrea directamente las trayectorias en GPU
+      en: Because IQAE skips loading state distribution p_i and evaluates asset trajectories directly on GPUs
+    tier2_correct_index: 0
+    tier2_explanation:
+      es: Al evolucionar coherentemente k pasos sin medir entre medio, la sensibilidad respecto a θ_a escala linealmente en k (varianza ~ 1/k²), logrando precisión ε con suma de k = O(1/ε).
+      en: Evolving coherently across k steps amplifies phase sensitivity by (2k+1), achieving error ε with cumulative oracle budget O(1/ε).
+  - id: q4-ftqc-var-cvar
+    prompt:
+      es: ¿Cómo se implementa típicamente el cálculo de Value-at-Risk (VaR_α) sobre una distribución cargada en un registro cuántico de pérdidas?
+      en: How is Value-at-Risk (VaR_α) typically extracted from a quantum distribution register of portfolio losses?
+    options:
+    - es: Midiendo una sola vez el registro cuántico en base X tras aplicar una transformada de Fourier de precios
+      en: Performing single-shot X-basis readout after applying a quantum Fourier transform to price states
+    - es: Evaluando directamente el valor esperado sin comparador sobre el pago lineal completo del portafolio
+      en: Running QAE directly on the raw linear portfolio payoff without thresholding individual loss scenarios
+    - es: Bisección clásica en L + comparador cuántico |loss ≤ L⟩ + QAE
+      en: Classical bisection over L + comparator |loss ≤ L⟩ + QAE
+    correct_index: 2
+    misconception_tag: grover-overrotation
+    explanation:
+      es: El comparador cuántico marca estados por debajo del umbral L en la ancilla para que QAE estime F(L), buscando por bisección el cuantil α.
+      en: A quantum integer comparator flags states below threshold L onto the payoff ancilla so QAE estimates CDF(L) inside a classical bisection loop.
+  - id: q5-ftqc-finance-clock
+    prompt:
+      es: ¿Por qué Iterative QAE (IQAE) o Maximum-Likelihood QAE reemplazan a la variante original de Brassard con QPE en implementaciones modernas?
+      en: Why do Iterative QAE (IQAE) and Maximum-Likelihood QAE replace Brassard's original QPE-based QAE in modern stacks?
+    options:
+    - es: Porque IQAE elimina por completo las operaciones de difusión unitaria de Grover dentro del registro de precios
+      en: Because IQAE eliminates the coherent Grover diffusion reflection inside the price distribution register
+    - es: Porque la QFT inversa controlada no puede ejecutarse sobre procesadores con decodificación de síndromes QEC
+      en: Because controlled inverse QFT circuits cannot be executed on fault-tolerant machines running QEC decoders
+    - es: Porque eliminan ancillas de conteo y QFT⁻¹, reduciendo profundidad y T-count
+      en: Because they remove counting ancillas and QFT⁻¹, slashing depth and T-count
+    correct_index: 2
+    misconception_tag: qec-singleton-distance
+    explanation:
+      es: IQAE extrae la misma precisión O(1/ε) ejecutando directamente potencias Q^k y midiendo solo la ancilla objetivo con actualización bayesiana/intervalos de confianza.
+      en: IQAE achieves identical O(1/ε) scaling by running chosen powers Q^k directly and updating confidence intervals classically without QFT ancillas.
+  problem_set:
+  - id: np-ftqc4-qfi-heisenberg
+    prompt:
+      es: Un interferómetro cuántico prepara un estado entrelazado |GHZ_N⟩ con N = {n} sondas bajo el generador H = (1/2)Σ Z_i. Calcula la Información Cuántica de Fisher F_Q(|GHZ_N⟩, H) = N² y la mejora en factor sobre el SQL (F_Q = N) respondiendo el valor numérico exacto de F_Q.
+      en: A quantum interferometer prepares an entangled |GHZ_N⟩ state of N = {n} probes under generator H = (1/2)Σ Z_i. Evaluate the Quantum Fisher Information F_Q(|GHZ_N⟩, H) = N².
+    unit: QFI
+    numeric_answer: 10000.0
+    tolerance: 0.5
+    formula_hint:
+      es: F_Q(|GHZ⟩) = {n}²
+      en: F_Q(|GHZ⟩) = {n}²
+    explanation:
+      es: Con N={n} sondas entrelazadas en GHZ, la varianza cuadrática entrega F_Q = {n}² = {ans}.
+      en: With N={n} entangled GHZ probes, generator variance yields F_Q = {n}² = {ans}.
+    misconception_tag: shot-noise
+    variants:
+    - params:
+        n: 100
+        ans: 10000
+      numeric_answer: 10000.0
+    - params:
+        n: 12
+        ans: 144
+      numeric_answer: 144.0
+    - params:
+        n: 50
+        ans: 2500
+      numeric_answer: 2500.0
+  - id: np-ftqc4-qae-prob
+    prompt:
+      es: En Iterative QAE, un ángulo objetivo θ_a = {theta_rad:.4f} rad (es decir, a = sin²(θ_a)) evoluciona bajo k = {k} iteraciones de Grover. Calcula la probabilidad exacta de medir |1⟩ en la ancilla, P(1) = sin²((2k+1)·θ_a), redondeada a 4 decimales.
+      en: In Iterative QAE, target angle θ_a = {theta_rad:.4f} rad (so a = sin²(θ_a)) evolves under k = {k} Grover iterations. Compute the exact ancilla-|1⟩ probability P(1) = sin²((2k+1)·θ_a), rounded to 4 decimals.
+    unit: probability
+    numeric_answer: 0.25
+    tolerance: 0.005
+    formula_hint:
+      es: P(1) = sin²((2×{k} + 1) × {theta_rad:.4f})
+      en: P(1) = sin²((2×{k} + 1) × {theta_rad:.4f})
+    explanation:
+      es: Tras {k} pasos de Grover el ángulo acumulado vale (2×{k}+1)θ_a, dando P(1) = sin²(...) = {ans}.
+      en: After {k} Grover iterates the accumulated angle is (2×{k}+1)θ_a, yielding P(1) = sin²(...) = {ans}.
+    misconception_tag: grover-overrotation
+    variants:
+    - params:
+        k: 1
+        theta_rad: 0.174533
+        ans: 0.25
+      numeric_answer: 0.25
+    - params:
+        k: 1
+        theta_rad: 0.261799
+        ans: 0.5
+      numeric_answer: 0.5
+    - params:
+        k: 2
+        theta_rad: 0.15708
+        ans: 0.5
+      numeric_answer: 0.5
+  - id: np-ftqc4-babbush-breakeven
+    prompt:
+      es: Según el criterio simplificado de Babbush et al. (T_q ≈ C_Q/ε vs. T_cl ≈ C_cl/ε²), si la penalización combinada de reloj QEC y coste aritmético vale C_Q / C_cl = {ratio:.0f}, calcula el número máximo de muestras clásicas efectivas 1/ε necesario para alcanzar paridad en tiempo de pared (1/ε = C_Q / C_cl, en millones).
+      en: Under the Babbush et al. break-even model (T_q ≈ C_Q/ε vs. T_cl ≈ C_cl/ε²), if combined QEC clock slowdown and oracle overhead equal C_Q / C_cl = {ratio:.0f}, compute the break-even inverse precision threshold 1/ε = C_Q / C_cl in millions.
+    unit: millions
+    numeric_answer: 10.0
+    tolerance: 0.1
+    formula_hint:
+      es: (1/ε)_breakeven en millones = ({ratio:.0f}) / 10⁶
+      en: (1/ε)_breakeven in millions = ({ratio:.0f}) / 10⁶
+    explanation:
+      es: Igualar C_Q/ε = C_cl/ε² da 1/ε = C_Q/C_cl = {ans} millones (exigiendo ε = 1 / ({ans}×10⁶)).
+      en: Equating C_Q/ε = C_cl/ε² solves to 1/ε = C_Q/C_cl = {ans} million.
+    misconception_tag: parallelism-myth
+    variants:
+    - params:
+        ratio: 10000000
+        ans: 10.0
+      numeric_answer: 10.0
+    - params:
+        ratio: 50000000
+        ans: 50.0
+      numeric_answer: 50.0
+    - params:
+        ratio: 2500000
+        ans: 2.5
+      numeric_answer: 2.5
+  references:
+  - title: Beyond Quadratic Speedups for Quantum Algorithms (FTQC Clock-Speed Analysis)
+    authors_or_org: R. Babbush, J. R. McClean, M. Newman, C. Gidney, S. Boixo, H. Neven (PRX Quantum)
+    year: 2021
+    url: https://journals.aps.org/prxquantum/abstract/10.1103/PRXQuantum.2.010103
+  - title: Quantum Risk Analysis & Option Pricing (QAE / Iterative QAE)
+    authors_or_org: S. Woerner, D. J. Egger / Grinko et al. (npj Quantum Information)
+    year: 2021
+    url: https://www.nature.com/articles/s41534-021-00379-1
+  tags:
+  - ftqc
+  - metrology
+  - qfi
+  - heisenberg
+  - finance
+  - qae
+  - iqae
+  - var
+  - monte-carlo

@@ -1,0 +1,32 @@
+id: cap-qit-shadow-tomography
+kind: capstone
+track_id: spec-qit-tn
+lesson_id: qit-classical-shadows
+difficulty: frontier
+estimated_minutes: 60
+title:
+  es: 'Capstone QIT 1: Motor de Classical Shadows (MoM y Pureza vía U-Estadísticas)'
+  en: 'Capstone QIT 1: Classical Shadows Engine (Median-of-Means & U-Stat Purity)'
+prompt:
+  es: |-
+    Implementa un motor completo de tomografía por **Pauli Classical Shadows**:
+    1. `sample_pauli_shadows(statevector, n_qubits, num_shots, seed=7)`: dado un vector de estado big-endian (`q_0 ... q_{n-1}`), muestrea `num_shots` mediciones eligiendo aleatoriamente en cada qubit una base de `('X', 'Y', 'Z')` y muestreando la cadena de bits según las probabilidades de Born exactas. Devuelve una lista de `(basis_str, bits_list)`.
+    2. `predict_pauli_observables_mom(snapshots, paulis, num_groups=10)`: estima simultáneamente los valores esperados de cada cadena en `paulis` usando **Median-of-Means** sobre `num_groups` bloques y devuelve un diccionario `{pauli_str: estimate}`.
+    3. `estimate_2q_purity_ustat(snapshots, qubits)`: dados dos índices de qubit `(qa, qb)`, construye las sombras reducidas $4\times 4$ $\hat{\rho}_i^{(A)} = \hat{\rho}_i^{(q_a)} \otimes \hat{\rho}_i^{(q_b)}$ y calcula la pureza sin sesgo $\widehat{\operatorname{Tr}(\rho_A^2)} = \frac{2}{N(N-1)}\sum_{0 \le i < j < N} \operatorname{Re}\operatorname{Tr}(\hat{\rho}_i^{(A)}\hat{\rho}_j^{(A)})$.
+  en: |-
+    Implement an end-to-end **Pauli Classical Shadows** tomography engine:
+    1. `sample_pauli_shadows(statevector, n_qubits, num_shots, seed=7)`: given a big-endian statevector (`q_0 ... q_{n-1}`), sample `num_shots` random local `('X', 'Y', 'Z')` basis measurements from exact Born probabilities, returning `(basis_str, bits_list)` snapshots.
+    2. `predict_pauli_observables_mom(snapshots, paulis, num_groups=10)`: predict expectation values for all strings in `paulis` using **Median-of-Means** across `num_groups` chunks, returning `{pauli_str: estimate}`.
+    3. `estimate_2q_purity_ustat(snapshots, qubits)`: given a pair of qubit indices `(qa, qb)`, form the $4\times 4$ reduced shadows $\hat{\rho}_i^{(A)} = \hat{\rho}_i^{(q_a)} \otimes \hat{\rho}_i^{(q_b)}$ and compute the unbiased U-statistic $\frac{2}{N(N-1)}\sum_{0 \le i < j < N} \operatorname{Re}\operatorname{Tr}(\hat{\rho}_i^{(A)}\hat{\rho}_j^{(A)})$.
+milestones:
+  - es: 'Muestreo de Born multi-qubit exacto en bases aleatorias X/Y/Z.'
+    en: 'Exact multi-qubit Born sampling across random X/Y/Z local bases.'
+  - es: 'Predicción simultánea Median-of-Means de observables locales y correlaciones GHZ.'
+    en: 'Simultaneous Median-of-Means prediction of local and GHZ Pauli observables.'
+  - es: 'Pureza de subsistema con U-estadística distinguiendo par entrelazado (Tr(ρ²)=0.5) de producto puro (Tr(ρ²)=1.0).'
+    en: 'Unbiased U-statistic purity distinguishing an entangled Bell pair (Tr(ρ²)=0.5) from a pure product pair (Tr(ρ²)=1.0).'
+hints:
+  - es: 'Para evitar un doble bucle O(N²) en estimate_2q_purity_ustat, usa la identidad exacta ∑_{i≠j} Tr(A_i A_j) = Tr((∑_i A_i)²) − ∑_i Tr(A_i²), y divide entre N*(N-1).'
+    en: 'To evaluate the U-statistic in O(N) time instead of O(N²), use sum_{i!=j} Tr(A_i A_j) = Tr((sum A_i)^2) - sum Tr(A_i^2), divided by N*(N-1).'
+  - es: 'Para muestrear rápido en n<=4 qubits, aplica la unitaria local de rotación en producto tensorial (kron) o reshapea el vector por eje de qubit.'
+    en: 'For fast sampling, build the tensor-product rotation U_0 ⊗ ... ⊗ U_{n-1} to transform statevector amplitudes before sampling np.random.default_rng(seed).choice.'

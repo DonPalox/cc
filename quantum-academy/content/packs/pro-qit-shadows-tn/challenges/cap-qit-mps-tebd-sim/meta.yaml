@@ -1,0 +1,38 @@
+id: cap-qit-mps-tebd-sim
+kind: capstone
+track_id: spec-qit-tn
+lesson_id: qit-tensor-networks-mps
+difficulty: frontier
+estimated_minutes: 60
+title:
+  es: 'Capstone QIT 2: Simulador TEBD 1D Ising Transverso con MPS y SVD'
+  en: 'Capstone QIT 2: 1D Transverse-Field Ising TEBD Simulator via MPS + SVD'
+prompt:
+  es: |-
+    Construye un simulador de dinámica cuántica **TEBD (Time-Evolving Block Decimation)** en `numpy` puro para la cadena de Ising con campo transverso $H = -J \sum_{i=0}^{n-2} Z_i Z_{i+1} - h_x \sum_{i=0}^{n-1} X_i$:
+    1. `apply_2q_gate_mps(mps, site, gate_4x4, max_bond)`: contrae los tensores adyacentes `mps[site]` y `mps[site+1]`, aplica la compuerta unitaria `gate_4x4` de $4\times 4$, ejecuta SVD truncando a dimensión máxima de enlace `max_bond` (conservando la norma de la submatriz local `norm(s) / norm(s[:k])`) y actualiza ambos sitios sobre una copia de la lista.
+    2. `tebd_ising_evolve(n_qubits, j_coupling, hx_field, dt, steps, max_bond)`: parte de $|0\cdots 0\rangle$ en representación MPS ($\chi=1$) y ejecuta `steps` pasos Trotter de primer orden en el orden:
+       - capa de 1 qubit $\exp(+i\,\Delta t\, h_x X)$ en cada sitio `0..n-1`;
+       - capa par $\exp(+i\,\Delta t\, J (Z\otimes Z))$ en enlaces `(0, 1), (2, 3), ...`;
+       - capa impar $\exp(+i\,\Delta t\, J (Z\otimes Z))$ en enlaces `(1, 2), (3, 4), ...`.
+    3. `mps_zz_expectation(mps, site)`: devuelve el valor esperado $\langle \psi | Z_{\text{site}} Z_{\text{site}+1} | \psi \rangle$.
+  en: |-
+    Build a pure-`numpy` **TEBD (Time-Evolving Block Decimation)** simulator for the 1D transverse-field Ising Hamiltonian $H = -J \sum_{i=0}^{n-2} Z_i Z_{i+1} - h_x \sum_{i=0}^{n-1} X_i$:
+    1. `apply_2q_gate_mps(mps, site, gate_4x4, max_bond)`: contract `mps[site]` and `mps[site+1]`, apply `gate_4x4`, run SVD truncated to `max_bond` (preserving local tensor norm via `norm(s) / norm(s[:k])`), and return the updated MPS list.
+    2. `tebd_ising_evolve(n_qubits, j_coupling, hx_field, dt, steps, max_bond)`: start from $|0\cdots 0\rangle$ MPS ($\chi=1$) and apply `steps` first-order Trotter steps in order:
+       - 1-qubit $\exp(+i\,\Delta t\, h_x X)$ on all sites `0..n-1`;
+       - even 2-qubit $\exp(+i\,\Delta t\, J (Z\otimes Z))$ on `(0, 1), (2, 3), ...`;
+       - odd 2-qubit $\exp(+i\,\Delta t\, J (Z\otimes Z))$ on `(1, 2), (3, 4), ...`.
+    3. `mps_zz_expectation(mps, site)`: return $\langle \psi | Z_{\text{site}} Z_{\text{site}+1} | \psi \rangle$.
+milestones:
+  - es: 'Contracción 2-sitios + truncamiento SVD preservando forma válida (chi_L, 2, chi_R) y norma.'
+    en: 'Two-site gate contraction + truncated SVD preserving valid (chi_L, 2, chi_R) shapes and norm.'
+  - es: 'Evolución TEBD de 4 qubits coincidiendo con evolución exacta de vector de estado.'
+    en: '4-qubit TEBD Trotter evolution matching exact statevector evolution.'
+  - es: 'Cálculo exacto del correlador de espín ⟨Z_i Z_{i+1}⟩.'
+    en: 'Accurate spin correlator ⟨Z_i Z_{i+1}⟩ evaluation.'
+hints:
+  - es: 'Para aplicar la capa de 1 qubit u_1q sobre tensor A de forma (chi_l, 2, chi_r), usa np.einsum("sp,lpr->lsr", u_1q, A).'
+    en: 'To apply 1-qubit gate u_1q onto site tensor A of shape (chi_l, 2, chi_r), compute np.einsum("sp,lpr->lsr", u_1q, A).'
+  - es: 'Recuerda que exp(i * theta * (Z ⊗ Z)) = diag([e^{i theta}, e^{-i theta}, e^{-i theta}, e^{i theta}]).'
+    en: 'Note that exp(i * theta * (Z ⊗ Z)) is simply np.diag([exp(1j*theta), exp(-1j*theta), exp(-1j*theta), exp(1j*theta)]).'

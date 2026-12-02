@@ -1,0 +1,34 @@
+id: ex-qit-choi-helstrom
+kind: exercise
+track_id: spec-qit-tn
+lesson_id: qit-channels-diamond-helstrom
+difficulty: advanced
+estimated_minutes: 30
+title:
+  es: 'QIT 2: Matriz de Choi CPTP, Distancia de Traza y Cota de Helstrom'
+  en: 'QIT 2: Choi CPTP Verification, Trace Distance & Helstrom Bound'
+prompt:
+  es: |-
+    Implementa cuatro funciones sobre canales CPTP y distinguibilidad usando `numpy`:
+    1. `choi_matrix(kraus_ops)`: devuelve la matriz de Choi normalizada $J = \frac{1}{d}\sum_k |\text{vec}_C(K_k)\rangle\langle \text{vec}_C(K_k)|$ usando vectorización por filas (`k.reshape(-1, order='C')`, orden `|out, in⟩`).
+    2. `is_cptp(choi, dim, tol=1e-7)`: devuelve `True` sii $J \succeq 0$ (autovalor mínimo $\ge -\text{tol}$) y $\operatorname{Tr}_{\text{out}}(J) \approx I_{\text{dim}}/\text{dim}$ dentro de `tol`.
+    3. `trace_distance(rho, sigma)`: devuelve $D(\rho,\sigma) = \frac{1}{2}\|\rho - \sigma\|_1$.
+    4. `helstrom_success_prob(rho0, rho1, p0=0.5)`: devuelve la probabilidad máxima de Helstrom $\frac{1}{2}(1 + \|p_0\rho_0 - (1-p_0)\rho_1\|_1)$.
+  en: |-
+    Implement four functions for CPTP channel validation and state discrimination with `numpy`:
+    1. `choi_matrix(kraus_ops)`: return normalized Choi matrix $J = \frac{1}{d}\sum_k |\text{vec}_C(K_k)\rangle\langle \text{vec}_C(K_k)|$ using row-major vectorization (`k.reshape(-1, order='C')`, `|out, in⟩` ordering).
+    2. `is_cptp(choi, dim, tol=1e-7)`: return `True` iff $J \succeq 0$ (min eigenvalue $\ge -\text{tol}$) and $\operatorname{Tr}_{\text{out}}(J) \approx I_{\text{dim}}/\text{dim}$ within `tol`.
+    3. `trace_distance(rho, sigma)`: return $D(\rho,\sigma) = \frac{1}{2}\|\rho - \sigma\|_1$.
+    4. `helstrom_success_prob(rho0, rho1, p0=0.5)`: return Helstrom optimal discrimination probability $\frac{1}{2}(1 + \|p_0\rho_0 - (1-p_0)\rho_1\|_1)$.
+milestones:
+  - es: 'Construcción de Choi normalizada y verificación CPTP (aceptando canales válidos y rechazando transposición).'
+    en: 'Normalized Choi construction and CPTP check (accepting valid channels, rejecting transpose).'
+  - es: 'Cálculo de norma traza mediante valores singulares.'
+    en: 'Trace norm calculation via singular values.'
+  - es: 'Cota de Helstrom exacta para discriminación binaria con priors arbitrarios.'
+    en: 'Exact Helstrom success probability with arbitrary priors.'
+hints:
+  - es: 'En orden |out, in⟩, al reshapear choi a (dim, dim, dim, dim), la traza parcial sobre el primer subsistema (out) es np.einsum("ijik->jk", choi4).'
+    en: 'In |out, in⟩ ordering, reshaping choi to (dim, dim, dim, dim) gives Tr_out(choi) = np.einsum("ijik->jk", choi4).'
+  - es: 'La norma de traza ||A||_1 es simplemente float(np.sum(np.linalg.svd(A, compute_uv=False))).'
+    en: 'Trace norm ||A||_1 is simply float(np.sum(np.linalg.svd(A, compute_uv=False))).'

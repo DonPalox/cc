@@ -1,0 +1,38 @@
+id: ex-ftqc-qir-dynamic
+kind: exercise
+track_id: spec-ftqc-eng
+lesson_id: ftqc-cudaq-qir-hpc
+difficulty: advanced
+estimated_minutes: 25
+title:
+  es: 'FTQC 3: Circuitos Dinámicos OpenQASM 3 y Perfilador QIR (Base vs. Adaptive)'
+  en: 'FTQC 3: OpenQASM 3 Dynamic Control Flow & QIR Profile Classifier'
+prompt:
+  es: |-
+    Implementa dos funciones en Qiskit 2.x para flujo de control dinámico estilo QIR Adaptive / CUDA-Q:
+    1. `build_adaptive_parity_circuit()`: construye un `QuantumCircuit(2, 2)` que prepara `|+⟩` en `q0`, mide `q0 -> c0`, y usa `with qc.if_test((0, 1)):` para aplicar `qc.x(1)` y `qc.reset(0)`, terminando con `qc.measure([0, 1], [0, 1])` (de modo que `q0` termina siempre en `0` y `q1` refleja el bit aleatorio previo con probabilidad 50/50!).
+    2. `classify_qir_profile(qc)`: inspecciona `qc` y devuelve un diccionario con:
+       - `'profile'`: `'adaptive'` si el circuito contiene `if_else`, `reset` o alguna medición seguida de compuertas posteriores; de lo contrario `'base'`.
+       - `'has_midcircuit_control'`: booleano igual a `profile == 'adaptive'`.
+       - `'t_count'`: conteo de puertas `'t'` y `'tdg'` (`ops.get('t', 0) + ops.get('tdg', 0)`).
+       - `'openqasm3'`: cadena exportada mediante `qasm3.dumps(qc)`.
+  en: |-
+    Implement two functions in Qiskit 2.x for Adaptive QIR / OpenQASM 3 dynamic control flow:
+    1. `build_adaptive_parity_circuit()`: return a `QuantumCircuit(2, 2)` preparing `|+⟩` on `q0`, measuring `q0 -> c0`, using `with qc.if_test((0, 1)):` to execute `qc.x(1)` and `qc.reset(0)`, and finishing with `qc.measure([0, 1], [0, 1])` (so final `q0` is always `0` while `q1` is `0`/`1` 50/50!).
+    2. `classify_qir_profile(qc)`: inspect `qc` and return a dictionary with:
+       - `'profile'`: `'adaptive'` if the circuit uses `if_else`, `reset`, or any measurement followed by another gate; otherwise `'base'`.
+       - `'has_midcircuit_control'`: boolean matching `profile == 'adaptive'`.
+       - `'t_count'`: integer count of `'t'` and `'tdg'` gates (`ops.get('t', 0) + ops.get('tdg', 0)`).
+       - `'openqasm3'`: OpenQASM 3 string produced via `qasm3.dumps(qc)`.
+milestones:
+  - es: 'Circuito dinámico Qiskit 2.x con if_test y reset activo verificable en AerSimulator.'
+    en: 'Dynamic Qiskit 2.x circuit with if_test and active reset verified on AerSimulator.'
+  - es: 'Detección precisa de perfil QIR Base vs Adaptive y conteo T.'
+    en: 'Accurate QIR Base vs Adaptive classification and T-count extraction.'
+  - es: 'Exportación limpia a OpenQASM 3.'
+    en: 'Clean OpenQASM 3 serialization.'
+hints:
+  - es: 'Recorre qc.data buscando inst.operation.name in {"if_else", "reset"} o viendo si tras una instrucción "measure" aparece cualquier operación no-"measure".'
+    en: 'Iterate over qc.data checking inst.operation.name in {"if_else", "reset"} or any non-"measure" op appearing after a "measure".'
+  - es: 'Usa from qiskit import QuantumCircuit, qasm3 para generar qasm3.dumps(qc).'
+    en: 'Use from qiskit import QuantumCircuit, qasm3 to emit qasm3.dumps(qc).'

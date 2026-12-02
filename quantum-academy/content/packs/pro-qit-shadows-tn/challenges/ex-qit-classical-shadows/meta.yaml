@@ -1,0 +1,32 @@
+id: ex-qit-classical-shadows
+kind: exercise
+track_id: spec-qit-tn
+lesson_id: qit-classical-shadows
+difficulty: frontier
+estimated_minutes: 30
+title:
+  es: 'QIT 3: Estimador de Pauli Classical Shadows y Median-of-Means'
+  en: 'QIT 3: Pauli Classical Shadows Estimator & Median-of-Means'
+prompt:
+  es: |-
+    Implementa los tres bloques del protocolo de Pauli Classical Shadows:
+    1. `pauli_shadow_1q(basis, outcome)`: dada una base `'X'`, `'Y'` o `'Z'` y resultado `outcome` (`0` para $+1$, `1` para $-1$), devuelve la sombra de 1 qubit $\hat{\rho} = 3|\psi_b\rangle\langle\psi_b| - I_2$.
+    2. `shadow_pauli_expectation(snapshots, pauli_str)`: dada una lista de snapshots `(basis_str, bits)` (por ejemplo `('XZY', [0, 1, 0])`) y un string de Pauli `pauli_str` (como `'ZZI'` o `'XXX'`), devuelve la media del estimador analítico $\prod_{j: P_j \neq I} 3(-1)^{b_j}\mathbf{1}[\text{basis}_j = P_j]$.
+    3. `median_of_means(samples, num_groups)`: divide `samples` en `num_groups` bloques contiguos (`np.array_split`) y devuelve la mediana de las medias de cada bloque.
+  en: |-
+    Implement the three core building blocks of Pauli Classical Shadows:
+    1. `pauli_shadow_1q(basis, outcome)`: given `'X'`, `'Y'`, or `'Z'` and measurement bit `outcome` (`0` for $+1$, `1` for $-1$), return the 1-qubit inverted shadow $\hat{\rho} = 3|\psi_b\rangle\langle\psi_b| - I_2$.
+    2. `shadow_pauli_expectation(snapshots, pauli_str)`: given snapshot list `(basis_str, bits)` (e.g. `('XZY', [0, 1, 0])`) and Pauli observable string `pauli_str` (e.g. `'ZZI'`), return the sample mean of $3^k \prod_{j: P_j \neq I} (-1)^{b_j}\mathbf{1}[\text{basis}_j = P_j]$.
+    3. `median_of_means(samples, num_groups)`: split `samples` into `num_groups` chunks (`np.array_split`) and return the median of chunk means.
+milestones:
+  - es: 'Inversión exacta de sombra de 1 qubit con Tr(ρ̂)=1 y esperanza imparcial.'
+    en: 'Exact 1-qubit inverted snapshot with unit trace and unbiased Pauli expectations.'
+  - es: 'Estimador multi-qubit de cadenas de Pauli arbitrarias con soporte k.'
+    en: 'Multi-qubit Pauli observable estimator for arbitrary weight-k strings.'
+  - es: 'Agregación robusta Median-of-Means inmune a outliers extremos.'
+    en: 'Robust Median-of-Means aggregation resilient to heavy-tailed outliers.'
+hints:
+  - es: 'Los autoestados son: Z: |0>,|1>; X: |+>,|->; Y: [1, 1j]/sqrt(2) para 0 y [1, -1j]/sqrt(2) para 1.'
+    en: 'Eigenstates: Z -> |0>,|1>; X -> |+>,|->; Y -> [1, 1j]/sqrt(2) for 0 and [1, -1j]/sqrt(2) for 1.'
+  - es: 'En shadow_pauli_expectation, si pauli_str[q] != "I" y basis_str[q] != pauli_str[q], la contribución de ese snapshot es 0.0.'
+    en: 'In shadow_pauli_expectation, if any non-identity position mismatches basis_str[q] != pauli_str[q], that snapshot contributes 0.0.'

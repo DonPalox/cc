@@ -1,0 +1,48 @@
+id: cap-ftqc-qre-engine
+kind: capstone
+track_id: spec-ftqc-eng
+lesson_id: ftqc-qre-resource-estimation
+difficulty: frontier
+estimated_minutes: 55
+title:
+  es: 'Capstone FTQC 1: Motor Completo de Resource Estimation (Surface vs. qLDPC)'
+  en: 'Capstone FTQC 1: End-to-End FTQC Resource Estimator (Surface vs. qLDPC)'
+prompt:
+  es: |-
+    Implementa un estimador completo de recursos tolerantes a fallos (**QRE**) para comparar arquitecturas Surface Code frente a qLDPC + Magic State Cultivation:
+    1. `estimate_surface_qre(n_logical, t_gates, p_phys, target_err=0.01, t_cycle_us=1.0, p_th=0.01)`:
+       - Presupuesto por volumen: `per_op = target_err / (3.0 * t_gates * n_logical)`.
+       - Encuentra el menor entero impar `d >= 3` tal que `0.1 * (p_phys / p_th) ** ((d + 1) / 2.0) <= per_op`.
+       - Qubits algorítmicos (con sobrecarga de enrutamiento 1.5×): `algo_qubits = math.ceil(1.5 * n_logical * 2 * d * d)`.
+       - Fábricas 15-a-1: si `35 * p_phys**3 <= target_err / t_gates`, usa `n_levels = 1` (`factory_qubits = 16 * 2 * d * d`), si no usa `n_levels = 2` (`factory_qubits = 64 * 2 * d * d`).
+       - Tiempo en horas (asumiendo 1 puerta T por ciclo lógico `d * t_cycle_us`): `runtime_hours = (t_gates * d * t_cycle_us * 1e-6) / 3600.0`.
+       - Devuelve `{'distance': d, 'algo_qubits': algo_qubits, 'factory_qubits': factory_qubits, 'total_qubits': algo_qubits + factory_qubits, 'runtime_hours': runtime_hours}`.
+    2. `estimate_qldpc_qre(n_logical, t_gates, surface_d)`:
+       - Bloques Gross Code (`[[144, 12, 12]]`, 288 físicos cada 12 lógicos, factor 2× para enrutamiento/ancillas): `blocks = math.ceil(n_logical / 12)`, `algo_qubits = blocks * 288 * 2`.
+       - Cultivo de estados mágicos: `cultivation_qubits = 4 * 2 * (surface_d ** 2)`.
+       - Devuelve `{'blocks': blocks, 'algo_qubits': algo_qubits, 'cultivation_qubits': cultivation_qubits, 'total_qubits': algo_qubits + cultivation_qubits}`.
+  en: |-
+    Implement an end-to-end **Quantum Resource Estimation (QRE)** engine comparing Surface Code vs. qLDPC + Magic State Cultivation:
+    1. `estimate_surface_qre(n_logical, t_gates, p_phys, target_err=0.01, t_cycle_us=1.0, p_th=0.01)`:
+       - Per-op volume budget: `per_op = target_err / (3.0 * t_gates * n_logical)`.
+       - Find smallest odd `d >= 3` satisfying `0.1 * (p_phys / p_th) ** ((d + 1) / 2.0) <= per_op`.
+       - Algorithmic qubits (with 1.5× Lattice Surgery routing): `algo_qubits = math.ceil(1.5 * n_logical * 2 * d * d)`.
+       - 15-to-1 factories: if `35 * p_phys**3 <= target_err / t_gates`, set `n_levels = 1` (`factory_qubits = 16 * 2 * d * d`), else `n_levels = 2` (`factory_qubits = 64 * 2 * d * d`).
+       - Wall-clock runtime (1 T-gate per logical cycle `d * t_cycle_us`): `runtime_hours = (t_gates * d * t_cycle_us * 1e-6) / 3600.0`.
+       - Return `{'distance': d, 'algo_qubits': algo_qubits, 'factory_qubits': factory_qubits, 'total_qubits': algo_qubits + factory_qubits, 'runtime_hours': runtime_hours}`.
+    2. `estimate_qldpc_qre(n_logical, t_gates, surface_d)`:
+       - Gross Code blocks (`[[144, 12, 12]]`, 288 physical per 12 logical, ×2 routing/ancilla factor): `blocks = math.ceil(n_logical / 12)`, `algo_qubits = blocks * 288 * 2`.
+       - Magic State Cultivation footprint: `cultivation_qubits = 4 * 2 * (surface_d ** 2)`.
+       - Return `{'blocks': blocks, 'algo_qubits': algo_qubits, 'cultivation_qubits': cultivation_qubits, 'total_qubits': algo_qubits + cultivation_qubits}`.
+milestones:
+  - es: 'Cálculo de distancia Surface Code, enrutamiento 1.5× y selección de niveles de fábrica 15-a-1.'
+    en: 'Surface Code distance sizing, 1.5× routing overhead, and 1- vs 2-level 15-to-1 factory selection.'
+  - es: 'Tiempo de pared realista reflejando ciclo lógico d · t_cycle_us.'
+    en: 'Realistic wall-clock runtime reflecting d · t_cycle_us logical cycle.'
+  - es: 'Comparativa cuantitativa qLDPC Gross Code demostrando reducción >10× en qubits físicos.'
+    en: 'qLDPC Gross Code comparison demonstrating >10× physical qubit savings.'
+hints:
+  - es: 'Para FeMoCo (n_logical=100, t_gates=1e10, p_phys=1e-3, target_err=0.01), 35*(1e-3)^3 = 3.5e-8 > 1e-12, por lo que requiere 2 niveles de destilación (factory_qubits = 64 * 2 * d^2).'
+    en: 'For FeMoCo (n_logical=100, t_gates=1e10, p_phys=1e-3, target_err=0.01), 35*(1e-3)^3 = 3.5e-8 > 1e-12, triggering 2 distillation levels.'
+  - es: 'Asegúrate de usar math.ceil para algo_qubits y blocks.'
+    en: 'Use math.ceil for both algo_qubits and Gross blocks.'

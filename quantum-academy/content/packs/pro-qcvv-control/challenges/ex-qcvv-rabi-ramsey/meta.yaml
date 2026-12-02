@@ -1,0 +1,32 @@
+id: ex-qcvv-rabi-ramsey
+kind: exercise
+track_id: spec-qcvv
+lesson_id: qcvv-pulses-drag
+difficulty: advanced
+estimated_minutes: 25
+title:
+  es: 'QCVV 1: Oscilaciones de Rabi, Franjas de Ramsey y Envolvente DRAG'
+  en: 'QCVV 1: Rabi Flopping, Ramsey Fringes & DRAG Quadrature'
+prompt:
+  es: |-
+    Implementa tres funciones físicas fundamentales de calibración de pulsos en Python (`numpy` y `math`):
+    1. `rabi_p1(omega, delta, t)`: probabilidad de transición $P(|1\rangle, t) = \frac{\Omega^2}{\Omega^2+\Delta^2}\sin^2\left(\frac{\sqrt{\Omega^2+\Delta^2}}{2}t\right)$ (devuelve `0.0` si $\Omega=\Delta=0$).
+    2. `ramsey_p0(delta, t, t2_star)`: curva de Ramsey $P(|0\rangle, t) = \frac{1}{2}\left(1 + e^{-t/T_2^*}\cos(\Delta t)\right)$.
+    3. `drag_quadrature(omega_i, dt, alpha, lam=0.5)`: canal en cuadratura DRAG $\Omega_Q(t) = -(\lambda/\alpha)\,\dot{\Omega}_I(t)$ usando `np.gradient(omega_i, dt)`.
+  en: |-
+    Implement three core pulse calibration functions using `numpy` and `math`:
+    1. `rabi_p1(omega, delta, t)`: transition probability $P(|1\rangle, t) = \frac{\Omega^2}{\Omega^2+\Delta^2}\sin^2\left(\frac{\sqrt{\Omega^2+\Delta^2}}{2}t\right)$ (return `0.0` when $\Omega=\Delta=0$).
+    2. `ramsey_p0(delta, t, t2_star)`: Ramsey fringe $P(|0\rangle, t) = \frac{1}{2}\left(1 + e^{-t/T_2^*}\cos(\Delta t)\right)$.
+    3. `drag_quadrature(omega_i, dt, alpha, lam=0.5)`: DRAG quadrature envelope $\Omega_Q(t) = -(\lambda/\alpha)\,\dot{\Omega}_I(t)$ via `np.gradient(omega_i, dt)`.
+milestones:
+  - es: 'Probabilidad de Rabi exacta en resonancia (Δ=0) y fuera de resonancia (Δ≠0).'
+    en: 'Exact Rabi transition probability both on-resonance (Δ=0) and detuned (Δ≠0).'
+  - es: 'Decaimiento exponencial T₂* y oscilación cos(Δt) en Ramsey.'
+    en: 'Exponential T₂* damping and cos(Δt) oscillation in Ramsey fringes.'
+  - es: 'Señal DRAG en cuadratura proporcional a la derivada temporal de Ω_I.'
+    en: 'DRAG quadrature signal proportional to the time derivative of Ω_I.'
+hints:
+  - es: 'Define omega_eff = math.hypot(omega, delta). Si omega_eff == 0.0, retorna 0.0 para evitar división por cero.'
+    en: 'Compute omega_eff = math.hypot(omega, delta); return 0.0 if omega_eff == 0.0.'
+  - es: 'Para DRAG, recuerda el signo negativo delante de (lam / alpha): como alpha en transmons es negativa (~ -1.7 rad/ns), -(lam/alpha) tiene signo positivo.'
+    en: 'Keep the minus sign in -(lam / alpha) * np.gradient(omega_i, dt) since transmon anharmonicity alpha is negative.'

@@ -1,0 +1,30 @@
+id: ex-qcvv-grape-unitary
+kind: exercise
+track_id: spec-qcvv
+lesson_id: qcvv-optimal-control-2q
+difficulty: advanced
+estimated_minutes: 30
+title:
+  es: 'QCVV 2: Propagador GRAPE Piecewise-Constant y Fidelidad Unitaria'
+  en: 'QCVV 2: Piecewise-Constant GRAPE Propagator & Unitary Fidelity'
+prompt:
+  es: |-
+    Implementa el núcleo de propagación de GRAPE para 1 qubit bajo el Hamiltoniano de control $H_m = \frac{1}{2}(u_x[m] X + u_y[m] Y)$:
+    1. `piecewise_unitary(controls_x, controls_y, dt)` -> matriz unitaria $2\times 2$ dada por $U = U_{M-1}\cdots U_1 U_0$ con $U_m = \exp(-i H_m \Delta t)$.
+    2. `unitary_process_fidelity(u_target, u_actual)` -> fidelidad normalizada invariante a fase global $F = \frac{1}{d^2}|\operatorname{Tr}(U_{\text{target}}^\dagger U_{\text{actual}})|^2$.
+  en: |-
+    Implement the GRAPE forward propagator core for 1 qubit under control Hamiltonian $H_m = \frac{1}{2}(u_x[m] X + u_y[m] Y)$:
+    1. `piecewise_unitary(controls_x, controls_y, dt)` -> $2\times 2$ unitary $U = U_{M-1}\cdots U_1 U_0$ where $U_m = \exp(-i H_m \Delta t)$.
+    2. `unitary_process_fidelity(u_target, u_actual)` -> global-phase-invariant unitary fidelity $F = \frac{1}{d^2}|\operatorname{Tr}(U_{\text{target}}^\dagger U_{\text{actual}})|^2$.
+milestones:
+  - es: 'Construcción de propagadores por segmento exp(-i H_m dt) mediante diagonalización exacta.'
+    en: 'Per-slice propagator exp(-i H_m dt) built via exact Hermitian eigendecomposition.'
+  - es: 'Orden temporal correcto de multiplicación matricial U_m @ U_prev.'
+    en: 'Correct time-ordered matrix multiplication U_m @ U_prev.'
+  - es: 'Fidelidad invariante a fase global en [0, 1] para dimensión arbitraria d.'
+    en: 'Global-phase-invariant fidelity in [0, 1] for arbitrary dimension d.'
+hints:
+  - es: 'Usa evals, vecs = np.linalg.eigh(H_m) para calcular U_m = vecs @ np.diag(np.exp(-1j * evals * dt)) @ vecs.conj().T sin importar scipy.'
+    en: 'Use evals, vecs = np.linalg.eigh(H_m) to compute U_m = vecs @ np.diag(np.exp(-1j * evals * dt)) @ vecs.conj().T without scipy.'
+  - es: 'Para d = u_target.shape[0], divide |Tr(U_target^† U_actual)|² entre d**2.'
+    en: 'With d = u_target.shape[0], divide |Tr(U_target^† U_actual)|² by d**2.'

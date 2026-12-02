@@ -1,0 +1,63 @@
+/*
+ * QuantaAtlas Design Tokens - Laboratory Notebook (DESIGN.md)
+ * Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
+ * Supports both Light Mode (warm paper) and Dark Mode (nocturnal ink)
+ * via CSS color-scheme + light-dark(), controlled by data-theme="light|dark"
+ * or meta[name="color-scheme"].
+ */
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]),
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]),
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  --font-sans: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+  --font-mono: 'Source Code Pro Variable', 'Source Code Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --bg: light-dark(#f6f3ec, #16140f);
+  --surface: light-dark(#fffdf8, #1e1b15);
+  --surface-alt: light-dark(#efeae0, #27231c);
+  --surface-code: light-dark(#f1ede4, #121009);
+  --border: light-dark(rgba(29, 27, 23, 0.14), rgba(236, 230, 216, 0.14));
+  --border-strong: light-dark(rgba(29, 27, 23, 0.32), rgba(236, 230, 216, 0.3));
+
+  --text: light-dark(#1d1b17, #ece6d8);
+  --text-muted: light-dark(#5a554b, #aba393);
+
+  --accent: light-dark(#1f4a7a, #93b4e6);
+  --accent-strong: light-dark(#163a61, #b4cdf0);
+  --accent-soft: light-dark(rgba(31, 74, 122, 0.09), rgba(147, 180, 230, 0.14));
+  --on-accent: light-dark(#ffffff, #10151d);
+
+  --success: light-dark(#2e6a39, #8fcb9c);
+  --danger: light-dark(#a3301d, #f0a090);
+  --warning: light-dark(#7d5300, #e2b860);
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --shadow-sm: none;
+  --shadow-md: light-dark(0 18px 48px rgba(29, 27, 23, 0.18), 0 18px 48px rgba(0, 0, 0, 0.6));
+
+  --h1-size: clamp(2rem, 4.2vw, 3.1rem);
+  --h2-size: 1.6rem;
+  --heading-weight: 600;
+  --density: 1;
+
+  /* Semantic aliases for quantum visualizers */
+  --violet: var(--accent);
+  --indigo: var(--accent);
+  --sky: var(--accent);
+  --teal: var(--text-muted);
+  --emerald: var(--success);
+  --rose: var(--danger);
+  --amber: var(--warning);
+}

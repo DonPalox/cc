@@ -1,0 +1,32 @@
+id: cap-qcvv-rb-xeb-suite
+kind: capstone
+track_id: spec-qcvv
+lesson_id: qcvv-rb-xeb-benchmarks
+difficulty: frontier
+estimated_minutes: 55
+title:
+  es: 'Capstone QCVV 2: Suite de Benchmarking RB (24 Cliffords) y Linear XEB'
+  en: 'Capstone QCVV 2: 24-Clifford RB & Linear XEB Benchmarking Suite'
+prompt:
+  es: |-
+    Implementa una suite completa de benchmarking libre de SPAM con `numpy` y `math`:
+    1. `clifford_1q_group()`: genera y devuelve los **24 operadores unitarios $2\times 2$** distintos (salvo fase global) del grupo de Clifford de 1 qubit a partir de `{H, S}`.
+    2. `simulate_rb_curve(lengths, p_true, trials=20, seed=42)`: para cada longitud `m` en `lengths`, ejecuta `trials` secuencias aleatorias de `m` Cliffords seguidas de su inversa global $U_{\text{inv}} = U_{\text{tot}}^\dagger$, aplicando después de cada Clifford (incluida la inversa) el canal depolarizante $\rho \mapsto p_{\text{true}} U\rho U^\dagger + (1 - p_{\text{true}})\frac{I}{2}$ partiendo de $|0\rangle\langle 0|$; devuelve las probabilidades medias de supervivencia $\langle 0|\rho|0\rangle$.
+    3. `linear_xeb_fidelity(ideal_probs, sampled_indices)`: dado el vector de probabilidades ideales $P_{\text{ideal}}$ de $2^n$ estados y una lista de índices medidos, calcula $\mathcal{F}_{\text{XEB}} = 2^n \langle P_{\text{ideal}}(x_i) \rangle - 1$.
+  en: |-
+    Implement a complete SPAM-free benchmarking suite with `numpy` and `math`:
+    1. `clifford_1q_group()`: generate and return the **24 distinct $2\times 2$ unitary matrices** (modulo global phase) of the 1-qubit Clifford group from `{H, S}`.
+    2. `simulate_rb_curve(lengths, p_true, trials=20, seed=42)`: for each length `m`, simulate `trials` random sequences of `m` Cliffords plus global inverse $U_{\text{inv}} = U_{\text{tot}}^\dagger$, applying depolarizing noise $\rho \mapsto p_{\text{true}} U\rho U^\dagger + (1 - p_{\text{true}})\frac{I}{2}$ after every gate (including inverse) starting from $|0\rangle\langle 0|$; return mean $|0\rangle$ survival probabilities.
+    3. `linear_xeb_fidelity(ideal_probs, sampled_indices)`: given length-$2^n$ ideal probability vector $P_{\text{ideal}}$ and sampled outcome indices, return $\mathcal{F}_{\text{XEB}} = 2^n \langle P_{\text{ideal}}(x_i) \rangle - 1$.
+milestones:
+  - es: 'Generación exacta de los 24 elementos del grupo de Clifford de 1 qubit.'
+    en: 'Exact generation of all 24 elements of the 1-qubit Clifford group.'
+  - es: 'Simulación RB reproduciendo F(m) = 0.5·p^{m+1} + 0.5.'
+    en: 'RB simulation matching F(m) = 0.5·p^{m+1} + 0.5.'
+  - es: 'Linear XEB devolviendo ≈1 bajo Porter–Thomas y ≈0 bajo ruido uniforme.'
+    en: 'Linear XEB returning ≈1 for Porter–Thomas samples and ≈0 for uniform noise.'
+hints:
+  - es: 'Normaliza cada matriz U dividiéndola por la fase del primer elemento no nulo (u *= abs(x)/x) antes de comparar con np.allclose.'
+    en: 'Canonicalize global phase by multiplying each matrix by abs(x)/x for its first nonzero entry x before deduplicating.'
+  - es: 'Para XEB: dim = len(ideal_probs); return float(dim * np.mean(np.asarray(ideal_probs)[sampled_indices]) - 1.0).'
+    en: 'For XEB: dim = len(ideal_probs); return float(dim * np.mean(np.asarray(ideal_probs)[sampled_indices]) - 1.0).'

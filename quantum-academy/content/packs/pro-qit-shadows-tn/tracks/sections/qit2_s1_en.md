@@ -1,0 +1,14 @@
+Not every trace-preserving linear map on density matrices corresponds to a physically realizable quantum operation. Requiring positivity alone ($\rho \succeq 0 \implies \mathcal{E}(\rho) \succeq 0$) fails whenever system $A$ shares entanglement with a passive spectator reference $R$. Physical evolution strictly demands **Complete Positivity (CP)**: the extended map $(\mathcal{E} \otimes \mathcal{I}_R)(\rho_{AR}) \succeq 0$ must yield positive semidefinite outputs for every ancilla dimension $d_R$.
+
+The textbook counterexample is ordinary **matrix transposition** $T(\rho) = \rho^T$. On an isolated single qubit, $T$ preserves eigenvalues and trace, merely reflecting the Bloch sphere across the $XZ$ plane. Yet acting on half of a maximally entangled Bell pair $|\Phi^+\rangle_{AR}$ yields $(T \otimes \mathcal{I})(|\Phi^+\rangle\langle\Phi^+|) = \frac{1}{2}\,\text{SWAP}$, whose eigenvalues are $\{+1/2, +1/2, +1/2, -1/2\}$: projecting onto the antisymmetric singlet $|\Psi^-\rangle$ predicts an impossible negative probability of $-1/2$! That exact algebraic signature makes partial transposition the famous **Peres–Horodecki PPT entanglement witness**.
+
+The **Choi–Jamiołkowski isomorphism** reduces checking complete positivity over infinite inputs to diagonalizing one canonical operator. Feeding half of the maximally entangled probe $|\Omega\rangle = \frac{1}{\sqrt{d}}\sum_{i=0}^{d-1}|i\rangle_A|i\rangle_R$ into $\mathcal{E}$ produces the **normalized Choi matrix**:
+
+$$J(\mathcal{E}) = (\mathcal{E} \otimes \mathcal{I}_R)\!\left(|\Omega\rangle\langle\Omega|\right) = \frac{1}{d}\sum_{k} |\operatorname{vec}(K_k)\rangle\langle\operatorname{vec}(K_k)|$$
+
+Choi's theorem states two necessary and sufficient algebraic conditions: $\mathcal{E}$ is **completely positive (CP)** if and only if $J(\mathcal{E}) \succeq 0$, and **trace-preserving (TP)** if and only if $\operatorname{Tr}_A(J(\mathcal{E})) = I_R / d$. Moreover, the eigendecomposition of $J(\mathcal{E})$ directly constructs a minimal set of Kraus operators $\{K_k\}$ whose count equals $\operatorname{rank}(J) \le d^2$.
+
+Physically, **Stinespring's Dilation Theorem** proves that every CPTP channel arises by coupling system $S$ unitarily to an ancilla environment initialized in $|0\rangle_E$ and discarding the environment: $\mathcal{E}(\rho) = \operatorname{Tr}_E[U_{SE}(\rho \otimes |0\rangle\langle 0|_E)U_{SE}^\dagger]$, unifying irreversible noise channels with closed-system unitary mechanics.
+
+
+From an engineering perspective, $\operatorname{rank}(J(\mathcal{E}))$ directly exposes the minimum environment Hilbert dimension needed to dilate an open quantum process: a noiseless unitary gate has rank-1 Choi operator, whereas full single-qubit depolarization fills rank $4$. Casting quantum maps into finite PSD matrices enables convex semidefinite programming (SDP) directly over channels, powering optimal quantum error-correcting recovery maps and process tomography constraints.

@@ -1,0 +1,34 @@
+id: ex-ftqc-qfi-qae
+kind: exercise
+track_id: spec-ftqc-eng
+lesson_id: ftqc-metrology-finance
+difficulty: frontier
+estimated_minutes: 25
+title:
+  es: 'FTQC 4: Información Cuántica de Fisher (QFI) y Payoff Call con QAE'
+  en: 'FTQC 4: Quantum Fisher Information (QFI) & QAE Call Payoff'
+prompt:
+  es: |-
+    Implementa cuatro funciones que conectan Metrología Cuántica (QFI) y Finanzas Cuánticas (QAE) con `numpy` y `math`:
+    1. `pure_state_qfi(psi, generator_h)`: devuelve $F_Q = 4(\langle\psi|H^2|\psi\rangle - \langle\psi|H|\psi\rangle^2)$.
+    2. `ghz_vs_sql_qfi(n)`: devuelve la tupla `(sql_qfi, heisenberg_qfi)` = `(float(n), float(n**2))`.
+    3. `grover_qae_prob(theta_a, k_iters)`: devuelve la probabilidad amplificada de éxito $P(1) = \sin^2((2k + 1)\theta_a)$.
+    4. `expected_call_payoff(prices, probs, strike)`: devuelve el pago esperado exacto de una opción Call europea $\sum_i p_i \max(S_i - K, 0)$.
+  en: |-
+    Implement four functions spanning Quantum Metrology (QFI) and Quantum Finance (QAE) using `numpy` and `math`:
+    1. `pure_state_qfi(psi, generator_h)`: return $F_Q = 4(\langle\psi|H^2|\psi\rangle - \langle\psi|H|\psi\rangle^2)$.
+    2. `ghz_vs_sql_qfi(n)`: return `(sql_qfi, heisenberg_qfi)` = `(float(n), float(n**2))`.
+    3. `grover_qae_prob(theta_a, k_iters)`: return amplified success probability $P(1) = \sin^2((2k + 1)\theta_a)$.
+    4. `expected_call_payoff(prices, probs, strike)`: return exact European Call expected payoff $\sum_i p_i \max(S_i - K, 0)$.
+milestones:
+  - es: 'QFI exacta igual a N en estados |+⟩^{⊗N} y N² en |GHZ_N⟩.'
+    en: 'Exact QFI yielding N on |+⟩^{⊗N} and N² on |GHZ_N⟩.'
+  - es: 'Ley trigonométrica de amplificación QAE sin²((2k+1)θ_a).'
+    en: 'QAE amplitude amplification law sin²((2k+1)θ_a).'
+  - es: 'Payoff exacto de opción Call europea discreta.'
+    en: 'Exact discretized European Call expected payoff.'
+hints:
+  - es: 'Para H hermítico y estado normalizado psi, exp_h = np.real(np.vdot(psi, h @ psi)) y exp_h2 = np.real(np.vdot(h @ psi, h @ psi)).'
+    en: 'For Hermitian H and normalized psi, exp_h = np.real(np.vdot(psi, h @ psi)) and exp_h2 = np.real(np.vdot(h @ psi, h @ psi)).'
+  - es: 'En expected_call_payoff usa np.maximum(np.asarray(prices) - strike, 0.0).'
+    en: 'In expected_call_payoff use np.maximum(np.asarray(prices) - strike, 0.0).'

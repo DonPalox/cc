@@ -1,0 +1,32 @@
+id: ex-qcvv-rb-epc
+kind: exercise
+track_id: spec-qcvv
+lesson_id: qcvv-rb-xeb-benchmarks
+difficulty: advanced
+estimated_minutes: 25
+title:
+  es: 'QCVV 3: Ajuste Exponencial de Randomized Benchmarking y EPC / IRB'
+  en: 'QCVV 3: Randomized Benchmarking Decay Fit & EPC / Interleaved RB'
+prompt:
+  es: |-
+    Implementa el módulo de análisis estadístico de Randomized Benchmarking (RB) e Interleaved RB (IRB):
+    1. `fit_rb_decay(lengths, survivals, b_asymp=0.5)`: ajusta la curva $F(m) = A\,p^m + B$ mediante regresión lineal sobre $\ln(\max(F(m) - B, 10^{-9}))$ respecto a $m$, y devuelve $p = \exp(\text{pendiente})$ acotado en $[0, 1]$.
+    2. `epc_from_p(p, dim=2)`: devuelve $r_{\text{EPC}} = \frac{d-1}{d}(1 - p)$.
+    3. `interleaved_gate_epc(p_ref, p_int, dim=2)`: devuelve $r_G = \frac{d-1}{d}\left(1 - \frac{p_{\text{int}}}{p_{\text{ref}}}\right)$.
+  en: |-
+    Implement the Randomized Benchmarking (RB) and Interleaved RB (IRB) extraction suite:
+    1. `fit_rb_decay(lengths, survivals, b_asymp=0.5)`: fit $F(m) = A\,p^m + B$ via linear regression of $\ln(\max(F(m) - B, 10^{-9}))$ vs. $m$, returning $p = \exp(\text{slope})$ clamped to $[0, 1]$.
+    2. `epc_from_p(p, dim=2)`: return $r_{\text{EPC}} = \frac{d-1}{d}(1 - p)$.
+    3. `interleaved_gate_epc(p_ref, p_int, dim=2)`: return $r_G = \frac{d-1}{d}\left(1 - \frac{p_{\text{int}}}{p_{\text{ref}}}\right)$.
+milestones:
+  - es: 'Regresión log-lineal recuperando p con error menor a 1e-4.'
+    en: 'Log-linear fit recovering decay base p within 1e-4.'
+  - es: 'Fórmula EPC correcta tanto para 1 qubit (d=2) como para 2 qubits (d=4).'
+    en: 'Correct EPC scaling for both 1 qubit (d=2) and 2 qubits (d=4).'
+  - es: 'Extracción de error de compuerta objetivo vía Interleaved RB.'
+    en: 'Target gate error extraction via Interleaved RB.'
+hints:
+  - es: 'Usa slope, _ = np.polyfit(np.asarray(lengths, dtype=float), np.log(np.clip(np.asarray(survivals) - b_asymp, 1e-9, None)), 1).'
+    en: 'Use slope, _ = np.polyfit(np.asarray(lengths, dtype=float), np.log(np.clip(np.asarray(survivals) - b_asymp, 1e-9, None)), 1).'
+  - es: 'Asegúrate de acotar p con min(1.0, max(0.0, math.exp(float(slope)))).'
+    en: 'Clamp p inside [0.0, 1.0] via min(1.0, max(0.0, math.exp(float(slope)))).'

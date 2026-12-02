@@ -1,0 +1,34 @@
+name: Quantum Radar Sync
+
+on:
+  schedule:
+    - cron: '0 8 * * 1' # Weekly Monday 08:00 UTC
+  workflow_dispatch:
+
+jobs:
+  sync-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync backend environment
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Run deterministic Quantum Radar sync & snapshot export
+        working-directory: backend
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RADAR_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -n "$RADAR_DATABASE_URL" ]; then
+            export DATABASE_URL="$RADAR_DATABASE_URL"
+          fi
+          uv run python ../scripts/sync_radar.py --export-json ../backend/data/radar-snapshot.json
+      - name: Upload Radar snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantum-radar-snapshot
+          path: backend/data/radar-snapshot.json
+          retention-days: 30

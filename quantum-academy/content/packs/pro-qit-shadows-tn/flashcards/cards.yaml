@@ -1,0 +1,96 @@
+flashcards:
+  - id: fc-qit-01
+    track_id: spec-qit-tn
+    lesson_id: qit-entropies-capacities
+    tags: [qit, entropy, conditional-entropy]
+    front:
+      es: '¿Por qué la entropía condicional cuántica $S(A|B) = S(AB) - S(B)$ puede ser negativa, a diferencia de la clásica?'
+      en: 'Why can quantum conditional entropy $S(A|B) = S(AB) - S(B)$ be negative, unlike classical Shannon conditional entropy?'
+    front_tex: 'S(A|B) = S(AB) - S(B) < 0 \iff \;?'
+    back:
+      es: 'En un estado puro entrelazado como el par de Bell $|\Phi^+\rangle$, el sistema conjunto es puro ($S(AB)=0$) mientras el subsistema $B$ es máximamente mixto ($S(B)=1$ bit), dando $S(A|B) = -1 < 0$ (firma inequívoca de entrelazamiento cuántico).'
+      en: 'For a pure entangled state such as Bell $|\Phi^+\rangle$, the joint system is pure ($S(AB)=0$) while marginal $B$ is maximally mixed ($S(B)=1$ bit), giving $S(A|B) = -1 < 0$ (impossible classically).'
+    back_tex: 'S(|\Phi^+\rangle_{AB}) = 0, \; S(\rho_B) = 1 \implies S(A|B) = -1 \text{ bit}'
+
+  - id: fc-qit-02
+    track_id: spec-qit-tn
+    lesson_id: qit-entropies-capacities
+    tags: [qit, holevo, capacity]
+    front:
+      es: '¿Qué limita la cota de Holevo $\chi$ sobre la información accesible al codificar un mensaje clásico $X$ en estados cuánticos $\{p_x, \rho_x\}$?'
+      en: 'What does the Holevo bound $\chi$ limit when encoding a classical variable $X$ into a quantum ensemble $\{p_x, \rho_x\}$?'
+    front_tex: 'I(X : Y) \le \chi = \;?'
+    back:
+      es: 'Limita la información mutua clásica $I(X:Y)$ recuperable mediante cualquier medición POVM a lo sumo a $\chi = S(\bar{\rho}) - \sum_x p_x S(\rho_x) \le \log_2 d$, demostrando que $n$ qubits sin entrelazamiento previo transmiten como máximo $n$ bits clásicos.'
+      en: 'It upper-bounds classical mutual information $I(X:Y)$ extracted by any POVM to $\chi = S(\bar{\rho}) - \sum_x p_x S(\rho_x) \le \log_2 d$, proving $n$ unentangled qubits carry at most $n$ classical bits.'
+    back_tex: '\chi = S\!\left(\sum_x p_x \rho_x\right) - \sum_x p_x S(\rho_x)'
+
+  - id: fc-qit-03
+    track_id: spec-qit-tn
+    lesson_id: qit-channels-diamond-helstrom
+    tags: [qit, choi, cptp]
+    front:
+      es: '¿Cómo caracterizan las condiciones CPTP a la matriz de Choi $J(\mathcal{E}) = (\mathcal{E}\otimes \mathcal{I})(|\Omega\rangle\langle\Omega|)$?'
+      en: 'How do CPTP channel axioms translate onto the Choi matrix $J(\mathcal{E}) = (\mathcal{E}\otimes \mathcal{I})(|\Omega\rangle\langle\Omega|)$?'
+    back:
+      es: 'La positividad completa (CP) equivale a que $J(\mathcal{E}) \succeq 0$ (semidefinida positiva); la preservación de traza (TP) equivale a que su traza parcial sobre la salida sea la identidad normalizada: $\operatorname{Tr}_{\text{out}}(J) = I_d / d$ (o $I_d$ sin normalizar).'
+      en: 'Complete Positivity (CP) holds iff $J(\mathcal{E}) \succeq 0$; Trace Preservation (TP) holds iff $\operatorname{Tr}_{\text{out}}(J) = I_d / d$ (for normalized $|\Omega\rangle = \frac{1}{\sqrt{d}}\sum_i |ii\rangle$).'
+
+  - id: fc-qit-04
+    track_id: spec-qit-tn
+    lesson_id: qit-channels-diamond-helstrom
+    tags: [qit, diamond-norm, helstrom]
+    front:
+      es: '¿Cómo escala la norma diamante $\|\mathcal{E} - \mathcal{I}\|_\diamond$ frente a la infidelidad media $r$ para ruido estocástico vs. error unitario coherente?'
+      en: 'How does the diamond distance $\|\mathcal{E} - \mathcal{I}\|_\diamond$ scale with average infidelity $r$ for stochastic vs. coherent errors?'
+    back:
+      es: 'Para ruido estocástico (depolarizante), $\|\mathcal{E}-\mathcal{I}\|_\diamond = O(r)$. Para errores coherentes unitarios $e^{-i\theta Z}$ con $r \propto \theta^2$, la norma diamante escala cuadráticamente peor: $\|\mathcal{U}_\theta - \mathcal{I}\|_\diamond = O(\theta) = O(\sqrt{r})$.'
+      en: 'For stochastic Pauli noise, $\|\mathcal{E}-\mathcal{I}\|_\diamond = O(r)$. For coherent unitary rotation errors $e^{-i\theta Z}$ with $r \propto \theta^2$, diamond norm scales quadratically worse as $O(\theta) = O(\sqrt{r})$.'
+    back_tex: 'P_{\text{Helstrom}} = \frac{1}{2}\left(1 + \|p_0 \rho_0 - p_1 \rho_1\|_1\right)'
+
+  - id: fc-qit-05
+    track_id: spec-qit-tn
+    lesson_id: qit-classical-shadows
+    tags: [qit, classical-shadows, pauli]
+    front:
+      es: '¿Cuál es el estimador insesgado de un solo disparo en Classical Shadows de Pauli aleatorios locales y cuál es su varianza para un Pauli de peso $k$?'
+      en: 'What is the single-shot unbiased snapshot in local Pauli Classical Shadows, and how does its variance scale with Pauli weight $k$?'
+    front_tex: '\hat{\rho}_i = \bigotimes_{j=1}^n \left(3 U_j^\dagger |b_j\rangle\langle b_j| U_j - I\right)'
+    back:
+      es: 'Cada qubit invierte el canal depolarizante local $\mathcal{M}_1^{-1}(X) = 3X - \operatorname{Tr}(X)I$. Para predecir $M$ observables $k$-locales con precisión $\epsilon$ basta $N = O(4^k \log M / \epsilon^2)$ muestras (¡independiente del número total de qubits $n$!).'
+      en: 'Each qubit inverts the local depolarizing channel via $\mathcal{M}_1^{-1}(X) = 3X - \operatorname{Tr}(X)I$. Estimating $M$ weight-$k$ observables to precision $\epsilon$ requires $N = O(4^k \log M / \epsilon^2)$ shots, completely independent of system size $n$!'
+
+  - id: fc-qit-06
+    track_id: spec-qit-tn
+    lesson_id: qit-classical-shadows
+    tags: [qit, classical-shadows, clifford]
+    front:
+      es: '¿Cuándo conviene usar Classical Shadows de Clifford globales frente a Pauli locales?'
+      en: 'When should you prefer global Clifford Classical Shadows over local Pauli Classical Shadows?'
+    back:
+      es: 'Clifford globales ($N \propto \operatorname{Tr}(O^2) \log M / \epsilon^2$) son óptimos para observables globales de bajo rango como fidelidad de estado $\langle \psi|\rho|\psi\rangle$ ($\operatorname{Tr}(O^2)=1$), mientras Pauli locales ($4^k$) son superiores para operadores locales de peso pequeño y circuitos sin profundidad extra.'
+      en: 'Global Clifford shadows ($N \propto \operatorname{Tr}(O^2) \log M / \epsilon^2$) excel for low-rank global targets like pure-state fidelity overlaps ($\operatorname{Tr}(O^2)=1$), whereas local Pauli shadows ($4^k$) dominate for low-weight local observables and shallow NISQ depth.'
+
+  - id: fc-qit-07
+    track_id: spec-qit-tn
+    lesson_id: qit-tensor-networks-mps
+    tags: [qit, mps, area-law]
+    front:
+      es: '¿Qué cota conecta la dimensión de enlace (*bond dimension*) $\chi$ de un Matrix Product State (MPS) con la entropía de entrelazamiento bipartito $S(\rho_A)$?'
+      en: 'What bound connects the bond dimension $\chi$ of a Matrix Product State (MPS) to bipartite entanglement entropy $S(\rho_A)$?'
+    front_tex: 'S(\rho_A) \le \;?'
+    back:
+      es: 'Un corte con dimensión de enlace $\chi$ soporta a lo sumo $\chi$ valores singulares de Schmidt no nulos, acotando $S(\rho_A) \le \log_2 \chi$. Por ello los estados 1D con **Area Law** ($S = O(1)$) se comprimen exactamente con $\chi = O(1)$, mientras los **Volume Law** exigen $\chi \sim 2^{n/2}$.'
+      en: 'A cut of bond dimension $\chi$ carries at most $\chi$ nonzero Schmidt singular values, bounding $S(\rho_A) \le \log_2 \chi$. Hence 1D **Area-Law** ground states ($S=O(1)$) compress with $\chi=O(1)$, whereas **Volume-Law** states require exponential $\chi \sim 2^{n/2}$.'
+    back_tex: 'S(\rho_A) \le \log_2 \chi \implies \text{memoria MPS } O(n d \chi^2)'
+
+  - id: fc-qit-08
+    track_id: spec-qit-tn
+    lesson_id: qit-tensor-networks-mps
+    tags: [qit, tebd, dmrg, peps]
+    front:
+      es: '¿En qué se diferencian DMRG, TEBD y PEPS dentro de las Redes Tensoriales?'
+      en: 'How do DMRG, TEBD, and PEPS differ within Tensor Network algorithms?'
+    back:
+      es: '**DMRG** minimiza variacionalmente la energía $\langle\psi|H|\psi\rangle$ barriendo pares de sitios en un MPS-MPO; **TEBD** aplica evolución temporal real o imaginaria mediante puertas de 2 sitios Trotter + truncamiento SVD; **PEPS** generaliza el MPS a rejillas 2D preservando Area Law 2D pero con contracción exacta `#P`-difícil.'
+      en: '**DMRG** variationally finds ground states by sweeping two-site local eigenvalue problems over an MPS/MPO; **TEBD** simulates time evolution via Trotterized 2-site gates + SVD truncation; **PEPS** extends MPS to 2D lattices satisfying the 2D Area Law at the cost of `#P`-hard exact contraction.'
